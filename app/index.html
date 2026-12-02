@@ -1602,14 +1602,18 @@ function setTheme(t){
   state.settings.theme=t;save();
   applyTheme();render();
 }
+window.masaaSaved=ok=>toast(ok?'حُفظت النسخة الاحتياطية':'لم تُحفظ النسخة');
 async function exportData(){
   flush();
   let out=null;
   if(storageOK){await chain;try{out=localStorage.getItem(KEY)}catch(e){}}
   if(!out)out=JSON.stringify({v:3,enc:false,data:state});
+  const name='مسعى-نسخة-احتياطية-'+ar(today())+(lock?'-مقفلة':'')+'.json';
+  /* Inside the Android app the file is handed to the system "save as" screen. */
+  if(window.MasaaAndroid&&MasaaAndroid.saveFile){MasaaAndroid.saveFile(name,out);state.lastBackup=Date.now();save();if(ui.view==='today'||ui.view==='settings')render();return}
   const a=document.createElement('a');
   a.href=URL.createObjectURL(new Blob([out],{type:'application/json'}));
-  a.download='مسعى-نسخة-احتياطية-'+ar(today())+(lock?'-مقفلة':'')+'.json';
+  a.download=name;
   document.body.appendChild(a);a.click();a.remove();
   setTimeout(()=>URL.revokeObjectURL(a.href),4000);
   state.lastBackup=Date.now();save();toast('نُزّلت النسخة الاحتياطية');
