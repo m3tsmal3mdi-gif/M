@@ -20,3 +20,12 @@ self.addEventListener('fetch', e => {
       fetch(r))
   );
 });
+
+// a tap on a reminder brings the app forward, or opens it
+self.addEventListener('notificationclick', e => {
+  e.notification.close();
+  e.waitUntil(clients.matchAll({type: 'window', includeUncontrolled: true}).then(l => {
+    const c = l.find(x => x.url.startsWith(self.registration.scope));
+    return c ? c.focus() : clients.openWindow('./');
+  }));
+});
