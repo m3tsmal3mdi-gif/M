@@ -6,7 +6,7 @@ import java.security.PrivateKey;
 import java.security.cert.X509Certificate;
 import java.util.Collections;
 
-/** Signs an APK (v1 and v2 schemes) with the first key in a PKCS12 keystore. Usage: Sign keystore password in.apk out.apk */
+/** Signs an APK (v2 scheme; enough from Android 7) with the first key in a PKCS12 keystore. Usage: Sign keystore password in.apk out.apk */
 public class Sign {
     public static void main(String[] a) throws Exception {
         KeyStore ks = KeyStore.getInstance("PKCS12");
@@ -17,7 +17,7 @@ public class Sign {
         ApkSigner.SignerConfig cfg = new ApkSigner.SignerConfig.Builder("masaa", key, Collections.singletonList(cert)).build();
         new ApkSigner.Builder(Collections.singletonList(cfg))
             .setInputApk(new File(a[2])).setOutputApk(new File(a[3]))
-            .setMinSdkVersion(21).setV1SigningEnabled(true).setV2SigningEnabled(true)
+            .setMinSdkVersion(24).setV1SigningEnabled(false).setV2SigningEnabled(true)
             .build().sign();
     }
 }

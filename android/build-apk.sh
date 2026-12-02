@@ -15,19 +15,21 @@ mkdir -p "$W/stubs" "$W/classes" "$W/res" "$W/apk/assets"
 # 1. resources and manifest
 "$TOOLS/aapt2" compile --dir "$HERE/res" -o "$W/res.zip"
 "$TOOLS/aapt2" link -o "$W/base.apk" -I "$TOOLS/android-framework.jar" --manifest "$HERE/AndroidManifest.xml" \
-  --min-sdk-version 21 --target-sdk-version 34 "$W/res.zip"
+  --min-sdk-version 24 --target-sdk-version 34 "$W/res.zip"
 
 # 2. code (the stubs only help compiling and are not packaged)
 javac --release 8 -nowarn -cp "$TOOLS/android-4.1.1.4.jar" -d "$W/stubs" "$HERE"/stubs/android/webkit/*.java
 javac --release 8 -nowarn -cp "$W/stubs:$TOOLS/android-4.1.1.4.jar" -d "$W/classes" "$HERE"/src/app/masaa/*.java
-java -jar "$TOOLS/dalvik-dx-16.0.1.jar" --dex --min-sdk-version=21 --output="$W/apk/classes.dex" "$W/classes"
+java -cp "$TOOLS/dalvik-dx-16.0.1.jar" com.android.dx.command.Main --dex --min-sdk-version=24 --output="$W/apk/classes.dex" "$W/classes"
 
 # 3. the page
 cp "$ROOT/dist/app/index.html" "$W/apk/assets/index.html"
 cp "$W/base.apk" "$W/unsigned.apk"
 (cd "$W/apk" && zip -q -0 "$W/unsigned.apk" classes.dex && zip -q -9 -r "$W/unsigned.apk" assets)
 
+python3 -I "$HERE/tools/zipalign.py" "$W/unsigned.apk" "$W/aligned.apk"
+
 # 4. sign
 javac --release 8 -nowarn -cp "$TOOLS/apksig-2.3.0.jar" -d "$W" "$HERE/tools/Sign.java"
-java -cp "$W:$TOOLS/apksig-2.3.0.jar" Sign "$KEYSTORE" "$KEYPASS" "$W/unsigned.apk" "$ROOT/dist/masaa.apk"
+java --add-exports java.base/sun.security.x509=ALL-UNNAMED --add-exports java.base/sun.security.pkcs=ALL-UNNAMED -cp "$W:$TOOLS/apksig-2.3.0.jar" Sign "$KEYSTORE" "$KEYPASS" "$W/aligned.apk" "$ROOT/dist/masaa.apk"
 echo "wrote $ROOT/dist/masaa.apk"

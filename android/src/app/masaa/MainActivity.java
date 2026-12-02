@@ -84,13 +84,23 @@ public class MainActivity extends Activity {
 
     public class Bridge {
         @JavascriptInterface
-        public void saveFile(String name, String data) {
-            pendingSave = data;
-            Intent i = new Intent("android.intent.action.CREATE_DOCUMENT");
-            i.addCategory(Intent.CATEGORY_OPENABLE);
-            i.setType("application/json");
-            i.putExtra("android.intent.extra.TITLE", name);
-            startActivityForResult(i, SAVE_FILE);
+        public void saveFile(final String name, final String data) {
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    pendingSave = data;
+                    Intent i = new Intent("android.intent.action.CREATE_DOCUMENT");
+                    i.addCategory(Intent.CATEGORY_OPENABLE);
+                    i.setType("application/json");
+                    i.putExtra("android.intent.extra.TITLE", name);
+                    try {
+                        startActivityForResult(i, SAVE_FILE);
+                    } catch (Exception e) {
+                        pendingSave = null;
+                        web.loadUrl("javascript:window.masaaSaved&&masaaSaved(false)");
+                    }
+                }
+            });
         }
     }
 
