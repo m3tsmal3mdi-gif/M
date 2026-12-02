@@ -1637,9 +1637,16 @@ function cloudBoot(){
   if(!cloudOK()||sync.booted)return;sync.booted=true;
   try{MasaaCloud.init(window.MASAA_FIREBASE);MasaaCloud.onUser(u=>{onCloudUser(u)})}catch(e){}
 }
+const SIGNERR={
+  'auth/configuration-not-found':'الدخول بجوجل لم يُفعَّل بعد في إعدادات المشروع',
+  'auth/operation-not-allowed':'الدخول بجوجل لم يُفعَّل بعد في إعدادات المشروع',
+  'auth/unauthorized-domain':'هذا العنوان غير مأذون له في إعدادات الدخول',
+  'auth/network-request-failed':'تعذّر الاتصال، تحقّق من الإنترنت',
+  'auth/popup-blocked':'منع المتصفح نافذة الدخول، حاول مرة أخرى'
+};
 async function cloudSignIn(){
   if(!navigator.onLine){toast('تحتاج إلى اتصال بالإنترنت لتسجيل الدخول');return}
-  try{await MasaaCloud.signIn()}catch(e){if(e&&e.code!=='auth/popup-closed-by-user'&&e.code!=='auth/cancelled-popup-request')toast('تعذّر تسجيل الدخول')}
+  try{await MasaaCloud.signIn()}catch(e){if(e&&e.code!=='auth/popup-closed-by-user'&&e.code!=='auth/cancelled-popup-request')toast(SIGNERR[e&&e.code]||'تعذّر تسجيل الدخول، حاول مرة أخرى')}
 }
 async function cloudSignOut(){
   if(!await ask('هل تريد تسجيل الخروج من هذا الجهاز؟ تبقى بياناتك عليه، وتتوقف مزامنته.','تسجيل الخروج'))return;
