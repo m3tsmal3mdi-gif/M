@@ -11,7 +11,9 @@ Usage: python3 app/build.py   ->  dist/masaa.html  (one file, opens from disk)
 """
 import base64
 import hashlib
+import json
 import shutil
+import subprocess
 import pathlib
 import re
 import sys
@@ -21,6 +23,8 @@ SRC = ROOT / "index.html"
 OUT = ROOT.parent / "dist" / "masaa.html"
 APP = ROOT.parent / "dist" / "app"
 PWA = ROOT / "pwa"
+SYNC = ROOT / "sync"
+FIREBASE = ROOT / "firebase-config.json"  # not committed; without it the app is built with no sync
 
 
 def main() -> int:
@@ -55,19 +59,38 @@ def build_app(html: str) -> None:
             '<meta name="apple-mobile-web-app-title" content="مسعى">')
     reg = ("<script>if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))"
            "addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>")
-    page = html.replace("img-src data:;", "img-src data: 'self'; manifest-src 'self'; worker-src 'self'; connect-src 'self';", 1)
+    cloud = FIREBASE.is_file()
+    if cloud:
+        # Google sign-in and the database need these addresses; the data sent there is encrypted on the device.
+        csp = ("default-src 'none'; style-src 'unsafe-inline'; script-src 'self' 'unsafe-inline' https://apis.google.com https://www.gstatic.com; "
+               "img-src data: 'self' https://*.googleusercontent.com; font-src 'self' data:; manifest-src 'self'; worker-src 'self'; "
+               "connect-src 'self' https://*.googleapis.com https://apis.google.com; "
+               "frame-src https://*.firebaseapp.com https://*.web.app https://accounts.google.com")
+        page = re.sub(r'(http-equiv="Content-Security-Policy" content=")[^"]*', lambda m: m.group(1) + csp, html, count=1)
+        cfg = json.loads(FIREBASE.read_text(encoding="utf-8"))
+        boot = "<script>window.MASAA_FIREBASE=" + json.dumps(cfg) + "</script><script src=\"cloud.js\" async></script>"
+        page = page.replace('<div id="toast"', boot + '<div id="toast"', 1)
+    else:
+        page = html.replace("img-src data:;", "img-src data: 'self'; manifest-src 'self'; worker-src 'self'; connect-src 'self';", 1)
     page = page.replace("</title>", "</title>" + head, 1).replace("</body>", reg + "</body>", 1)
     if APP.exists():
         shutil.rmtree(APP)
     APP.mkdir(parents=True)
+    if cloud:
+        esb = SYNC / "node_modules" / ".bin" / "esbuild"
+        if not esb.exists():
+            raise SystemExit("run: (cd app/sync && npm install) first")
+        subprocess.run([str(esb), str(SYNC / "cloud.js"), "--bundle", "--minify", "--format=iife", "--target=es2020",
+                        "--legal-comments=none", "--log-level=warning", "--outfile=" + str(APP / "cloud.js")], check=True)
     (APP / "index.html").write_text(page, encoding="utf-8")
     version = "masaa-" + hashlib.sha256(page.encode("utf-8")).hexdigest()[:12]
     for f in PWA.iterdir():
         if f.name == "sw.js":
-            (APP / f.name).write_text(f.read_text(encoding="utf-8").replace("__VERSION__", version), encoding="utf-8")
+            extra = ", './cloud.js'" if cloud else ""
+            (APP / f.name).write_text(f.read_text(encoding="utf-8").replace("__VERSION__", version).replace("/*EXTRA*/", extra), encoding="utf-8")
         else:
             shutil.copy(f, APP / f.name)
-    print(f"wrote {APP}/ ({version})")
+    print(f"wrote {APP}/ ({version}{', with sync' if cloud else ''})")
 
 
 if __name__ == "__main__":

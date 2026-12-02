@@ -1,7 +1,7 @@
 /* Keeps the app working with no connection: everything is cached on install and served from the cache.
    VERSION changes with every build, so a new build replaces the old cache. */
 const VERSION = '__VERSION__';
-const FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png'];
+const FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png'/*EXTRA*/];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
@@ -11,7 +11,9 @@ self.addEventListener('activate', e => {
 });
 self.addEventListener('fetch', e => {
   const r = e.request;
-  if (r.method !== 'GET' || new URL(r.url).origin !== location.origin) return;
+  const u = new URL(r.url);
+  // sign-in pages (/__/auth/...) must always come from the server
+  if (r.method !== 'GET' || u.origin !== location.origin || u.pathname.startsWith('/__/')) return;
   e.respondWith(
     caches.match(r, {ignoreSearch: true}).then(hit => hit ||
       (r.mode === 'navigate' ? caches.match('./index.html') : null) ||

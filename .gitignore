@@ -4,3 +4,5 @@ captions/public/
 app/fonts/
 dist/
 android/local/
+app/firebase-config.json
+app/sync/node_modules/

@@ -486,6 +486,7 @@ input,select,textarea{border-color:var(--frame)}
 .nc small{color:var(--mute);font-size:12.5px}
 .nc b{font:700 18px/1.45 var(--f-head);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .banner svg{color:var(--gold-ink)}
+.sbanner>span:first-child{display:inline-flex;align-items:center;gap:8px}
 /* ===================== opening screen ===================== */
 #splash{position:fixed;inset:0;z-index:300;background:#13244a;display:flex;align-items:center;justify-content:center;transition:opacity .6s ease,visibility .6s}
 #splash.out{opacity:0;visibility:hidden}
@@ -579,6 +580,7 @@ const ICON={
   next:'<path d="m15 18-6-6 6-6"/>',
   prev:'<path d="m9 18 6-6-6-6"/>',
   history:'<path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1L3.5 8.5"/><path d="M3.5 3.5v5h5"/><path d="M12 7.5V12l3 2"/>',
+  google:'<path d="M20.5 12.2c0-.6-.1-1.2-.2-1.8H12v3.4h4.8a4.1 4.1 0 0 1-1.8 2.7v2.2h2.9c1.7-1.6 2.6-3.9 2.6-6.5Z"/><path d="M12 21c2.4 0 4.5-.8 5.9-2.2L15 16.5c-.8.5-1.8.9-3 .9-2.3 0-4.3-1.6-5-3.7H4v2.3A9 9 0 0 0 12 21Z"/><path d="M7 13.7a5.4 5.4 0 0 1 0-3.4V8H4a9 9 0 0 0 0 8Z"/><path d="M12 6.6c1.3 0 2.5.5 3.4 1.3l2.6-2.6A9 9 0 0 0 4 8l3 2.3c.7-2.1 2.7-3.7 5-3.7Z"/>',
   star:'<path d="M12 2.8l2.8 5.8 6.3.9-4.6 4.4 1.1 6.3L12 17.3l-5.6 2.9 1.1-6.3L2.9 9.5l6.3-.9Z"/>',
   pen:'<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/>',
   plus:'<path d="M12 5v14M5 12h14"/>',
@@ -861,7 +863,7 @@ async function persist(){
 }
 let chain=Promise.resolve(),st=null,dirty=false;
 const persistQ=()=>{chain=chain.then(persist);return chain};
-function save(){dirty=true;clearTimeout(st);st=setTimeout(()=>{dirty=false;persistQ()},250)}
+function save(){dirty=true;clearTimeout(st);st=setTimeout(()=>{dirty=false;persistQ()},250);if(sync.started)syncSoon()}
 function flush(){if(dirty){dirty=false;clearTimeout(st);persistQ()}}
 addEventListener('pagehide',flush);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')flush()});
@@ -1040,7 +1042,7 @@ function viewToday(){
   const dg=goalsOf('day',t),wk=keyFor('week',t),mk=keyFor('month',t);
   const gcard=(p,k)=>{const l=goalsOf(p,k);return '<div class="panel"><div class="ghead">'+ring(l)+'<div class="t"><h3 role="button" tabindex="0" data-act="goto-period" data-p="'+p+'" data-k="'+k+'" style="cursor:pointer">أهداف '+PNOUN[p]+'</h3><div class="muted">'+plabel(p,k)+'</div></div></div>'+
     (l.length?'<ul class="list glist">'+l.map(g=>goalRow(g,{flat:true})).join('')+'</ul>':'<div class="muted">لم تُحدَّد أهداف '+PNOUN[p]+' بعد. <a href="#" class="lnk" data-act="goto-period" data-p="'+p+'" data-k="'+k+'">حدّدها الآن</a></div>')+'</div>'};
-  return banner()+
+  return banner()+syncBanner()+
   '<section class="hero">'+'<div class="htop"><div class="hbrand">'+LOGO+'<b>'+APP+'</b></div><button class="hicon" data-act="theme" aria-label="تبديل المظهر">'+ico(isDark()?ICON.sun:ICON.moon)+'</button></div>'+
   '<div class="quote" id="quote">'+quoteHTML()+'</div>'+
   '<div class="hfoot"><div class="hdate"><b><bdi>'+fmtDate(t,{weekday:'long',day:'numeric',month:'long',year:'numeric'})+'</bdi></b><span class="sep"></span><bdi>'+hijri(t)+'</bdi></div><button class="qbtn" data-act="next-quote">'+ico(ICON.refresh)+'عبارة أخرى</button></div></section>'+
@@ -1460,6 +1462,203 @@ function viewHistory(){
     out+(days.length>shown.length?'<div class="nextstep" style="justify-content:center"><button class="btn" data-act="h-more">أيام أقدم</button></div>':'');
 }
 
+/* ===================== sync between devices ===================== */
+/* Present only in the installed web app (window.MasaaCloud). Every record is encrypted on the device with a key
+   made from the person's sync password; the server stores opaque blobs under opaque ids. Each record carries the
+   time it last changed, and the newer copy wins, so two devices never wipe out each other's work. */
+const SKEY='masaa.sync',SSTATE='masaa.syncstate',SDISMISS='masaa.syncLater';
+const SYNC_LISTS=['tasks','projects','goals','notes','quotes','areas','routines','plans'];
+const SYNC_MAPS=['routineLog','reviews','planLog'];
+const sync={user:null,key:null,hkey:null,unsub:null,shadow:{h:{},t:{}},rev:{},ids:{},timer:null,status:'off',last:0,pendingUI:false,started:false};
+const cloudOK=()=>!!window.MasaaCloud&&!!window.MASAA_FIREBASE;
+function fnv(s){let h=0x811c9dc5;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,0x01000193)}return (h>>>0).toString(36)+s.length.toString(36)}
+function syncItems(){
+  const m=new Map();
+  SYNC_LISTS.forEach(k=>(state[k]||[]).forEach(x=>{if(x&&x.id)m.set(k+'~'+x.id,{k,id:x.id,v:x})}));
+  SYNC_MAPS.forEach(k=>Object.keys(state[k]||{}).forEach(id=>m.set(k+'~'+id,{k,id,v:state[k][id]})));
+  m.set('settings~main',{k:'settings',id:'main',v:{weekStart:state.settings.weekStart}});
+  return m;
+}
+const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
+async function docIdOf(key){
+  if(sync.ids[key])return sync.ids[key];
+  const id=hex(await crypto.subtle.sign('HMAC',sync.hkey,new TextEncoder().encode(key))).slice(0,40);
+  sync.ids[key]=id;sync.rev[id]=key;return id;
+}
+async function sEnc(obj){
+  const iv=crypto.getRandomValues(new Uint8Array(12));
+  const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},sync.key,new TextEncoder().encode(JSON.stringify(obj)));
+  return {c:toB64(ct),iv:toB64(iv)};
+}
+async function sDec(d){return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:fromB64(d.iv)},sync.key,fromB64(d.c))))}
+async function deriveSync(pw,salt){
+  const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveBits']);
+  return new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',salt,iterations:310000,hash:'SHA-256'},base,512));
+}
+async function useRaw(raw){
+  sync.key=await crypto.subtle.importKey('raw',raw.slice(0,32),'AES-GCM',false,['encrypt','decrypt']);
+  sync.hkey=await crypto.subtle.importKey('raw',raw.slice(32,64),{name:'HMAC',hash:'SHA-256'},false,['sign']);
+  sync.ids={};sync.rev={};
+}
+function loadShadow(){try{const s=JSON.parse(localStorage.getItem(SSTATE)||'null');if(s&&s.uid===sync.user.uid){sync.shadow={h:s.h||{},t:s.t||{}};return}}catch(e){}sync.shadow={h:{},t:{}}}
+function saveShadow(){try{localStorage.setItem(SSTATE,JSON.stringify({uid:sync.user.uid,h:sync.shadow.h,t:sync.shadow.t}))}catch(e){}}
+function setSyncStatus(s){
+  sync.status=s;if(s==='idle')sync.last=Date.now();
+  const el=$('#syncstat');if(el)el.textContent=syncStatusText();
+}
+function syncStatusText(){
+  if(sync.status==='syncing')return 'تجري المزامنة…';
+  if(sync.status==='offline')return 'دون اتصال؛ ستُزامَن التعديلات عند الاتصال';
+  if(sync.status==='error')return 'تعذّرت المزامنة؛ ستُعاد المحاولة';
+  if(sync.last)return 'متزامن';
+  return '';
+}
+/* Local change: send what differs from the last synced copy (a short pause groups quick edits). */
+function syncSoon(){if(!sync.started)return;clearTimeout(sync.timer);sync.timer=setTimeout(syncPush,1200)}
+async function syncPush(){
+  /* a device joining for the first time first takes in what is already synced, then adds its own */
+  if(!sync.started||(sync.fresh&&!sync.ready))return;
+  const now=Date.now(),items=syncItems(),docs=[];
+  try{
+    for(const [key,it] of items){
+      const h=fnv(JSON.stringify(it.v));
+      if(sync.shadow.h[key]===h)continue;
+      sync.shadow.h[key]=h;sync.shadow.t[key]=now;
+      docs.push({id:await docIdOf(key),data:Object.assign({t:now,d:false},await sEnc({k:it.k,id:it.id,v:it.v}))});
+    }
+    for(const key of Object.keys(sync.shadow.h)){
+      if(items.has(key)||sync.shadow.h[key]==='x')continue;
+      sync.shadow.h[key]='x';sync.shadow.t[key]=now;
+      docs.push({id:await docIdOf(key),data:{t:now,d:true}});
+    }
+    if(!docs.length)return;
+    saveShadow();setSyncStatus(navigator.onLine===false?'offline':'syncing');
+    /* offline, the writes wait in the local queue and go out on reconnect, even after a restart */
+    await MasaaCloud.write(sync.user.uid,docs);
+    setSyncStatus(navigator.onLine===false?'offline':'idle');
+  }catch(e){setSyncStatus(navigator.onLine===false?'offline':'error');clearTimeout(sync.timer);sync.timer=setTimeout(syncPush,15000)}
+}
+function putLocal(p){
+  if(p.k==='settings'){if(p.v&&p.v.weekStart!=null)state.settings.weekStart=p.v.weekStart;return}
+  if(SYNC_MAPS.includes(p.k)){state[p.k][p.id]=p.v;return}
+  if(!SYNC_LISTS.includes(p.k))return;
+  const L=state[p.k],i=L.findIndex(x=>x.id===p.id);
+  if(i<0)L.push(p.v);else L[i]=p.v;
+}
+function removeLocal(key){
+  const [k,id]=[key.slice(0,key.indexOf('~')),key.slice(key.indexOf('~')+1)];
+  if(SYNC_MAPS.includes(k))delete state[k][id];
+  else if(SYNC_LISTS.includes(k))state[k]=state[k].filter(x=>x.id!==id);
+}
+/* Remote change: take it only when it is newer than what this device has. */
+async function syncApply(changes){
+  let changed=false;
+  for(const {id,data} of changes){
+    if(!data||typeof data.t!=='number')continue;
+    let key,p=null;
+    try{
+      if(data.d){key=sync.rev[id];if(!key)continue}
+      else{p=await sDec(data);key=p.k+'~'+p.id;sync.rev[id]=key;sync.ids[key]=id}
+    }catch(e){continue}
+    if(data.t<=(sync.shadow.t[key]||0))continue;
+    if(data.d)removeLocal(key);else putLocal(p);
+    sync.shadow.t[key]=data.t;sync.shadow.h[key]=data.d?'x':fnv(JSON.stringify(p.v));
+    changed=true;
+  }
+  if(!changed)return;
+  saveShadow();
+  dirty=true;clearTimeout(st);st=setTimeout(()=>{dirty=false;persistQ()},250);
+  refreshSoon();
+}
+/* Redraw for remote changes, but never under the person's fingers. */
+function refreshSoon(){
+  const a=document.activeElement,busy=$('dialog[open]')||(a&&a.matches&&a.matches('input,textarea,select')&&a.closest('#main'));
+  if(busy){sync.pendingUI=true;return}
+  sync.pendingUI=false;const y=scrollY;render();scrollTo(0,y);
+}
+document.addEventListener('focusout',()=>{if(sync.pendingUI)setTimeout(refreshSoon,50)});
+document.addEventListener('close',()=>{if(sync.pendingUI)setTimeout(refreshSoon,50)},true);
+addEventListener('online',()=>{if(sync.started){setSyncStatus('syncing');syncPush().then(()=>setSyncStatus('idle'))}});
+addEventListener('offline',()=>{if(sync.started)setSyncStatus('offline')});
+async function syncStart(){
+  loadShadow();
+  sync.fresh=!Object.keys(sync.shadow.h).length;sync.ready=false;
+  for(const key of syncItems().keys())await docIdOf(key);
+  Object.keys(sync.shadow.h).forEach(k=>{docIdOf(k)});
+  sync.started=true;setSyncStatus('syncing');
+  let first=true;
+  sync.unsub=MasaaCloud.listen(sync.user.uid,async(ch,meta)=>{
+    await syncApply(ch);
+    if(first&&!meta.fromCache){first=false;sync.ready=true;await syncPush();setSyncStatus('idle');if(!sync.welcomed){sync.welcomed=true;toast('تمت المزامنة')}}
+  },()=>setSyncStatus('error'));
+  if(!sync.fresh)syncSoon();
+}
+function syncStop(){if(sync.unsub)sync.unsub();sync.unsub=null;sync.started=false;clearTimeout(sync.timer);sync.status='off'}
+/* Sync password: created once on the first device, typed once on each other device. */
+async function syncUnlock(){
+  let meta;
+  try{meta=await MasaaCloud.getMeta(sync.user.uid)}catch(e){toast('تعذّر الاتصال؛ حاول بعد قليل');return}
+  const fresh=!meta;
+  modal({title:fresh?'كلمة سر المزامنة':'أدخل كلمة سر المزامنة',saveLabel:fresh?'إنشاء':'متابعة',
+    body:'<p class="muted" style="margin-top:0;line-height:1.8">'+(fresh?'تُشفَّر بها بياناتك قبل خروجها من جهازك، فلا يقرؤها أحد غيرك. ستكتبها مرة واحدة في كل جهاز جديد. إن نسيتها فلا سبيل إلى استرجاع البيانات المتزامنة.':'هي التي أنشأتها في جهازك الأول.')+'</p>'+
+      field('كلمة السر'+(fresh?' (ثمانية أحرف على الأقل)':''),'<input type="password" name="a" autocomplete="off">')+(fresh?field('أعد كتابتها','<input type="password" name="b" autocomplete="off">'):''),
+    onSave:fd=>{
+      const a=fd.get('a');
+      if(fresh&&a.length<8){toast('كلمة السر قصيرة');return false}
+      if(fresh&&a!==fd.get('b')){toast('الكلمتان غير متطابقتين');return false}
+      if(!a)return false;
+      (async()=>{
+        toast('لحظة…');
+        try{
+          let raw;
+          if(fresh){
+            const salt=crypto.getRandomValues(new Uint8Array(16));raw=await deriveSync(a,salt);await useRaw(raw);
+            await MasaaCloud.setMeta(sync.user.uid,Object.assign({v:1,salt:toB64(salt)},{check:await sEnc('masaa')}));
+          }else{
+            raw=await deriveSync(a,fromB64(meta.salt));await useRaw(raw);
+            try{if(await sDec(meta.check)!=='masaa')throw 0}catch(e){toast('كلمة السر غير صحيحة');syncUnlock();return}
+          }
+          try{localStorage.setItem(SKEY,JSON.stringify({uid:sync.user.uid,email:sync.user.email,k:toB64(raw)}))}catch(e){}
+          await syncStart();render();
+        }catch(e){toast('تعذّر الاتصال؛ حاول بعد قليل')}
+      })();
+    }});
+}
+async function onCloudUser(u){
+  if(!u){syncStop();sync.user=null;if(state)render();return}
+  sync.user=u;
+  let saved=null;try{saved=JSON.parse(localStorage.getItem(SKEY)||'null')}catch(e){}
+  if(saved&&saved.uid===u.uid&&saved.k){await useRaw(fromB64(saved.k));await syncStart()}
+  else if(state)syncUnlock();
+  if(state)render();
+}
+function cloudBoot(){
+  if(window.MASAA_FIREBASE&&!window.MasaaCloud){window.onMasaaCloud=cloudBoot;return}
+  if(!cloudOK()||sync.booted)return;sync.booted=true;
+  try{MasaaCloud.init(window.MASAA_FIREBASE);MasaaCloud.onUser(u=>{onCloudUser(u)})}catch(e){}
+}
+async function cloudSignIn(){
+  if(!navigator.onLine){toast('تحتاج إلى اتصال بالإنترنت لتسجيل الدخول');return}
+  try{await MasaaCloud.signIn()}catch(e){if(e&&e.code!=='auth/popup-closed-by-user'&&e.code!=='auth/cancelled-popup-request')toast('تعذّر تسجيل الدخول')}
+}
+async function cloudSignOut(){
+  if(!await ask('هل تريد تسجيل الخروج من هذا الجهاز؟ تبقى بياناتك عليه، وتتوقف مزامنته.','تسجيل الخروج'))return;
+  syncStop();try{localStorage.removeItem(SKEY);localStorage.removeItem(SSTATE)}catch(e){}
+  try{await MasaaCloud.signOut()}catch(e){}
+  render();
+}
+function syncPanel(){
+  if(!cloudOK())return '<div class="panel"><h3>المزامنة بين أجهزتك</h3><p>متاحة في التطبيق المثبّت من رابطه.</p></div>';
+  if(!sync.user)return '<div class="panel"><h3>المزامنة بين أجهزتك</h3><p>سجّل دخولك بحساب جوجل في كل أجهزتك، فتظهر بياناتك فيها كلها، مشفّرة لا يقرؤها غيرك.</p><button class="btn primary" data-act="cloud-in">'+ico(ICON.google)+'الدخول بحساب جوجل</button></div>';
+  return '<div class="panel"><h3>المزامنة بين أجهزتك</h3><div class="setrow"><div><b>'+esc(sync.user.email||sync.user.name)+'</b><div class="muted" id="syncstat">'+(sync.started?syncStatusText():'تحتاج إلى كلمة سر المزامنة')+'</div></div>'+
+    (sync.started?'<button class="btn sm" data-act="cloud-out">تسجيل الخروج</button>':'<button class="btn sm primary" data-act="cloud-key">أدخل كلمة السر</button>')+'</div></div>';
+}
+function syncBanner(){
+  if(!cloudOK()||sync.user)return '';
+  try{if(localStorage.getItem(SDISMISS))return ''}catch(e){}
+  return '<div class="banner sbanner"><span>'+ico(ICON.google)+'سجّل دخولك لتتزامن بياناتك بين جوالك وجهازك اللوحي.</span><span class="row"><button class="btn sm primary" data-act="cloud-in">الدخول بحساب جوجل</button><button class="btn sm ghost" data-act="cloud-later">لاحقًا</button></span></div>';
+}
+
 function noteItems(){
   const q=norm(ui.noteQ.trim().toLowerCase());
   const l=state.notes.filter(n=>!q||norm((n.title+' '+n.body).toLowerCase()).includes(q)).sort((a,b)=>b.updated-a.updated);
@@ -1476,7 +1675,7 @@ function viewNotes(){
 function viewSettings(){
   const s=state.settings,bk=state.lastBackup?new Date(state.lastBackup).toLocaleString(LOC,{dateStyle:'long',timeStyle:'short'}):'لا توجد نسخة بعد';
   return banner()+'<div class="top"><div><h1>الإعدادات</h1></div></div>'+
-  '<div class="panel"><h3>المظهر</h3><div class="seg">'+Object.entries(THEMES).map(([k,l])=>'<button data-act="set-theme" data-v="'+k+'" aria-pressed="'+(s.theme===k)+'">'+l+'</button>').join('')+'</div>'+
+  syncPanel()+'<div class="panel"><h3>المظهر</h3><div class="seg">'+Object.entries(THEMES).map(([k,l])=>'<button data-act="set-theme" data-v="'+k+'" aria-pressed="'+(s.theme===k)+'">'+l+'</button>').join('')+'</div>'+
   '<div class="setrow" style="margin-top:16px"><div><b>الأصوات</b><div class="muted">أصوات خفيفة عند الضغط والتنقل والإنجاز.</div></div><button class="switch" role="switch" aria-checked="'+(s.sound!==false)+'" aria-label="الأصوات" data-act="toggle-sound"></button></div></div>'+
   '<div class="panel"><h3>مجالات الحياة</h3><p>اضغط الأيقونة لتغيير اللون.</p>'+
   state.areas.map(a=>'<div class="arow"><button class="dot" style="--c:var(--a'+(a.c%8)+')" data-act="area-color" data-id="'+a.id+'" aria-label="تغيير اللون">'+areaIcon(a)+'</button><input data-area-name="'+a.id+'" value="'+esc(a.name)+'" aria-label="اسم المجال"><button class="btn sm danger ghost" data-act="area-del" data-id="'+a.id+'">حذف</button></div>').join('')+
@@ -1501,7 +1700,7 @@ function start(){
     NAV.map(([k,l])=>'<button data-act="nav" data-v="'+k+'">'+ico(ICON[k])+'<span>'+l+'</span></button>').join('')+
     '<button class="themebtn" data-act="theme">'+ico(ICON.moon)+'<span>تبديل المظهر</span></button>'+
     '</nav><main id="main"></main></div><input type="file" id="file" accept=".json,application/json" hidden>';
-  loadUI();render(true);unstash();warmFonts();
+  loadUI();render(true);unstash();warmFonts();cloudBoot();
 }
 function warmFonts(){
   if(!document.fonts||!document.fonts.load)return;
@@ -1780,6 +1979,10 @@ document.addEventListener('click',e=>{
     case 'h-open':{const was=ui.hOpen===v;ui.hOpen=was?null:v;render();if(!was){const c=$('.hhead[data-v="'+v+'"]');if(c&&c.getBoundingClientRect().top<0)c.scrollIntoView({block:'start'})}break}
     case 'h-more':ui.hLimit=(ui.hLimit||HIST_PAGE)+HIST_PAGE;render();break;
     case 'h-note':stash();ui.view='notes';ui.noteId=id;render(true);scrollTo(0,0);break;
+    case 'cloud-in':cloudSignIn();break;
+    case 'cloud-out':cloudSignOut();break;
+    case 'cloud-key':syncUnlock();break;
+    case 'cloud-later':try{localStorage.setItem(SDISMISS,'1')}catch(x){}render();break;
     case 'pl-new':newPlan(v);break;
     case 'pl-open':SFX.nav();ui.planId=id;ui.ptab=plan(id)&&plan(id).dist.length?ui.ptab||'dist':'dist';render(true);scrollTo(0,0);break;
     case 'pl-back':ui.planId=null;render(true);scrollTo(0,0);break;
@@ -1834,7 +2037,7 @@ document.addEventListener('click',e=>{
     case 'import':$('#file').click();break;
     case 'lock-on':lockSetup();break;
     case 'lock-off':ask('هل تريد إلغاء القفل؟ ستعود بياناتك غير مشفّرة.','إلغاء القفل').then(ok=>{if(ok){lock=null;persistQ().then(()=>render());toast('أُلغي القفل')}});break;
-    case 'wipe':ask('هل تريد حذف جميع بياناتك نهائيًا؟ لا رجعة في ذلك إلا بنسخة احتياطية.','حذف كل شيء').then(ok=>{if(ok){try{localStorage.removeItem(KEY)}catch(x){}location.reload()}});break;
+    case 'wipe':ask('هل تريد حذف جميع بياناتك من هذا الجهاز؟ لا رجعة في ذلك إلا بنسخة احتياطية أو بالمزامنة.','حذف كل شيء').then(ok=>{if(ok){syncStop();try{localStorage.removeItem(KEY);localStorage.removeItem(SKEY);localStorage.removeItem(SSTATE);localStorage.removeItem(UKEY)}catch(x){}if(cloudOK()&&sync.user){MasaaCloud.signOut().finally(()=>location.reload());return}location.reload()}});break;
     case 'area-add':{const i=$('#newarea'),n=i.value.trim();if(n){state.areas.push({id:uid(),name:n,c:state.areas.length%8});save();render()}break}
     case 'area-del':ask('هل تريد حذف هذا المجال؟ ستنتقل الأهداف والمشاريع المرتبطة به إلى «تلقائي».','حذف').then(ok=>{if(ok){state.areas=state.areas.filter(a=>a.id!==id);[state.tasks,state.projects,state.goals].forEach(l=>l.forEach(x=>{if(x.areaId===id)x.areaId=''}));save();render()}});break;
     case 'area-color':{const a=area(id);if(a){a.c=(a.c+1)%8;save();render()}break}
