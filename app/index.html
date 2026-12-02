@@ -15,6 +15,7 @@
 @font-face{font-family:"Thmanyah Sans";font-weight:500;font-display:swap;src:url("fonts/sans-500.woff2") format("woff2")}
 @font-face{font-family:"Thmanyah Sans";font-weight:700;font-display:swap;src:url("fonts/sans-700.woff2") format("woff2")}
 @font-face{font-family:"Thmanyah Serif Text";font-weight:400;font-display:swap;src:url("fonts/serif-400.woff2") format("woff2")}
+@font-face{font-family:"Amiri Quran";font-weight:400;font-display:swap;src:url("fonts/quran-400.woff2") format("woff2")}
 @font-face{font-family:"Panorama Naskh";font-weight:400;font-display:swap;src:url("fonts/naskh-400.woff2") format("woff2")}
 @font-face{font-family:"InstaArabi";font-weight:400;font-display:swap;src:url("fonts/insta-400.woff2") format("woff2")}
 @font-face{font-family:"Elgharib";font-weight:700;font-display:swap;src:url("fonts/brand-700.woff2") format("woff2")}
@@ -23,7 +24,7 @@
 :root{
   --f-ui:"Thmanyah Sans",sans-serif;
   --f-head:"Thmanyah Sans",sans-serif;
-  --f-quran:"Panorama Naskh","Thmanyah Serif Text",serif;
+  --f-quran:"Amiri Quran","Thmanyah Serif Text",serif;
   --f-hadith:"Thmanyah Serif Text","Thmanyah Sans",serif;
   --f-poem:"Panorama Naskh","Thmanyah Serif Text",serif;
   --f-wisdom:"InstaArabi","Thmanyah Sans",sans-serif;
@@ -162,10 +163,16 @@ label.f>span{display:block;margin-bottom:5px;font-size:13.5px;color:var(--mute)}
 .hicon svg{width:18px;height:18px}
 @media(max-width:760px){.hero{padding:18px 18px 18px;border-radius:20px}.htop .hbrand{display:flex}}
 .quote{position:relative;min-height:190px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:18px 40px 4px;text-align:center}
-.quote.swap{animation:qin .6s var(--ease)}
+.quote{transition:height .45s var(--ease)}
+.quote>*{transition:opacity .24s ease,transform .24s ease}
+.quote.q-out,.quote.q-in{overflow:hidden}
+.quote.q-out>*{opacity:0;transform:translateY(-10px)}
+.quote.q-in>*{animation:qin2 .55s var(--ease) both}
+.quote.q-in>*:nth-child(2){animation-delay:.07s}.quote.q-in>*:nth-child(3){animation-delay:.14s}.quote.q-in>*:nth-child(4){animation-delay:.2s}
+@keyframes qin2{from{opacity:0;transform:translateY(14px)}}
 .kind{display:inline-flex;align-items:center;gap:6px;font:500 12.5px var(--f-ui);color:#f3dca0;padding:3px 12px;border-radius:99px;background:rgb(245 194 74/.1);border:1px solid rgb(245 194 74/.28);margin-bottom:12px}
 .kind svg{width:13px;height:13px}
-.q-quran{font:400 32px/2.1 var(--f-quran);word-spacing:.12em;text-wrap:balance}
+.q-quran{font:400 31px/2.25 var(--f-quran);text-wrap:balance}
 .q-hadith-pre{font:400 16px var(--f-hadith);color:#f3dca0;margin-bottom:4px}
 .q-hadith{font:400 26px/1.85 var(--f-hadith);text-wrap:balance}
 .q-wisdom{font:400 30px/1.7 var(--f-wisdom);text-wrap:balance}
@@ -176,7 +183,7 @@ label.f>span{display:block;margin-bottom:5px;font-size:13.5px;color:var(--mute)}
 @media(max-width:700px){
   .bayt{grid-template-columns:minmax(0,1fr);font-size:21px;line-height:1.9;word-spacing:.1em;width:100%}
   .bayt span{text-wrap:balance}
-  .q-quran{font-size:25px}.q-hadith{font-size:20.5px}.q-wisdom{font-size:24px}
+  .q-quran{font-size:24px}.q-hadith{font-size:20.5px}.q-wisdom{font-size:24px}
   .quote{min-height:160px;padding:46px 4px 4px}
 }
 .hfoot{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:14px;padding-top:12px;border-top:1px solid rgb(255 255 255/.1);flex-wrap:wrap}
@@ -365,9 +372,9 @@ p.mi{display:flex;gap:6px}
 .rtext{min-height:0}
 .mstars{display:inline-flex;align-items:center;gap:3px;font-size:12.5px;color:var(--gold-ink)}
 .mstars svg{width:13px;height:13px;fill:var(--gold);stroke:none}
-.rrow input[data-rname]{flex:1.2}.rrow input[data-rparts]{flex:2}
-@media(max-width:560px){.rrow{flex-wrap:wrap}.rrow input[data-rname],.rrow input[data-rparts]{flex:1 1 100%}}
-.ayah{display:inline-block;width:.42em;height:.42em;margin:0 .4em;border:1.5px solid #f3dca0;border-radius:50%;vertical-align:.1em}
+.rrow input[data-rname]{flex:1.3}.rrow select{flex:0 0 130px}.rrow input[data-rparts]{flex:2}
+.f{margin-bottom:14px}.flbl{display:block;margin-bottom:2px;font-size:13.5px;color:var(--mute)}
+@media(max-width:560px){.rrow{flex-wrap:wrap;padding-bottom:10px;border-bottom:1px solid var(--line)}.rrow input[data-rname],.rrow input[data-rparts]{flex:1 1 100%}.rrow select{flex:1}}
 /* thin navy frames on every box */
 .stat,.panel,.task,.card,.kid,.ggroup,.pbar,.nitem,.neditor,.lockbox,dialog.modal{border:1px solid var(--frame);box-shadow:none}
 .empty{border:1px dashed var(--frame)}
@@ -427,6 +434,7 @@ const ICON={
   prev:'<path d="m9 18 6-6-6-6"/>',
   star:'<path d="M12 2.8l2.8 5.8 6.3.9-4.6 4.4 1.1 6.3L12 17.3l-5.6 2.9 1.1-6.3L2.9 9.5l6.3-.9Z"/>',
   pen:'<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/>',
+  plus:'<path d="M12 5v14M5 12h14"/>',
   trash:'<path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6M10 11v6M14 11v6"/>',
   feather:'<path d="M20 4c-6 0-12 4-14 12l-2 4M6 16h7M9 12h7"/>'
 };
@@ -771,7 +779,7 @@ function quoteHTML(){
   let body;
   if(q.k==='poem'||(q.k==='mine'&&(lines.length===2||lines.length===4)))
     body='<div class="bayt'+(lines.length===1?' one':'')+'">'+lines.map(l=>'<span>'+esc(l)+'</span>').join('')+'</div>';
-  else if(q.k==='quran')body='<div class="q-quran">﴿'+esc(lines.join(' ')).replace(/\s*۝\s*/g,'<span class="ayah"></span>')+'﴾</div>';
+  else if(q.k==='quran')body='<div class="q-quran">﴿'+esc(lines.join(' '))+'﴾</div>';
   else if(q.k==='hadith')body='<div class="q-hadith-pre">قال رسول الله صلى الله عليه وسلم:</div><div class="q-hadith">«'+esc(lines.join(' '))+'»</div>';
   else body='<div class="q-wisdom">'+lines.map(esc).join('<br>')+'</div>';
   return '<span class="kind">'+ico(icon)+label+'</span>'+body+(q.s?'<div class="qsrc">'+esc(ar(q.s))+'</div>':'');
@@ -829,7 +837,7 @@ const routineCount=ds=>state.routines.filter(r=>routineDone(r,ds)).length;
 function routineRow(r,ds){
   const v=(state.routineLog[ds]||{})[r.id],parts=r.parts||[],done=routineDone(r,ds),a=area(r.areaId);
   return '<li class="task routine'+(done?' done':'')+(ui.just===r.id?' pop':'')+'"><button class="chk" data-act="r-toggle" data-id="'+r.id+'" data-d="'+ds+'" aria-label="'+(done?'إلغاء الإنجاز':'إنجاز')+'"></button>'+
-    '<div class="tcol"><div class="ttl">'+esc(r.title)+'</div><div class="meta">'+(a?chip(a):chipAuto())+'</div>'+
+    '<div class="tcol"><div class="ttl" role="button" tabindex="0" data-act="r-edit" data-id="'+r.id+'" style="cursor:pointer">'+esc(r.title)+'</div><div class="meta">'+(a?chip(a):chipAuto())+'</div>'+
     (parts.length?'<div class="parts">'+parts.map((n,i)=>'<button class="part'+(Array.isArray(v)&&v[i]?' on':'')+'" data-act="r-part" data-id="'+r.id+'" data-i="'+i+'" data-d="'+ds+'">'+esc(n)+'</button>').join('')+'</div>':'')+
     '</div></li>';
 }
@@ -874,7 +882,7 @@ function viewToday(){
   '<div class="quote" id="quote">'+quoteHTML()+'</div>'+
   '<div class="hfoot"><div class="hdate"><b><bdi>'+fmtDate(t,{weekday:'long',day:'numeric',month:'long',year:'numeric'})+'</bdi></b><span class="sep"></span><bdi>'+hijri(t)+'</bdi></div><button class="qbtn" data-act="next-quote">'+ico(ICON.refresh)+'عبارة أخرى</button></div></section>'+
   '<div class="stats">'+stat(ICON.tasks,'المهام الإلزامية',routineCount(t),state.routines.length)+stat(ICON.goals,'أهداف اليوم',dg.filter(g=>g.done).length,dg.length)+stat(ICON.projects,'مشاريع نشطة',state.projects.filter(p=>p.status==='active').length,null)+'</div>'+
-  '<h2 class="sec">المهام الإلزامية<span class="n">'+ar(routineCount(t))+' من '+ar(state.routines.length)+'</span><span class="grow"></span><button class="btn sm" data-act="routines-edit">تعديل القائمة</button></h2>'+
+  '<h2 class="sec">المهام الإلزامية<span class="n">'+ar(routineCount(t))+' من '+ar(state.routines.length)+'</span><span class="grow"></span><button class="btn sm" data-act="r-new">'+ico(ICON.plus)+'إضافة</button></h2>'+
   routinesBlock(t)+
   '<h2 class="sec">أهداف اليوم<span class="n">'+ar(dg.filter(g=>g.done).length)+' من '+ar(dg.length)+'</span></h2>'+
   '<div class="panel">'+goalsBlock('day',t,{empty:'<p style="margin-top:0">ما أهمّ ما تريد تحقيقه اليوم؟</p>'})+'</div>'+
@@ -953,8 +961,8 @@ function viewSettings(){
   state.quotes.map(q=>'<div class="qitem"><div>'+esc(q.t)+(q.s?'<div class="muted" style="font-family:var(--f-hadith)">'+esc(q.s)+'</div>':'')+'</div><button class="btn sm danger ghost" data-act="quote-del" data-id="'+q.id+'">حذف</button></div>').join('')+
   '<button class="btn" data-act="quote-add" style="margin-top:6px">أضف عبارة</button></div>'+
   '<div class="panel" id="routines"><h3>المهام الإلزامية</h3><p>تتكرر كل يوم وتظهر أولًا في صفحة اليوم. يمكنك تقسيم المهمة إلى أجزاء تفصل بينها بفاصلة، مثل الصلوات الخمس.</p>'+
-  state.routines.map(r=>'<div class="arow rrow"><input data-rname="'+r.id+'" value="'+esc(r.title)+'" aria-label="اسم المهمة"><input data-rparts="'+r.id+'" value="'+esc((r.parts||[]).join('، '))+'" placeholder="أجزاء (اختياري)" aria-label="الأجزاء"><button class="btn sm danger ghost" data-act="r-del" data-id="'+r.id+'">حذف</button></div>').join('')+
-  '<div class="arow"><input id="newroutine" placeholder="مهمة إلزامية جديدة…" aria-label="مهمة إلزامية جديدة"><button class="btn sm" data-act="r-add">إضافة</button></div></div>'+
+  state.routines.map(r=>'<div class="arow rrow"><input data-rname="'+r.id+'" value="'+esc(r.title)+'" aria-label="اسم المهمة"><select data-rarea="'+r.id+'" aria-label="القسم">'+areaOpts(r.areaId)+'</select><input data-rparts="'+r.id+'" value="'+esc((r.parts||[]).join('، '))+'" placeholder="أجزاء (اختياري)" aria-label="الأجزاء"><button class="btn sm danger ghost" data-act="r-del" data-id="'+r.id+'">حذف</button></div>').join('')+
+  '<button class="btn" data-act="r-new" style="margin-top:6px">'+ico(ICON.plus)+'مهمة إلزامية جديدة</button></div>'+
   '<div class="panel"><h3>بداية الأسبوع</h3><p>تُستخدم في الأهداف الأسبوعية.</p><select data-setting="weekStart" style="max-width:220px">'+enumOpts(WEEKDAYS,s.weekStart)+'</select></div>'+
   '<div class="panel"><h3>النسخ الاحتياطي ونقل البيانات</h3><p>بياناتك محفوظة في متصفح هذا الجهاز فقط، وتضيع إذا مسحت بيانات المتصفح؛ فنزّل نسخة احتياطية بانتظام.</p><p>آخر نسخة: <b>'+bk+'</b></p><div class="row"><button class="btn primary" data-act="export">تنزيل نسخة احتياطية</button><button class="btn" data-act="import">استيراد نسخة</button></div><p style="margin-top:12px">للانتقال بين جهازين: نزّل نسخة من الجهاز الأول، وانقلها إلى الثاني، ثم استوردها فيه. يستبدل الاستيراد ما قبله، فلا تعدّل على الجهازين في الوقت نفسه.</p></div>'+
   '<div class="panel"><h3>الخصوصية والقفل</h3><p>«'+APP+'» لا يتصل بالإنترنت مطلقًا ولا يتتبّعك، ولا تخرج بياناتك من جهازك إلا إذا صدّرتها بنفسك.</p>'+
@@ -1018,6 +1026,30 @@ function editProject(id){
       save();render(!id);
     },
     del:id?()=>removeItem('projects',id):null});
+}
+const areaPick=sel=>'<div class="apick" role="radiogroup" aria-label="القسم"><label style="--c:var(--a7)"><input type="radio" name="area" value=""'+(!sel?' checked':'')+'><span>'+ico(ICON.spark)+'تلقائي</span></label>'+
+  state.areas.map(a=>'<label style="--c:var(--a'+(a.c%8)+')"><input type="radio" name="area" value="'+a.id+'"'+(sel===a.id?' checked':'')+'><span>'+areaIcon(a)+esc(a.name)+'</span></label>').join('')+'</div>';
+function editRoutine(id){
+  const r=id?state.routines.find(x=>x.id===id):{title:'',areaId:'',parts:[]};if(!r)return;
+  const d=modal({title:id?'تعديل المهمة الإلزامية':'مهمة إلزامية جديدة',
+    body:field('المهمة','<input name="title" value="'+esc(r.title)+'" placeholder="مثال: ورد الأذكار" autocomplete="off">')+
+      '<div class="f"><span class="flbl">القسم</span>'+areaPick(r.areaId)+'</div>'+
+      field('أجزاء المهمة (اختياري، افصل بينها بفاصلة)','<input name="parts" value="'+esc((r.parts||[]).join('، '))+'" placeholder="مثال: الصباح، المساء" autocomplete="off">'),
+    onSave:fd=>{
+      const title=ar(fd.get('title').trim());if(!title)return false;
+      let parts=fd.get('parts').split(/[،,]/).map(s=>ar(s.trim())).filter(Boolean);
+      const n=norm(title);if(!id&&!parts.length&&/صلوات|الصلاه/.test(n)&&/خمس/.test(n))parts=FIVE.slice();
+      const v={title,areaId:fd.get('area')||'',parts};
+      if(id)Object.assign(r,v);else state.routines.push(Object.assign({id:uid()},v));
+      save();render();
+    },
+    del:id?()=>removeItem('routines',id):null});
+  /* while typing a new one, the category follows the words until you pick one yourself */
+  if(!id){
+    let touched=false;
+    d.querySelectorAll('input[name=area]').forEach(x=>x.addEventListener('change',()=>{touched=true;SFX.tap()}));
+    d.querySelector('input[name=title]').addEventListener('input',e=>{if(touched)return;const a=detectArea(e.target.value),x=d.querySelector('input[name=area][value="'+a+'"]');if(x)x.checked=true});
+  }
 }
 function editGoal(id){
   const g=state.goals.find(x=>x.id===id);if(!g)return;
@@ -1086,23 +1118,26 @@ function toggleRoutinePart(id,i,ds){
   if(routineDone(r,ds)){ui.just=id;SFX.done()}else SFX.step();
   save();render();
 }
-function newRoutine(title){
-  title=ar(title.trim());if(!title)return false;
-  const n=norm(title);
-  const parts=/صلوات|الصلاه/.test(n)&&/خمس/.test(n)?FIVE.slice():[];
-  state.routines.push({id:uid(),title,areaId:detectArea(title),parts});
-  return true;
-}
 function newNote(){
   const n={id:uid(),title:'',body:'',updated:Date.now(),created:Date.now()};
   state.notes.push(n);ui.noteId=n.id;ui.noteQ='';save();render();
   const el=$('#ntitle');if(el)el.focus();
 }
+/* Old quote fades up and out, the card eases to the new height, the new quote rises in line by line. */
+let qBusy=false;
 function nextQuote(btn){
+  const q=$('#quote');if(!q||qBusy)return;
   pickQuote();SFX.swap();
-  const q=$('#quote');if(!q)return;
-  q.classList.remove('swap');void q.offsetWidth;q.innerHTML=quoteHTML();q.classList.add('swap');
   if(btn){btn.classList.remove('spin');void btn.offsetWidth;btn.classList.add('spin')}
+  if(reduceMotion()){q.innerHTML=quoteHTML();return}
+  qBusy=true;
+  const h0=q.offsetHeight;q.style.height=h0+'px';q.classList.add('q-out');
+  setTimeout(()=>{
+    q.innerHTML=quoteHTML();q.style.height='auto';
+    const h1=q.offsetHeight;q.style.height=h0+'px';void q.offsetWidth;
+    q.classList.remove('q-out');q.classList.add('q-in');q.style.height=h1+'px';
+    setTimeout(()=>{q.style.height='';q.classList.remove('q-in');qBusy=false},620);
+  },250);
 }
 function setTheme(t){
   state.settings.theme=t;save();
@@ -1158,8 +1193,8 @@ document.addEventListener('click',e=>{
     case 'r-toggle':toggleRoutine(id,el.dataset.d||today());break;
     case 'r-part':toggleRoutinePart(id,+el.dataset.i,el.dataset.d||today());break;
     case 'r-del':removeItem('routines',id);break;
-    case 'r-add':{const i=$('#newroutine');if(newRoutine(i.value)){save();render();const n=$('#newroutine');if(n)n.focus()}break}
-    case 'routines-edit':SFX.nav();ui.view='settings';ui.projectId=null;render(true);{const r=$('#routines');if(r)r.scrollIntoView({block:'start'})}break;
+    case 'r-new':editRoutine(null);break;
+    case 'r-edit':editRoutine(id);break;
     case 'rate':{const key=el.dataset.p+':'+el.dataset.k,r=state.reviews[key]||(state.reviews[key]={score:0,text:''});r.score=r.score===+v?0:+v;SFX.step();save();render();break}
     case 'note-open':ui.noteOpen=id;render();{const ta=$('[data-tnote$=":'+id+'"]');if(ta){ta.focus();ta.setSelectionRange(ta.value.length,ta.value.length)}}break;
     case 'note-close':ui.noteOpen=null;render();break;
@@ -1204,7 +1239,6 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('keydown',e=>{
   if((e.key==='Enter'||e.key===' ')&&e.target.matches('[role=button][data-act]')){e.preventDefault();e.target.click()}
-  else if(e.key==='Enter'&&!e.isComposing&&e.target.id==='newroutine'){e.preventDefault();$('[data-act=r-add]').click()}
   else if(e.key==='Enter'&&!e.isComposing&&e.target.matches('[data-quick] input[name=t]')){e.preventDefault();quickAdd(e.target.closest('[data-quick]'))}
 });
 function quickAdd(f){
@@ -1234,6 +1268,7 @@ document.addEventListener('change',e=>{
     save();toast('تم التحديث');
   }
   else if(t.dataset.rname){const r=state.routines.find(x=>x.id===t.dataset.rname),n=ar(t.value.trim());if(r&&n){r.title=n;save()}else if(r)t.value=r.title}
+  else if(t.dataset.rarea){const r=state.routines.find(x=>x.id===t.dataset.rarea);if(r){r.areaId=t.value;save()}}
   else if(t.dataset.rparts){const r=state.routines.find(x=>x.id===t.dataset.rparts);if(r){r.parts=t.value.split(/[،,]/).map(s=>ar(s.trim())).filter(Boolean);save()}}
   else if(t.dataset.areaName){const a=area(t.dataset.areaName),n=t.value.trim();if(a&&n){a.name=n;save()}else if(a)t.value=a.name}
   else if(t.name==='area'&&t.closest('.gadd')){SFX.tap();suggest(t.closest('.gadd'))}
