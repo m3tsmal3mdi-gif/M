@@ -192,9 +192,13 @@ label.f>span{display:block;margin-bottom:5px;font-size:13.5px;color:var(--mute)}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:18px 0 0}
 .stat{position:relative;overflow:hidden;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:14px 18px;box-shadow:var(--shadow)}
 .stat::after{content:"";position:absolute;inset-inline-end:-18px;top:-18px;width:64px;height:64px;border-radius:50%;background:var(--navy-soft)}
-.stat b{display:block;font:700 28px/1.3 var(--f-head)}
-.stat span{font-size:13.5px;color:var(--mute)}
-@media(max-width:420px){.stat{padding:12px}.stat b{font-size:25px}.stat span{font-size:12px}}
+.stat{display:flex;flex-direction:column;gap:6px}
+.stat .sl{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:500;color:var(--mute);white-space:nowrap}
+.stat .sl svg{width:16px;height:16px;color:var(--gold-ink)}
+.stat b{display:block;font:700 27px/1.25 var(--f-head)}
+.stat b small{font:500 14px var(--f-ui);color:var(--mute)}
+.stat .bar{margin-top:auto}
+@media(max-width:520px){.stat{padding:11px 12px}.stat b{font-size:22px}.stat b small{font-size:12px}.stat .sl{font-size:11.5px;gap:4px}.stat .sl svg{width:13px;height:13px}}
 .panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:18px;box-shadow:var(--shadow)}
 .panel+.panel{margin-top:14px}
 .panel h3{margin:0;font:700 17px/1.4 var(--f-head)}
@@ -209,7 +213,9 @@ label.f>span{display:block;margin-bottom:5px;font-size:13.5px;color:var(--mute)}
 .pop>.chk{animation:pop .45s var(--ease),burst .7s ease-out}
 .tmain{flex:1;min-width:0;cursor:pointer}
 .ttl{word-break:break-word}
-.done .ttl{text-decoration:line-through;text-decoration-color:color-mix(in srgb,var(--mute) 60%,transparent);color:var(--mute)}
+.done .ttl{color:var(--mute)}
+.done .ttl::after{content:"تم";display:inline-block;vertical-align:2px;margin-inline-start:8px;padding:0 9px;border-radius:99px;font:700 11px/1.75 var(--f-ui);background:var(--gold-soft);color:var(--gold-ink);border:1px solid color-mix(in srgb,var(--gold) 35%,transparent)}
+.task.done,.goal.done{background:color-mix(in srgb,var(--check) 4%,var(--surface))}
 .meta{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:13px;color:var(--mute);margin-top:3px;align-items:center}
 .meta .over{color:var(--danger);font-weight:700}
 .pri{width:8px;height:8px;border-radius:50%;display:inline-block}
@@ -263,7 +269,7 @@ label.f>span{display:block;margin-bottom:5px;font-size:13.5px;color:var(--mute)}
 .ctx .k{color:var(--mute);cursor:pointer}
 .ctx .k:hover{color:var(--ink)}
 .gtag{display:inline-flex;align-items:center;gap:5px;padding:3px 12px;border-radius:99px;background:var(--gold-soft);color:var(--gold-ink);font-size:13px;border:1px solid color-mix(in srgb,var(--gold) 30%,transparent)}
-.gtag.done{text-decoration:line-through;opacity:.65}
+.gtag.done{opacity:.6}
 .kids{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px}
 @media(max-width:620px){.kids{grid-template-columns:1fr 1fr}}
 .kid{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:12px 14px;cursor:pointer;transition:transform .25s var(--ease),border-color .2s,box-shadow .2s;display:flex;flex-direction:column;gap:6px;min-height:96px}
@@ -275,7 +281,7 @@ label.f>span{display:block;margin-bottom:5px;font-size:13.5px;color:var(--mute)}
 .kid h4 small{font:500 12px var(--f-ui);color:var(--mute)}
 .kid .gl{font-size:13.5px;display:flex;gap:6px;align-items:baseline}
 .kid .gl::before{content:"";width:6px;height:6px;border-radius:50%;border:1.5px solid var(--gold);flex:none;transform:translateY(-1px)}
-.kid .gl.done{color:var(--mute);text-decoration:line-through}
+.kid .gl.done{color:var(--mute)}
 .kid .gl.done::before{background:var(--gold)}
 
 /* ===================== projects ===================== */
@@ -361,6 +367,7 @@ p.mi{display:flex;gap:6px}
 .mstars svg{width:13px;height:13px;fill:var(--gold);stroke:none}
 .rrow input[data-rname]{flex:1.2}.rrow input[data-rparts]{flex:2}
 @media(max-width:560px){.rrow{flex-wrap:wrap}.rrow input[data-rname],.rrow input[data-rparts]{flex:1 1 100%}}
+.ayah{display:inline-block;width:.42em;height:.42em;margin:0 .4em;border:1.5px solid #f3dca0;border-radius:50%;vertical-align:.1em}
 /* thin navy frames on every box */
 .stat,.panel,.task,.card,.kid,.ggroup,.pbar,.nitem,.neditor,.lockbox,dialog.modal{border:1px solid var(--frame);box-shadow:none}
 .empty{border:1px dashed var(--frame)}
@@ -431,7 +438,7 @@ const AREA_ICON={
   jsd:'<path d="M20.8 5.6a5 5 0 0 0-7.1 0L12 7.3l-1.7-1.7a5 5 0 0 0-7.1 7.1L12 21.5l8.8-8.8a5 5 0 0 0 0-7.1Z"/>',
   _:'<circle cx="12" cy="12" r="5"/>'
 };
-const NAV=[['today','اليوم'],['tasks','المهام'],['goals','الأهداف'],['projects','المشاريع'],['notes','الملاحظات'],['settings','الإعدادات']];
+const NAV=[['today','اليوم'],['goals','الأهداف'],['projects','المشاريع'],['notes','الملاحظات'],['settings','الإعدادات']];
 const STATUS={active:'نشط',paused:'متوقف',done:'منجز'};
 const PRI=['عادية','مهمة','عاجلة'];
 const REPEAT={'':'بلا تكرار',daily:'يوميًا',weekly:'أسبوعيًا',monthly:'شهريًا',yearly:'سنويًا'};
@@ -513,8 +520,8 @@ const ui={view:'today',projectId:null,f:{status:'open',area:'',project:'',q:''},
 
 const DEFAULT_AREAS=()=>[{id:'din',name:'الديني',c:0},{id:'ilm',name:'العلمي',c:1},{id:'mal',name:'المادي',c:2},{id:'ijt',name:'الاجتماعي',c:3},{id:'jsd',name:'الجسدي',c:4}];
 const FIVE=['الفجر','الظهر','العصر','المغرب','العشاء'];
-const DEFAULT_ROUTINES=()=>[{id:'r-salah',title:'الصلوات الخمس',areaId:'din',parts:FIVE.slice()},{id:'r-teeth',title:'تفريش الأسنان',areaId:'jsd',parts:[]},{id:'r-room',title:'ترتيب الغرفة',areaId:'',parts:[]}];
-const defaults=()=>({v:3,created:Date.now(),lastBackup:null,settings:{weekStart:6,theme:'auto',sound:true},tasks:[],projects:[],goals:[],notes:[],quotes:[],areas:DEFAULT_AREAS(),routines:DEFAULT_ROUTINES(),routineLog:{},reviews:{}});
+const DEFAULT_ROUTINES=()=>[{id:'r-salah',title:'الصلوات الخمس في المسجد',areaId:'din',parts:FIVE.slice()},{id:'r-teeth',title:'تفريش الأسنان',areaId:'jsd',parts:[]},{id:'r-room',title:'ترتيب الغرفة',areaId:'',parts:[]}];
+const defaults=()=>({v:4,created:Date.now(),lastBackup:null,settings:{weekStart:6,theme:'auto',sound:true},tasks:[],projects:[],goals:[],notes:[],quotes:[],areas:DEFAULT_AREAS(),routines:DEFAULT_ROUTINES(),routineLog:{},reviews:{}});
 const OLD_AREAS={work:'mal',money:'mal',health:'jsd',family:'ijt',learn:'ilm',self:''};
 function migrate(d){
   const b=Object.assign(defaults(),d||{});
@@ -531,13 +538,25 @@ function migrate(d){
   if(!Array.isArray(b.routines))b.routines=DEFAULT_ROUTINES();
   if(!b.routineLog||typeof b.routineLog!=='object')b.routineLog={};
   if(!b.reviews||typeof b.reviews!=='object')b.reviews={};
-  b.v=3;
+  b.routines.forEach(r=>{if(r.id==='r-salah'&&r.title==='الصلوات الخمس')r.title='الصلوات الخمس في المسجد'});
+  /* v4: standalone tasks became day goals; project tasks stay as project steps */
+  if(d&&(d.v||0)<4){
+    const t0=ymd(new Date()),keep=[];
+    b.tasks.forEach(t=>{
+      if(t.projectId){keep.push(t);return}
+      const ds=t.done?(t.doneAt||t.due||t0):(t.due&&t.due>t0?t.due:t0);
+      b.goals.push({id:t.id,title:t.title,period:'day',key:ds,areaId:t.areaId||'',target:null,unit:'',progress:0,notes:t.notes||'',done:!!t.done,created:t.created||Date.now()});
+    });
+    b.tasks=keep;
+  }
+  b.v=4;
   if(!b.areas.length)b.areas=DEFAULT_AREAS();
   return b;
 }
 const area=id=>state.areas.find(a=>a.id===id);
 const proj=id=>state.projects.find(p=>p.id===id);
 const areaIcon=a=>ico(AREA_ICON[a.id]||AREA_ICON._);
+const chipAuto=()=>'<span class="chip" style="--c:var(--a7)">'+ico(ICON.spark)+'تلقائي</span>';
 const chip=a=>a?'<span class="chip" style="--c:var(--a'+(a.c%8)+')">'+areaIcon(a)+esc(a.name)+'</span>':'';
 const taskArea=t=>area(t.areaId)||(proj(t.projectId)&&area(proj(t.projectId).areaId));
 function detectArea(text){
@@ -686,7 +705,7 @@ function toast(m,undo){
   tt=setTimeout(()=>{t.classList.remove('show');undoFn=null},undo?6000:2800);
 }
 /* Deletes right away and offers an undo for a few seconds. */
-const DEL_MSG={routines:'حُذفت المهمة الإلزامية',tasks:'حُذفت المهمة',goals:'حُذف الهدف',notes:'حُذفت الملاحظة',projects:'حُذف المشروع'};
+const DEL_MSG={routines:'حُذفت المهمة الإلزامية',tasks:'حُذفت الخطوة',goals:'حُذف الهدف',notes:'حُذفت الملاحظة',projects:'حُذف المشروع'};
 function removeItem(kind,id){
   const L=state[kind],i=L.findIndex(x=>x.id===id);if(i<0)return;
   const [it]=L.splice(i,1);
@@ -698,7 +717,7 @@ function removeItem(kind,id){
   toast(DEL_MSG[kind],()=>{state[kind].splice(Math.min(i,state[kind].length),0,it);freed.forEach(t=>t.projectId=id);save();render()});
 }
 const field=(l,inner)=>'<label class="f"><span>'+l+'</span>'+inner+'</label>';
-const areaOpts=sel=>'<option value="">بلا مجال</option>'+state.areas.map(a=>'<option value="'+a.id+'"'+(a.id===sel?' selected':'')+'>'+esc(a.name)+'</option>').join('');
+const areaOpts=sel=>'<option value="">تلقائي</option>'+state.areas.map(a=>'<option value="'+a.id+'"'+(a.id===sel?' selected':'')+'>'+esc(a.name)+'</option>').join('');
 const projOpts=sel=>'<option value="">بلا مشروع</option>'+state.projects.filter(p=>p.status!=='done'||p.id===sel).map(p=>'<option value="'+p.id+'"'+(p.id===sel?' selected':'')+'>'+esc(p.title)+'</option>').join('');
 const enumOpts=(obj,sel)=>Object.entries(obj).map(([k,v])=>'<option value="'+k+'"'+(String(k)===String(sel)?' selected':'')+'>'+v+'</option>').join('');
 
@@ -752,7 +771,7 @@ function quoteHTML(){
   let body;
   if(q.k==='poem'||(q.k==='mine'&&(lines.length===2||lines.length===4)))
     body='<div class="bayt'+(lines.length===1?' one':'')+'">'+lines.map(l=>'<span>'+esc(l)+'</span>').join('')+'</div>';
-  else if(q.k==='quran')body='<div class="q-quran">﴿'+esc(lines.join(' '))+'﴾</div>';
+  else if(q.k==='quran')body='<div class="q-quran">﴿'+esc(lines.join(' ')).replace(/\s*۝\s*/g,'<span class="ayah"></span>')+'﴾</div>';
   else if(q.k==='hadith')body='<div class="q-hadith-pre">قال رسول الله صلى الله عليه وسلم:</div><div class="q-hadith">«'+esc(lines.join(' '))+'»</div>';
   else body='<div class="q-wisdom">'+lines.map(esc).join('<br>')+'</div>';
   return '<span class="kind">'+ico(icon)+label+'</span>'+body+(q.s?'<div class="qsrc">'+esc(ar(q.s))+'</div>':'');
@@ -785,7 +804,7 @@ const ring=l=>'<div class="ring" style="--p:'+pctOf(l)+'"><span>'+ar(pctOf(l))+'
 function goalRow(g,o={}){
   const t=g.target,pr=Math.min(g.progress||0,t||0);
   return '<li class="goal'+(o.flat?' flat':'')+(g.done?' done':'')+(ui.just===g.id?' pop':'')+'"><button class="chk" data-act="toggle-goal" data-id="'+g.id+'" aria-label="'+(g.done?'إلغاء الإنجاز':'إنجاز')+'"></button>'+
-    '<div class="gbody"><div class="tmain" role="button" tabindex="0" data-act="edit-goal" data-id="'+g.id+'"><div class="ttl">'+esc(g.title)+'</div>'+(o.flat&&g.areaId?'<div class="meta">'+chip(area(g.areaId))+'</div>':'')+'</div>'+
+    '<div class="gbody"><div class="tmain" role="button" tabindex="0" data-act="edit-goal" data-id="'+g.id+'"><div class="ttl">'+esc(g.title)+'</div>'+(o.flat?'<div class="meta">'+(area(g.areaId)?chip(area(g.areaId)):chipAuto())+'</div>':'')+'</div>'+
     (t?'<div class="bar thin"><i style="width:'+Math.round(pr/t*100)+'%"></i></div>':'')+noteBits('goals',g)+'</div>'+
     (t?'<div class="step" data-sid="'+g.id+'"><button data-act="g-inc" data-id="'+g.id+'" aria-label="زيادة">+</button><span>'+ar(pr)+' من '+ar(t)+(g.unit?' '+esc(g.unit):'')+'</span><button data-act="g-dec" data-id="'+g.id+'" aria-label="إنقاص">−</button></div>':'')+noteBtn(g)+delBtn('del-goal',g.id)+
   '</li>';
@@ -799,7 +818,7 @@ function goalForm(p,k){
 function goalsBlock(p,k,o={}){
   const gs=goalsOf(p,k);
   const groups=state.areas.map(a=>[a,gs.filter(g=>g.areaId===a.id)]).concat([[null,gs.filter(g=>!area(g.areaId))]]).filter(x=>x[1].length);
-  const list=groups.map(([a,l])=>'<div class="ggroup" style="--c:'+(a?'var(--a'+(a.c%8)+')':'var(--mute)')+'"><div class="gghead">'+(a?areaIcon(a):'')+'<span>'+(a?esc(a.name):'بلا مجال')+'</span><span class="n">'+ar(l.filter(g=>g.done).length)+' من '+ar(l.length)+'</span></div><ul class="list glist">'+l.map(g=>goalRow(g)).join('')+'</ul></div>').join('');
+  const list=groups.map(([a,l])=>'<div class="ggroup" style="--c:'+(a?'var(--a'+(a.c%8)+')':'var(--mute)')+'"><div class="gghead">'+(a?areaIcon(a):ico(ICON.spark))+'<span>'+(a?esc(a.name):'تلقائي')+'</span><span class="n">'+ar(l.filter(g=>g.done).length)+' من '+ar(l.length)+'</span></div><ul class="list glist">'+l.map(g=>goalRow(g)).join('')+'</ul></div>').join('');
   return (gs.length?'<div class="ggroups">'+list+'</div>':(o.empty||''))+goalForm(p,k);
 }
 
@@ -810,8 +829,8 @@ const routineCount=ds=>state.routines.filter(r=>routineDone(r,ds)).length;
 function routineRow(r,ds){
   const v=(state.routineLog[ds]||{})[r.id],parts=r.parts||[],done=routineDone(r,ds),a=area(r.areaId);
   return '<li class="task routine'+(done?' done':'')+(ui.just===r.id?' pop':'')+'"><button class="chk" data-act="r-toggle" data-id="'+r.id+'" data-d="'+ds+'" aria-label="'+(done?'إلغاء الإنجاز':'إنجاز')+'"></button>'+
-    '<div class="tcol"><div class="ttl">'+esc(r.title)+'</div>'+
-    (parts.length?'<div class="parts">'+parts.map((n,i)=>'<button class="part'+(Array.isArray(v)&&v[i]?' on':'')+'" data-act="r-part" data-id="'+r.id+'" data-i="'+i+'" data-d="'+ds+'">'+esc(n)+'</button>').join('')+'</div>':(a?'<div class="meta">'+chip(a)+'</div>':''))+
+    '<div class="tcol"><div class="ttl">'+esc(r.title)+'</div><div class="meta">'+(a?chip(a):chipAuto())+'</div>'+
+    (parts.length?'<div class="parts">'+parts.map((n,i)=>'<button class="part'+(Array.isArray(v)&&v[i]?' on':'')+'" data-act="r-part" data-id="'+r.id+'" data-i="'+i+'" data-d="'+ds+'">'+esc(n)+'</button>').join('')+'</div>':'')+
     '</div></li>';
 }
 function routinesBlock(ds){
@@ -841,10 +860,12 @@ function banner(){
 }
 
 /* ===================== views ===================== */
+function stat(icon,label,v,of){
+  const pc=of?Math.round(v/of*100):0;
+  return '<div class="stat"><span class="sl">'+ico(icon)+label+'</span><b>'+ar(v)+(of!=null?'<small> من '+ar(of)+'</small>':'')+'</b>'+(of!=null?'<div class="bar thin"><i style="width:'+pc+'%"></i></div>':'')+'</div>';
+}
 function viewToday(){
-  const t=today(),open=state.tasks.filter(x=>!x.done).sort(byDue);
-  const over=open.filter(x=>x.due&&x.due<t),td=open.filter(x=>x.due===t),soon=open.filter(x=>x.due&&x.due>t&&x.due<=addDays(t,7));
-  const doneT=state.tasks.filter(x=>x.done&&x.doneAt===t);
+  const t=today();
   const dg=goalsOf('day',t),wk=keyFor('week',t),mk=keyFor('month',t);
   const gcard=(p,k)=>{const l=goalsOf(p,k);return '<div class="panel"><div class="ghead">'+ring(l)+'<div class="t"><h3 role="button" tabindex="0" data-act="goto-period" data-p="'+p+'" data-k="'+k+'" style="cursor:pointer">أهداف '+PNOUN[p]+'</h3><div class="muted">'+plabel(p,k)+'</div></div></div>'+
     (l.length?'<ul class="list glist">'+l.map(g=>goalRow(g,{flat:true})).join('')+'</ul>':'<div class="muted">لم تُحدَّد أهداف '+PNOUN[p]+' بعد. <a href="#" class="lnk" data-act="goto-period" data-p="'+p+'" data-k="'+k+'">حدّدها الآن</a></div>')+'</div>'};
@@ -852,41 +873,13 @@ function viewToday(){
   '<section class="hero">'+'<div class="htop"><div class="hbrand">'+LOGO+'<b>'+APP+'</b></div><button class="hicon" data-act="theme" aria-label="تبديل المظهر">'+ico(isDark()?ICON.sun:ICON.moon)+'</button></div>'+
   '<div class="quote" id="quote">'+quoteHTML()+'</div>'+
   '<div class="hfoot"><div class="hdate"><b><bdi>'+fmtDate(t,{weekday:'long',day:'numeric',month:'long',year:'numeric'})+'</bdi></b><span class="sep"></span><bdi>'+hijri(t)+'</bdi></div><button class="qbtn" data-act="next-quote">'+ico(ICON.refresh)+'عبارة أخرى</button></div></section>'+
-  '<div class="stats"><div class="stat"><b>'+ar(td.length)+'</b><span>مهام اليوم</span></div><div class="stat"><b>'+ar(doneT.length)+'</b><span>أُنجز اليوم</span></div><div class="stat"><b>'+ar(state.projects.filter(p=>p.status==='active').length)+'</b><span>مشاريع نشطة</span></div></div>'+
+  '<div class="stats">'+stat(ICON.tasks,'المهام الإلزامية',routineCount(t),state.routines.length)+stat(ICON.goals,'أهداف اليوم',dg.filter(g=>g.done).length,dg.length)+stat(ICON.projects,'مشاريع نشطة',state.projects.filter(p=>p.status==='active').length,null)+'</div>'+
   '<h2 class="sec">المهام الإلزامية<span class="n">'+ar(routineCount(t))+' من '+ar(state.routines.length)+'</span><span class="grow"></span><button class="btn sm" data-act="routines-edit">تعديل القائمة</button></h2>'+
   routinesBlock(t)+
   '<h2 class="sec">أهداف اليوم<span class="n">'+ar(dg.filter(g=>g.done).length)+' من '+ar(dg.length)+'</span></h2>'+
   '<div class="panel">'+goalsBlock('day',t,{empty:'<p style="margin-top:0">ما أهمّ ما تريد تحقيقه اليوم؟</p>'})+'</div>'+
   '<div class="gcards">'+gcard('week',wk)+gcard('month',mk)+'</div>'+
-  '<h2 class="sec">المهام</h2>'+
-  '<div class="quick" data-quick="today"><input name="t" placeholder="أضف مهمة لليوم…" aria-label="مهمة جديدة لليوم" autocomplete="off"><button class="btn primary" type="button" data-act="quick">إضافة</button></div>'+
-  sec('متأخرة',over)+sec('اليوم',td)+sec('الأيام السبعة القادمة',soon)+sec('أُنجزت اليوم',doneT)+
-  (!over.length&&!td.length&&!soon.length&&!doneT.length?'<div class="empty" style="margin-top:14px">لا توجد مهام مجدولة. أضف مهمة من الأعلى، أو افتح «المهام» لترتيب كل شيء.</div>':'')+
   reviewBlock('day',t);
-}
-
-function filteredTasks(){
-  const f=ui.f,q=norm(f.q.trim().toLowerCase());
-  const l=state.tasks.filter(t=>{
-    if(f.status==='open'&&t.done)return false;
-    if(f.status==='done'&&!t.done)return false;
-    if(f.area){const a=taskArea(t);if(!a||a.id!==f.area)return false}
-    if(f.project&&t.projectId!==f.project)return false;
-    if(q&&!norm((t.title+' '+(t.notes||'')).toLowerCase()).includes(q))return false;
-    return true;
-  });
-  return f.status==='done'?l.sort((a,b)=>(b.doneAt||'').localeCompare(a.doneAt||'')):l.sort(byDue);
-}
-const taskListHTML=()=>{const l=filteredTasks();return l.length?taskList(l):'<div class="empty">لا توجد مهام مطابقة.</div>'};
-function viewTasks(){
-  const f=ui.f;
-  return '<div class="top"><div><h1>المهام</h1><div class="sub">كل ما تريد إنجازه في مكان واحد</div></div><button class="btn primary" data-act="new-task">مهمة جديدة</button></div>'+
-  '<div class="quick" data-quick="inbox"><input name="t" placeholder="اكتب مهمة جديدة…" aria-label="مهمة جديدة" autocomplete="off"><button class="btn primary" type="button" data-act="quick">إضافة</button></div>'+
-  '<div class="filters"><div class="seg">'+[['open','المفتوحة'],['done','المنجزة'],['all','الكل']].map(([k,l])=>'<button data-act="status" data-v="'+k+'" aria-pressed="'+(f.status===k)+'">'+l+'</button>').join('')+'</div>'+
-  '<select data-filter="area" aria-label="المجال"><option value="">كل المجالات</option>'+state.areas.map(a=>'<option value="'+a.id+'"'+(f.area===a.id?' selected':'')+'>'+esc(a.name)+'</option>').join('')+'</select>'+
-  '<select data-filter="project" aria-label="المشروع"><option value="">كل المشاريع</option>'+state.projects.map(p=>'<option value="'+p.id+'"'+(f.project===p.id?' selected':'')+'>'+esc(p.title)+'</option>').join('')+'</select>'+
-  '<input type="search" data-search="tasks" placeholder="بحث…" aria-label="بحث" value="'+esc(f.q)+'"></div>'+
-  '<div id="tasklist">'+taskListHTML()+'</div>';
 }
 
 function viewProjects(){
@@ -895,8 +888,8 @@ function viewProjects(){
   return '<div class="top"><div><h1>المشاريع</h1><div class="sub">المشاريع النشطة: '+ar(state.projects.filter(p=>p.status==='active').length)+'</div></div><button class="btn primary" data-act="new-project">مشروع جديد</button></div>'+
   (groups.length?groups.map(([s,l])=>'<h2 class="sec">'+STATUS[s]+'<span class="n">'+ar(l.length)+'</span></h2><div class="cards">'+l.map(p=>{
     const st=projStats(p),a=area(p.areaId);
-    return '<div class="card" role="button" tabindex="0" data-act="open-project" data-id="'+p.id+'"'+(a?' style="--c:var(--a'+(a.c%8)+')"':'')+'><h3>'+esc(p.title)+'</h3><div class="row">'+chip(a)+(p.deadline?'<span class="muted mi">'+ico(ICON.clock)+dueLabel(p.deadline)+'</span>':'')+'</div><div class="bar"><i style="width:'+st.pct+'%"></i></div><div class="muted">'+(st.total?ar(st.done)+' من '+ar(st.total)+' مهام':'لا توجد مهام بعد')+'</div></div>';
-  }).join('')+'</div>').join(''):'<div class="empty">لا توجد مشاريع بعد. أضف مشروعك الأول وقسّمه إلى مهام.</div>');
+    return '<div class="card" role="button" tabindex="0" data-act="open-project" data-id="'+p.id+'"'+(a?' style="--c:var(--a'+(a.c%8)+')"':'')+'><h3>'+esc(p.title)+'</h3><div class="row">'+chip(a)+(p.deadline?'<span class="muted mi">'+ico(ICON.clock)+dueLabel(p.deadline)+'</span>':'')+'</div><div class="bar"><i style="width:'+st.pct+'%"></i></div><div class="muted">'+(st.total?ar(st.done)+' من '+ar(st.total)+' خطوات':'لا توجد خطوات بعد')+'</div></div>';
+  }).join('')+'</div>').join(''):'<div class="empty">لا توجد مشاريع بعد. أضف مشروعك الأول وقسّمه إلى خطوات.</div>');
 }
 function viewProject(){
   const p=proj(ui.projectId);
@@ -905,8 +898,8 @@ function viewProject(){
   return '<div class="top"><div><button class="btn sm ghost" data-act="back-projects" style="margin:-6px -10px 8px">'+ico(ICON.prev)+'كل المشاريع</button><h1>'+esc(p.title)+'</h1><div class="row" style="margin-top:8px">'+chip(area(p.areaId))+'<span class="muted">'+STATUS[p.status]+'</span>'+(p.deadline?'<span class="muted mi">'+ico(ICON.clock)+dueLabel(p.deadline)+'</span>':'')+'</div></div><button class="btn" data-act="edit-project" data-id="'+p.id+'">تعديل</button></div>'+
   (p.notes?'<p class="pnotes">'+esc(p.notes)+'</p>':'')+
   '<div class="panel"><div class="row" style="justify-content:space-between;margin-bottom:8px"><b style="font-family:var(--f-head);font-size:20px">'+ar(st.pct)+'٪</b><span class="muted">'+ar(st.done)+' من '+ar(st.total)+'</span></div><div class="bar"><i style="width:'+st.pct+'%"></i></div></div>'+
-  '<h2 class="sec">المهام</h2><div class="quick" data-quick="proj"><input name="t" placeholder="أضف مهمة لهذا المشروع…" aria-label="مهمة جديدة" autocomplete="off"><button class="btn primary" type="button" data-act="quick">إضافة</button></div>'+
-  (open.length?'<div style="margin-top:12px">'+taskList(open,{noProject:true})+'</div>':'<div class="empty" style="margin-top:12px">لا توجد مهام مفتوحة.</div>')+
+  '<h2 class="sec">خطوات المشروع</h2><div class="quick" data-quick="proj"><input name="t" placeholder="أضف خطوة لهذا المشروع…" aria-label="خطوة جديدة" autocomplete="off"><button class="btn primary" type="button" data-act="quick">إضافة</button></div>'+
+  (open.length?'<div style="margin-top:12px">'+taskList(open,{noProject:true})+'</div>':'<div class="empty" style="margin-top:12px">لا توجد خطوات متبقية.</div>')+
   (done.length?'<h2 class="sec">المنجزة<span class="n">'+ar(done.length)+'</span><span class="grow"></span><button class="btn sm" data-act="toggle-showdone">'+(ui.showDone?'إخفاء':'إظهار')+'</button></h2>'+(ui.showDone?taskList(done,{noProject:true}):''):'');
 }
 
@@ -918,15 +911,14 @@ function viewGoals(){
   let below='';
   if(kids.length){
     below='<h2 class="sec">'+(p==='week'?'أيام الأسبوع':p==='month'?'أسابيع الشهر':'أشهر '+PNOUN[p])+'</h2><div class="kids">'+kids.map(([cp,ck])=>{
-      const cg=goalsOf(cp,ck),nt=tasksIn(startOf(cp,ck),endOf(cp,ck)).filter(t=>!t.done).length;
+      const cg=goalsOf(cp,ck),rl=cp==='day'&&ck<=today()&&state.routines.length;
       return '<div class="kid'+(isNow(cp,ck)?' now':'')+'" role="button" tabindex="0" data-act="goto-period" data-p="'+cp+'" data-k="'+ck+'"><h4>'+shortLabel(cp,ck)+(cg.length?'<small>'+ar(cg.filter(g=>g.done).length)+' من '+ar(cg.length)+'</small>':'')+'</h4>'+
-        ((cp==='day'&&ck<=today()&&state.routines.length)?'<div class="muted">الإلزامية: '+ar(routineCount(ck))+' من '+ar(state.routines.length)+'</div>':'')+miniStars(cp,ck)+
+        (rl?'<div class="muted">الإلزامية: '+ar(routineCount(ck))+' من '+ar(state.routines.length)+'</div>':'')+miniStars(cp,ck)+
         cg.slice(0,4).map(g=>'<div class="gl'+(g.done?' done':'')+'">'+esc(g.title)+'</div>').join('')+(cg.length>4?'<div class="muted">و'+ar(cg.length-4)+' أخرى</div>':'')+
-        (nt?'<div class="muted" style="margin-top:auto">مهام مجدولة: '+ar(nt)+'</div>':(cg.length?'':'<div class="muted" style="margin-top:auto">—</div>'))+'</div>';
+        (cg.length||rl?'':'<div class="muted" style="margin-top:auto">—</div>')+'</div>';
     }).join('')+'</div>';
   }else{
-    const dt=state.tasks.filter(t=>t.due===k).sort(byDue);
-    below=(state.routines.length?'<h2 class="sec">المهام الإلزامية<span class="n">'+ar(routineCount(k))+' من '+ar(state.routines.length)+'</span></h2>'+routinesBlock(k):'')+'<h2 class="sec">مهام هذا اليوم<span class="n">'+ar(dt.length)+'</span></h2>'+(dt.length?taskList(dt,{noDue:true}):'<div class="empty">لا توجد مهام مجدولة لهذا اليوم.</div>');
+    below=(state.routines.length?'<h2 class="sec">المهام الإلزامية<span class="n">'+ar(routineCount(k))+' من '+ar(state.routines.length)+'</span></h2>'+routinesBlock(k):'');
   }
   return '<div class="top"><div><h1>الأهداف</h1><div class="sub">من اليوم إلى السنة؛ كل هدف صغير يخدم ما هو أكبر منه</div></div></div>'+
   '<div class="seg full" role="tablist">'+PERIODS.map(pp=>'<button data-act="gperiod" data-v="'+pp+'" aria-pressed="'+(pp===p)+'">'+PLAB[pp]+'</button>').join('')+'</div>'+
@@ -954,7 +946,7 @@ function viewSettings(){
   return banner()+'<div class="top"><div><h1>الإعدادات</h1></div></div>'+
   '<div class="panel"><h3>المظهر</h3><p>اختر المظهر الفاتح أو الداكن، أو اجعله يتبع إعدادات جهازك.</p><div class="seg">'+Object.entries(THEMES).map(([k,l])=>'<button data-act="set-theme" data-v="'+k+'" aria-pressed="'+(s.theme===k)+'">'+l+'</button>').join('')+'</div>'+
   '<div class="setrow" style="margin-top:16px"><div><b>الأصوات</b><div class="muted">أصوات خفيفة عند الضغط والتنقل والإنجاز.</div></div><button class="switch" role="switch" aria-checked="'+(s.sound!==false)+'" aria-label="الأصوات" data-act="toggle-sound"></button></div></div>'+
-  '<div class="panel"><h3>مجالات الحياة</h3><p>تُصنَّف فيها المهام والمشاريع والأهداف. اضغط الأيقونة لتغيير اللون.</p>'+
+  '<div class="panel"><h3>مجالات الحياة</h3><p>تُصنَّف فيها الأهداف والمشاريع والمهام الإلزامية، وما لا ينتمي إلى مجال منها يُعدّ «تلقائي». اضغط الأيقونة لتغيير اللون.</p>'+
   state.areas.map(a=>'<div class="arow"><button class="dot" style="--c:var(--a'+(a.c%8)+')" data-act="area-color" data-id="'+a.id+'" aria-label="تغيير اللون">'+areaIcon(a)+'</button><input data-area-name="'+a.id+'" value="'+esc(a.name)+'" aria-label="اسم المجال"><button class="btn sm danger ghost" data-act="area-del" data-id="'+a.id+'">حذف</button></div>').join('')+
   '<div class="arow"><input id="newarea" placeholder="مجال جديد…" aria-label="مجال جديد"><button class="btn sm" data-act="area-add">إضافة</button></div></div>'+
   '<div class="panel"><h3>عباراتك</h3><p>تظهر مع عبارات التطبيق في البطاقة الرئيسية. للبيت: اكتب الصدر في سطر والعجز في السطر الذي يليه.</p>'+
@@ -982,7 +974,7 @@ function start(){
 function render(anim){
   document.querySelectorAll('.nav button[data-v]').forEach(b=>{if(b.dataset.v===ui.view)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
   const tb=$('.nav .themebtn');if(tb)tb.innerHTML=ico(isDark()?ICON.sun:ICON.moon)+'<span>'+(isDark()?'المظهر الفاتح':'المظهر الداكن')+'</span>';
-  const views={today:viewToday,tasks:viewTasks,projects:viewProjects,goals:viewGoals,notes:viewNotes,settings:viewSettings};
+  const views={today:viewToday,projects:viewProjects,goals:viewGoals,notes:viewNotes,settings:viewSettings};
   const m=$('#main');
   m.className='';if(anim){void m.offsetWidth;m.className='enter'}
   m.innerHTML=views[ui.view]();
@@ -998,8 +990,8 @@ const go=v=>{SFX.nav();transition(a=>{ui.view=v;ui.projectId=null;render(a);scro
 function editTask(id,pre){
   const t=id?state.tasks.find(x=>x.id===id):Object.assign({title:'',due:'',projectId:'',areaId:'',pri:0,repeat:'',notes:''},pre||{});
   if(!t)return;
-  modal({title:id?'تعديل المهمة':'مهمة جديدة',
-    body:field('المهمة','<input name="title" value="'+esc(t.title)+'" autocomplete="off">')+
+  modal({title:id?'تعديل الخطوة':'خطوة جديدة',
+    body:field('الخطوة','<input name="title" value="'+esc(t.title)+'" autocomplete="off">')+
       '<div class="two">'+field('الموعد','<input type="date" name="due" value="'+(t.due||'')+'">')+field('التكرار','<select name="repeat">'+enumOpts(REPEAT,t.repeat||'')+'</select>')+'</div>'+
       '<div class="two">'+field('المشروع','<select name="projectId">'+projOpts(t.projectId)+'</select>')+field('المجال','<select name="areaId">'+areaOpts(t.areaId)+'</select>')+'</div>'+
       field('الأولوية','<select name="pri">'+enumOpts(PRI,t.pri||0)+'</select>')+
@@ -1063,7 +1055,7 @@ function toggleTask(id){
   if(t.done&&t.repeat){
     const nd=nextDate(t.due||today(),t.repeat);
     state.tasks.push(Object.assign({},t,{id:uid(),done:false,doneAt:null,due:nd,notes:'',created:Date.now()}));
-    toast('تكرّرت المهمة: '+dueLabel(nd));
+    toast('تكرّرت الخطوة: '+dueLabel(nd));
   }
   save();render();
 }
@@ -1174,8 +1166,6 @@ document.addEventListener('click',e=>{
     case 'nav':go(v);break;
     case 'toggle':toggleTask(id);break;
     case 'edit-task':editTask(id);break;
-    case 'new-task':editTask(null,{areaId:ui.f.area,projectId:ui.f.project});break;
-    case 'status':ui.f.status=v;render();break;
     case 'new-project':editProject();break;
     case 'open-project':transition(a=>{ui.view='projects';ui.projectId=id;ui.showDone=false;render(a);scrollTo(0,0)});break;
     case 'back-projects':transition(a=>{ui.projectId=null;render(a)});break;
@@ -1208,7 +1198,7 @@ document.addEventListener('click',e=>{
     case 'lock-off':ask('هل تريد إلغاء القفل؟ ستعود بياناتك غير مشفّرة.','إلغاء القفل').then(ok=>{if(ok){lock=null;persistQ().then(()=>render());toast('أُلغي القفل')}});break;
     case 'wipe':ask('هل تريد حذف جميع بياناتك نهائيًا؟ لا رجعة في ذلك إلا بنسخة احتياطية.','حذف كل شيء').then(ok=>{if(ok){try{localStorage.removeItem(KEY)}catch(x){}location.reload()}});break;
     case 'area-add':{const i=$('#newarea'),n=i.value.trim();if(n){state.areas.push({id:uid(),name:n,c:state.areas.length%8});save();render()}break}
-    case 'area-del':ask('هل تريد حذف هذا المجال؟ ستبقى المهام والمشاريع المرتبطة به بلا مجال.','حذف').then(ok=>{if(ok){state.areas=state.areas.filter(a=>a.id!==id);[state.tasks,state.projects,state.goals].forEach(l=>l.forEach(x=>{if(x.areaId===id)x.areaId=''}));save();render()}});break;
+    case 'area-del':ask('هل تريد حذف هذا المجال؟ ستنتقل الأهداف والمشاريع المرتبطة به إلى «تلقائي».','حذف').then(ok=>{if(ok){state.areas=state.areas.filter(a=>a.id!==id);[state.tasks,state.projects,state.goals].forEach(l=>l.forEach(x=>{if(x.areaId===id)x.areaId=''}));save();render()}});break;
     case 'area-color':{const a=area(id);if(a){a.c=(a.c+1)%8;save();render()}break}
   }
 });
@@ -1227,7 +1217,6 @@ function quickAdd(f){
   }else{
     const t={id:uid(),title,done:false,doneAt:null,due:'',projectId:'',areaId:'',pri:0,repeat:'',notes:'',created:Date.now()};
     if(kind==='today')t.due=today();
-    if(kind==='inbox'){t.areaId=ui.f.area;t.projectId=ui.f.project}
     if(kind==='proj')t.projectId=ui.projectId;
     if(!t.areaId&&!t.projectId)t.areaId=detectArea(title);
     state.tasks.push(t);
@@ -1259,8 +1248,7 @@ function suggest(form){
 }
 document.addEventListener('input',e=>{
   const t=e.target;
-  if(t.dataset.search==='tasks'){ui.f.q=t.value;$('#tasklist').innerHTML=taskListHTML()}
-  else if(t.dataset.search==='notes'){ui.noteQ=t.value;$('#notelist').innerHTML=noteItems()}
+  if(t.dataset.search==='notes'){ui.noteQ=t.value;$('#notelist').innerHTML=noteItems()}
   else if(t.name==='t'&&t.closest('.gadd'))suggest(t.closest('.gadd'));
   else if(t.dataset.tnote){const [k,id]=t.dataset.tnote.split(':'),x=state[k].find(y=>y.id===id);if(x){x.notes=t.value;save()}}
   else if(t.dataset.review){const r=state.reviews[t.dataset.review]||(state.reviews[t.dataset.review]={score:0,text:''});r.text=t.value;save()}
@@ -1280,7 +1268,7 @@ function showLock(rec){
   const form=$('#lockform');
   const open=async()=>{
     const b=$('#lgo');if(b.disabled)return;b.disabled=true;$('#lerr').textContent='';
-    try{const r=await decryptRec(rec,$('#lpw').value);state=migrate(r.data);lock=r.lock;start()}
+    try{const r=await decryptRec(rec,$('#lpw').value);const old=r.data&&r.data.v;state=migrate(r.data);lock=r.lock;start();if(old!==state.v)save()}
     catch(err){$('#lerr').textContent='كلمة السر غير صحيحة';b.disabled=false;$('#lpw').select()}
   };
   $('#lgo').onclick=open;
@@ -1296,7 +1284,7 @@ function showLock(rec){
   if(rec&&rec.enc){
     if(!(window.crypto&&crypto.subtle)){state=defaults();corrupted=true;start();return}
     showLock(rec);
-  }else{state=migrate(rec&&rec.data);start()}
+  }else{const old=rec&&rec.data&&rec.data.v;state=migrate(rec&&rec.data);start();if(old!==state.v)save()}
 })();
 })();
 </script>
