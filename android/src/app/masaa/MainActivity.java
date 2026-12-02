@@ -30,7 +30,7 @@ public class MainActivity extends Activity {
         barColors(0xff13244a);
 
         web = new WebView(this);
-        web.setBackgroundColor(Color.WHITE);
+        web.setBackgroundColor(0xff13244a);
         WebSettings s = web.getSettings();
         s.setJavaScriptEnabled(true);
         s.setDomStorageEnabled(true);
