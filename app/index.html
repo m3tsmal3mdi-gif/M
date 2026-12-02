@@ -1597,7 +1597,11 @@ function syncStop(){if(sync.unsub)sync.unsub();sync.unsub=null;sync.started=fals
 /* Sync password: created once on the first device, typed once on each other device. */
 async function syncUnlock(){
   let meta;
-  try{meta=await MasaaCloud.getMeta(sync.user.uid)}catch(e){toast('تعذّر الاتصال؛ حاول بعد قليل');return}
+  if(sync.opening)return;sync.opening=true;toast('لحظة…');
+  try{meta=await Promise.race([MasaaCloud.getMeta(sync.user.uid),new Promise((_,r)=>setTimeout(()=>r({code:'timeout'}),15000))])}
+  catch(e){
+    toast(e&&e.code==='permission-denied'?'قواعد قاعدة البيانات لم تُضبط بعد في Firebase':'تعذّر الوصول إلى قاعدة البيانات؛ تأكد أنها أُنشئت في Firebase ثم حاول');return
+  }finally{sync.opening=false}
   const fresh=!meta;
   modal({title:fresh?'كلمة سر المزامنة':'أدخل كلمة سر المزامنة',saveLabel:fresh?'إنشاء':'متابعة',
     body:'<p class="muted" style="margin-top:0;line-height:1.8">'+(fresh?'تُشفَّر بها بياناتك قبل خروجها من جهازك، فلا يقرؤها أحد غيرك. ستكتبها مرة واحدة في كل جهاز جديد. إن نسيتها فلا سبيل إلى استرجاع البيانات المتزامنة.':'هي التي أنشأتها في جهازك الأول.')+'</p>'+
