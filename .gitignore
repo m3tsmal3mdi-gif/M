@@ -1,3 +1,5 @@
 output/video_final_4k.mp4
 captions/node_modules/
 captions/public/
+app/fonts/
+dist/
