@@ -11,42 +11,31 @@
 <script>try{var t=localStorage.getItem('masaa.theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
 <style>
 /* ===================== fonts (build.py inlines them) ===================== */
-@font-face{font-family:"Amiri";font-weight:400;font-display:swap;src:url("fonts/amiri-400-arabic.woff2") format("woff2");unicode-range:U+0600-06FF, U+0750-077F, U+0870-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC, U+102E0-102FB, U+10E60-10E7E, U+10EC2-10EC7, U+10EC9-10EEE, U+10EF0-10EFF, U+1EE00-1EE03, U+1EE05-1EE1F, U+1EE21-1EE22, U+1EE24, U+1EE27, U+1EE29-1EE32, U+1EE34-1EE37, U+1EE39, U+1EE3B, U+1EE42, U+1EE47, U+1EE49, U+1EE4B, U+1EE4D-1EE4F, U+1EE51-1EE52, U+1EE54, U+1EE57, U+1EE59, U+1EE5B, U+1EE5D, U+1EE5F, U+1EE61-1EE62, U+1EE64, U+1EE67-1EE6A, U+1EE6C-1EE72, U+1EE74-1EE77, U+1EE79-1EE7C, U+1EE7E, U+1EE80-1EE89, U+1EE8B-1EE9B, U+1EEA1-1EEA3, U+1EEA5-1EEA9, U+1EEAB-1EEBB, U+1EEF0-1EEF1}
-@font-face{font-family:"Amiri";font-weight:400;font-display:swap;src:url("fonts/amiri-400-latin.woff2") format("woff2");unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
-@font-face{font-family:"Amiri";font-weight:700;font-display:swap;src:url("fonts/amiri-700-arabic.woff2") format("woff2");unicode-range:U+0600-06FF, U+0750-077F, U+0870-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC, U+102E0-102FB, U+10E60-10E7E, U+10EC2-10EC7, U+10EC9-10EEE, U+10EF0-10EFF, U+1EE00-1EE03, U+1EE05-1EE1F, U+1EE21-1EE22, U+1EE24, U+1EE27, U+1EE29-1EE32, U+1EE34-1EE37, U+1EE39, U+1EE3B, U+1EE42, U+1EE47, U+1EE49, U+1EE4B, U+1EE4D-1EE4F, U+1EE51-1EE52, U+1EE54, U+1EE57, U+1EE59, U+1EE5B, U+1EE5D, U+1EE5F, U+1EE61-1EE62, U+1EE64, U+1EE67-1EE6A, U+1EE6C-1EE72, U+1EE74-1EE77, U+1EE79-1EE7C, U+1EE7E, U+1EE80-1EE89, U+1EE8B-1EE9B, U+1EEA1-1EEA3, U+1EEA5-1EEA9, U+1EEAB-1EEBB, U+1EEF0-1EEF1}
-@font-face{font-family:"Amiri";font-weight:700;font-display:swap;src:url("fonts/amiri-700-latin.woff2") format("woff2");unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
-@font-face{font-family:"Amiri Quran";font-weight:400;font-display:swap;src:url("fonts/quran-400-arabic.woff2") format("woff2");unicode-range:U+0600-06FF, U+0750-077F, U+0870-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC, U+102E0-102FB, U+10E60-10E7E, U+10EC2-10EC7, U+10EC9-10EEE, U+10EF0-10EFF, U+1EE00-1EE03, U+1EE05-1EE1F, U+1EE21-1EE22, U+1EE24, U+1EE27, U+1EE29-1EE32, U+1EE34-1EE37, U+1EE39, U+1EE3B, U+1EE42, U+1EE47, U+1EE49, U+1EE4B, U+1EE4D-1EE4F, U+1EE51-1EE52, U+1EE54, U+1EE57, U+1EE59, U+1EE5B, U+1EE5D, U+1EE5F, U+1EE61-1EE62, U+1EE64, U+1EE67-1EE6A, U+1EE6C-1EE72, U+1EE74-1EE77, U+1EE79-1EE7C, U+1EE7E, U+1EE80-1EE89, U+1EE8B-1EE9B, U+1EEA1-1EEA3, U+1EEA5-1EEA9, U+1EEAB-1EEBB, U+1EEF0-1EEF1}
-@font-face{font-family:"Amiri Quran";font-weight:400;font-display:swap;src:url("fonts/quran-400-latin.woff2") format("woff2");unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
-@font-face{font-family:"IBM Plex Sans Arabic";font-weight:400;font-display:swap;src:url("fonts/plex-400-arabic.woff2") format("woff2");unicode-range:U+0600-06FF, U+0750-077F, U+0870-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC, U+102E0-102FB, U+10E60-10E7E, U+10EC2-10EC7, U+10EC9-10EEE, U+10EF0-10EFF, U+1EE00-1EE03, U+1EE05-1EE1F, U+1EE21-1EE22, U+1EE24, U+1EE27, U+1EE29-1EE32, U+1EE34-1EE37, U+1EE39, U+1EE3B, U+1EE42, U+1EE47, U+1EE49, U+1EE4B, U+1EE4D-1EE4F, U+1EE51-1EE52, U+1EE54, U+1EE57, U+1EE59, U+1EE5B, U+1EE5D, U+1EE5F, U+1EE61-1EE62, U+1EE64, U+1EE67-1EE6A, U+1EE6C-1EE72, U+1EE74-1EE77, U+1EE79-1EE7C, U+1EE7E, U+1EE80-1EE89, U+1EE8B-1EE9B, U+1EEA1-1EEA3, U+1EEA5-1EEA9, U+1EEAB-1EEBB, U+1EEF0-1EEF1}
-@font-face{font-family:"IBM Plex Sans Arabic";font-weight:400;font-display:swap;src:url("fonts/plex-400-latin.woff2") format("woff2");unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
-@font-face{font-family:"IBM Plex Sans Arabic";font-weight:500;font-display:swap;src:url("fonts/plex-500-arabic.woff2") format("woff2");unicode-range:U+0600-06FF, U+0750-077F, U+0870-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC, U+102E0-102FB, U+10E60-10E7E, U+10EC2-10EC7, U+10EC9-10EEE, U+10EF0-10EFF, U+1EE00-1EE03, U+1EE05-1EE1F, U+1EE21-1EE22, U+1EE24, U+1EE27, U+1EE29-1EE32, U+1EE34-1EE37, U+1EE39, U+1EE3B, U+1EE42, U+1EE47, U+1EE49, U+1EE4B, U+1EE4D-1EE4F, U+1EE51-1EE52, U+1EE54, U+1EE57, U+1EE59, U+1EE5B, U+1EE5D, U+1EE5F, U+1EE61-1EE62, U+1EE64, U+1EE67-1EE6A, U+1EE6C-1EE72, U+1EE74-1EE77, U+1EE79-1EE7C, U+1EE7E, U+1EE80-1EE89, U+1EE8B-1EE9B, U+1EEA1-1EEA3, U+1EEA5-1EEA9, U+1EEAB-1EEBB, U+1EEF0-1EEF1}
-@font-face{font-family:"IBM Plex Sans Arabic";font-weight:500;font-display:swap;src:url("fonts/plex-500-latin.woff2") format("woff2");unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
-@font-face{font-family:"IBM Plex Sans Arabic";font-weight:700;font-display:swap;src:url("fonts/plex-700-arabic.woff2") format("woff2");unicode-range:U+0600-06FF, U+0750-077F, U+0870-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC, U+102E0-102FB, U+10E60-10E7E, U+10EC2-10EC7, U+10EC9-10EEE, U+10EF0-10EFF, U+1EE00-1EE03, U+1EE05-1EE1F, U+1EE21-1EE22, U+1EE24, U+1EE27, U+1EE29-1EE32, U+1EE34-1EE37, U+1EE39, U+1EE3B, U+1EE42, U+1EE47, U+1EE49, U+1EE4B, U+1EE4D-1EE4F, U+1EE51-1EE52, U+1EE54, U+1EE57, U+1EE59, U+1EE5B, U+1EE5D, U+1EE5F, U+1EE61-1EE62, U+1EE64, U+1EE67-1EE6A, U+1EE6C-1EE72, U+1EE74-1EE77, U+1EE79-1EE7C, U+1EE7E, U+1EE80-1EE89, U+1EE8B-1EE9B, U+1EEA1-1EEA3, U+1EEA5-1EEA9, U+1EEAB-1EEBB, U+1EEF0-1EEF1}
-@font-face{font-family:"IBM Plex Sans Arabic";font-weight:700;font-display:swap;src:url("fonts/plex-700-latin.woff2") format("woff2");unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
-@font-face{font-family:"El Messiri";font-weight:600;font-display:swap;src:url("fonts/messiri-600-arabic.woff2") format("woff2");unicode-range:U+0600-06FF, U+0750-077F, U+0870-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC, U+102E0-102FB, U+10E60-10E7E, U+10EC2-10EC7, U+10EC9-10EEE, U+10EF0-10EFF, U+1EE00-1EE03, U+1EE05-1EE1F, U+1EE21-1EE22, U+1EE24, U+1EE27, U+1EE29-1EE32, U+1EE34-1EE37, U+1EE39, U+1EE3B, U+1EE42, U+1EE47, U+1EE49, U+1EE4B, U+1EE4D-1EE4F, U+1EE51-1EE52, U+1EE54, U+1EE57, U+1EE59, U+1EE5B, U+1EE5D, U+1EE5F, U+1EE61-1EE62, U+1EE64, U+1EE67-1EE6A, U+1EE6C-1EE72, U+1EE74-1EE77, U+1EE79-1EE7C, U+1EE7E, U+1EE80-1EE89, U+1EE8B-1EE9B, U+1EEA1-1EEA3, U+1EEA5-1EEA9, U+1EEAB-1EEBB, U+1EEF0-1EEF1}
-@font-face{font-family:"El Messiri";font-weight:600;font-display:swap;src:url("fonts/messiri-600-latin.woff2") format("woff2");unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
-@font-face{font-family:"El Messiri";font-weight:700;font-display:swap;src:url("fonts/messiri-700-arabic.woff2") format("woff2");unicode-range:U+0600-06FF, U+0750-077F, U+0870-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC, U+102E0-102FB, U+10E60-10E7E, U+10EC2-10EC7, U+10EC9-10EEE, U+10EF0-10EFF, U+1EE00-1EE03, U+1EE05-1EE1F, U+1EE21-1EE22, U+1EE24, U+1EE27, U+1EE29-1EE32, U+1EE34-1EE37, U+1EE39, U+1EE3B, U+1EE42, U+1EE47, U+1EE49, U+1EE4B, U+1EE4D-1EE4F, U+1EE51-1EE52, U+1EE54, U+1EE57, U+1EE59, U+1EE5B, U+1EE5D, U+1EE5F, U+1EE61-1EE62, U+1EE64, U+1EE67-1EE6A, U+1EE6C-1EE72, U+1EE74-1EE77, U+1EE79-1EE7C, U+1EE7E, U+1EE80-1EE89, U+1EE8B-1EE9B, U+1EEA1-1EEA3, U+1EEA5-1EEA9, U+1EEAB-1EEBB, U+1EEF0-1EEF1}
-@font-face{font-family:"El Messiri";font-weight:700;font-display:swap;src:url("fonts/messiri-700-latin.woff2") format("woff2");unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:"Thmanyah Sans";font-weight:400;font-display:swap;src:url("fonts/sans-400.woff2") format("woff2")}
+@font-face{font-family:"Thmanyah Sans";font-weight:500;font-display:swap;src:url("fonts/sans-500.woff2") format("woff2")}
+@font-face{font-family:"Thmanyah Sans";font-weight:700;font-display:swap;src:url("fonts/sans-700.woff2") format("woff2")}
+@font-face{font-family:"Thmanyah Serif Display";font-weight:700;font-display:swap;src:url("fonts/display-700.woff2") format("woff2")}
+@font-face{font-family:"Thmanyah Serif Text";font-weight:400;font-display:swap;src:url("fonts/serif-400.woff2") format("woff2")}
 @font-face{font-family:"Panorama Naskh";font-weight:400;font-display:swap;src:url("fonts/naskh-400.woff2") format("woff2")}
-@font-face{font-family:"Thmanyah Serif";font-weight:400;font-display:swap;src:url("fonts/serif-400.woff2") format("woff2")}
+@font-face{font-family:"InstaArabi";font-weight:400;font-display:swap;src:url("fonts/insta-400.woff2") format("woff2")}
 @font-face{font-family:"Elgharib";font-weight:700;font-display:swap;src:url("fonts/brand-700.woff2") format("woff2")}
 
 /* ===================== tokens: light = white + navy, dark = black + navy ===================== */
 :root{
-  --f-ui:"IBM Plex Sans Arabic",system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;
-  --f-head:"El Messiri","IBM Plex Sans Arabic",serif;
-  --f-quran:"Amiri Quran","Amiri",serif;
-  --f-hadith:"Amiri",serif;
-  --f-poem:"Panorama Naskh","Amiri",serif;
-  --f-wisdom:"Thmanyah Serif","Amiri",serif;
-  --f-brand:"Elgharib","El Messiri",serif;
+  --f-ui:"Thmanyah Sans",sans-serif;
+  --f-head:"Thmanyah Serif Display","Thmanyah Sans",serif;
+  --f-quran:"Panorama Naskh","Thmanyah Serif Text",serif;
+  --f-hadith:"Thmanyah Serif Text","Thmanyah Sans",serif;
+  --f-poem:"Panorama Naskh","Thmanyah Serif Text",serif;
+  --f-wisdom:"InstaArabi","Thmanyah Sans",sans-serif;
+  --f-brand:"Elgharib","Thmanyah Serif Display",serif;
   --ease:cubic-bezier(.2,.75,.2,1);--r:18px;
   color-scheme:light;
   --bg:#ffffff;--bg-2:#f6f8fc;--surface:#ffffff;--soft:#f1f4fa;--line:#e3e8f1;--frame:rgb(19 36 74/.38);--ink:#0d1830;--mute:#66708a;
   --navy:#13244a;--navy-2:#1d3570;--on-navy:#ffffff;--navy-soft:rgb(19 36 74/.07);
   --gold:#e8ae1f;--gold-ink:#a8790a;--gold-soft:#fff6dc;
   --check:#13244a;--danger:#c8372d;
-  --hero-1:#16295a;--hero-2:#0a1430;
+  --hero-1:#13244a;--hero-2:#13244a;
   --a0:#1d8a62;--a1:#2d67d6;--a2:#c98d0a;--a3:#7d55cf;--a4:#d8414f;--a5:#0e8aa0;--a6:#d0702a;--a7:#6b7280;
   --shadow:0 1px 2px rgb(13 24 48/.04),0 10px 30px -14px rgb(13 24 48/.16);
 }
@@ -56,7 +45,7 @@
   --navy:#1f3c86;--navy-2:#2949a2;--on-navy:#ffffff;--navy-soft:rgb(90 130 230/.1);
   --gold:#f5c24a;--gold-ink:#f5c24a;--gold-soft:rgb(245 194 74/.1);
   --check:#f5c24a;--danger:#ff6f62;
-  --hero-1:#11234f;--hero-2:#050b1c;
+  --hero-1:#0f1d3d;--hero-2:#0f1d3d;
   --a0:#44c896;--a1:#76a2ff;--a2:#f5c24a;--a3:#b597ff;--a4:#ff7b86;--a5:#4fd0e3;--a6:#ffa462;--a7:#a0a5ae;
   --shadow:0 1px 2px rgb(0 0 0/.5),0 12px 30px -14px rgb(0 0 0/.8);
 }
@@ -66,7 +55,7 @@
   --navy:#1f3c86;--navy-2:#2949a2;--on-navy:#ffffff;--navy-soft:rgb(90 130 230/.1);
   --gold:#f5c24a;--gold-ink:#f5c24a;--gold-soft:rgb(245 194 74/.1);
   --check:#f5c24a;--danger:#ff6f62;
-  --hero-1:#11234f;--hero-2:#050b1c;
+  --hero-1:#0f1d3d;--hero-2:#0f1d3d;
   --a0:#44c896;--a1:#76a2ff;--a2:#f5c24a;--a3:#b597ff;--a4:#ff7b86;--a5:#4fd0e3;--a6:#ffa462;--a7:#a0a5ae;
   --shadow:0 1px 2px rgb(0 0 0/.5),0 12px 30px -14px rgb(0 0 0/.8);
 }}
@@ -163,14 +152,7 @@ label.f>span{display:block;margin-bottom:5px;font-size:13.5px;color:var(--mute)}
 .switch[aria-checked=true]::after{transform:translateX(-20px)}
 
 /* ===================== hero ===================== */
-.hero{position:relative;overflow:hidden;border-radius:26px;padding:30px 38px 26px;color:#fdf8ec;background:radial-gradient(ellipse 70% 60% at 50% 42%,rgb(245 194 74/.1),transparent 70%),linear-gradient(165deg,var(--hero-1),var(--hero-2))}
-.hero::before,.hero::after{content:"";position:absolute;pointer-events:none;border-radius:18px}
-.hero::before{inset:12px;border:1px solid rgb(245 194 74/.42)}
-.hero::after{inset:17px;border:1px solid rgb(245 194 74/.16);border-radius:14px}
-.orn{position:absolute;width:9px;height:9px;background:#f5c24a;transform:translate(-50%,-50%) rotate(45deg);box-shadow:0 0 0 4px var(--hero-1);z-index:1}
-.orn.t{top:12px;left:50%}.orn.b{top:calc(100% - 12px);left:50%;box-shadow:0 0 0 4px var(--hero-2)}
-.orn.r{top:50%;left:calc(100% - 12px);width:7px;height:7px}.orn.l{top:50%;left:12px;width:7px;height:7px}
-.hero>*:not(.orn){position:relative;z-index:2}
+.hero{position:relative;overflow:hidden;border-radius:24px;padding:22px 30px 22px;color:#fdf8ec;background:var(--hero-1)}
 .htop{display:flex;justify-content:space-between;align-items:center;min-height:36px}
 .htop .hbrand{display:none;align-items:center;gap:8px}
 .htop .hbrand .logo{width:14px;height:14px}
@@ -178,15 +160,15 @@ label.f>span{display:block;margin-bottom:5px;font-size:13.5px;color:var(--mute)}
 .hicon{width:36px;height:36px;border-radius:50%;border:1px solid rgb(255 255 255/.2);background:rgb(255 255 255/.06);color:#f3dca0;display:grid;place-items:center;cursor:pointer;transition:background .2s,transform .3s var(--ease);margin-inline-start:auto}
 .hicon:hover{background:rgb(255 255 255/.14);transform:rotate(-15deg)}
 .hicon svg{width:18px;height:18px}
-@media(max-width:760px){.hero{padding:24px 24px 20px;border-radius:22px}.hero::before{inset:9px}.hero::after{inset:13px}.orn.t{top:9px}.orn.b{top:calc(100% - 9px)}.orn.r{left:calc(100% - 9px)}.orn.l{left:9px}.htop .hbrand{display:flex}}
+@media(max-width:760px){.hero{padding:18px 18px 18px;border-radius:20px}.htop .hbrand{display:flex}}
 .quote{position:relative;min-height:170px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:6px 4px 4px;text-align:center}
 .quote.swap{animation:qin .6s var(--ease)}
 .kind{display:inline-flex;align-items:center;gap:6px;font:500 12.5px var(--f-ui);color:#f3dca0;padding:3px 12px;border-radius:99px;background:rgb(245 194 74/.1);border:1px solid rgb(245 194 74/.28);margin-bottom:12px}
 .kind svg{width:13px;height:13px}
-.q-quran{font:400 31px/2.15 var(--f-quran);text-wrap:balance}
-.q-hadith-pre{font:700 17px var(--f-hadith);color:#f3dca0;margin-bottom:2px}
+.q-quran{font:400 32px/2.1 var(--f-quran);word-spacing:.12em;text-wrap:balance}
+.q-hadith-pre{font:400 16px var(--f-hadith);color:#f3dca0;margin-bottom:4px}
 .q-hadith{font:400 26px/1.85 var(--f-hadith);text-wrap:balance}
-.q-wisdom{font:400 26px/1.8 var(--f-wisdom);text-wrap:balance}
+.q-wisdom{font:400 30px/1.7 var(--f-wisdom);text-wrap:balance}
 .bayt{display:grid;grid-template-columns:repeat(2,max-content);justify-content:center;column-gap:46px;row-gap:0;font:400 29px/2 var(--f-poem);word-spacing:.18em}
 .bayt.one{grid-template-columns:max-content}
 .qsrc{margin-top:8px;display:flex;align-items:center;justify-content:center;gap:12px;font:400 15px var(--f-hadith);color:#e9cf8f}
@@ -194,13 +176,13 @@ label.f>span{display:block;margin-bottom:5px;font-size:13.5px;color:var(--mute)}
 @media(max-width:700px){
   .bayt{grid-template-columns:max-content;font-size:23px;line-height:1.85}
   .bayt span:nth-child(odd){padding-inline-end:28px}.bayt span:nth-child(even){padding-inline-start:28px}
-  .q-quran{font-size:24px}.q-hadith,.q-wisdom{font-size:20.5px}
+  .q-quran{font-size:25px}.q-hadith{font-size:20.5px}.q-wisdom{font-size:24px}
   .quote{min-height:150px}
 }
 .hfoot{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:14px;padding-top:12px;border-top:1px solid rgb(255 255 255/.1);flex-wrap:wrap}
 .hdate{font-size:14px;color:rgb(253 248 236/.78)}
 .hdate b{font:700 16px var(--f-head);color:#fdf8ec}
-.hdate .sep{margin:0 8px;color:var(--gold)}
+.hdate .sep{display:inline-block;width:6px;height:6px;margin:0 10px 2px;background:var(--gold);transform:rotate(45deg)}
 .qbtn{border:1px solid rgb(245 194 74/.4);background:rgb(245 194 74/.08);color:#f6dc9c;border-radius:99px;padding:6px 15px;font-size:13.5px;cursor:pointer;display:inline-flex;gap:7px;align-items:center;transition:background .2s}
 .qbtn:hover{background:rgb(245 194 74/.18)}
 .qbtn svg{width:15px;height:15px}
@@ -302,7 +284,7 @@ label.f>span{display:block;margin-bottom:5px;font-size:13.5px;color:var(--mute)}
 .card::before{content:"";position:absolute;inset-inline-start:0;top:0;bottom:0;width:4px;background:var(--c,var(--gold))}
 .card:hover{transform:translateY(-3px);border-color:color-mix(in srgb,var(--c,var(--gold)) 45%,var(--line))}
 .card h3{margin:0;font:700 19px/1.35 var(--f-head)}
-.pnotes{white-space:pre-wrap;color:var(--mute);font:400 16px/1.9 var(--f-wisdom);margin:0 0 14px}
+.pnotes{white-space:pre-wrap;color:var(--mute);font:400 16px/1.9 var(--f-hadith);margin:0 0 14px}
 
 /* ===================== notes ===================== */
 .notes{display:grid;grid-template-columns:290px 1fr;gap:16px;min-height:60vh}
@@ -314,7 +296,7 @@ label.f>span{display:block;margin-bottom:5px;font-size:13.5px;color:var(--mute)}
 .nitem .np{font-size:13px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .neditor{display:flex;flex-direction:column;gap:10px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px;box-shadow:var(--shadow)}
 .neditor .ntitle{font:700 23px var(--f-head);border:0;padding:4px 2px;background:none;box-shadow:none}
-.neditor textarea{min-height:52vh;border:0;padding:4px 2px;background:none;box-shadow:none;font:400 18px/2 var(--f-wisdom)}
+.neditor textarea{min-height:52vh;border:0;padding:4px 2px;background:none;box-shadow:none;font:400 18px/2 var(--f-hadith)}
 .only-m{display:none}
 @media(max-width:760px){.notes{grid-template-columns:1fr}.notes.has aside{display:none}.notes:not(.has) section{display:none}.only-m{display:inline-flex}}
 
@@ -344,6 +326,18 @@ dialog.modal::backdrop{background:rgb(5 10 25/.55);backdrop-filter:blur(4px);ani
 @media(min-width:761px){#toast{bottom:30px}}
 .hdate bdi{white-space:nowrap}
 .gcards .panel{margin:0}
+.mi{display:inline-flex;align-items:center;gap:4px}
+.mi svg{width:14px;height:14px}
+p.mi{display:flex;gap:6px}
+.banner .mi svg{width:17px;height:17px;color:var(--gold-ink)}
+.btn svg.i{width:17px;height:17px}
+.del{flex:none;width:32px;height:32px;margin:-4px -6px -4px 0;border:0;border-radius:9px;background:none;color:var(--mute);cursor:pointer;display:grid;place-items:center;opacity:.55;transition:opacity .2s,background .2s,color .2s}
+.del svg{width:17px;height:17px}
+.del:hover,.del:focus-visible{opacity:1;color:var(--danger);background:color-mix(in srgb,var(--danger) 10%,transparent)}
+.goal .del{margin:0 -6px 0 0}
+#toast span{display:inline-flex;align-items:center;gap:14px;pointer-events:auto}
+#toast b{font-weight:500}
+#toast button{border:0;background:none;color:var(--gold);font:700 14.5px var(--f-ui);cursor:pointer;padding:2px 4px}
 /* thin navy frames on every box */
 .stat,.panel,.task,.card,.kid,.ggroup,.pbar,.nitem,.neditor,.lockbox,dialog.modal{border:1px solid var(--frame);box-shadow:none}
 .empty{border:1px dashed var(--frame)}
@@ -395,6 +389,13 @@ const ICON={
   spark:'<path d="M12 3l1.8 5.4L19 10l-5.2 1.6L12 17l-1.8-5.4L5 10l5.2-1.6Z"/>',
   book:'<path d="M2 4h6.5A3.5 3.5 0 0 1 12 7.5V21a2.5 2.5 0 0 0-2.5-2.5H2zM22 4h-6.5A3.5 3.5 0 0 0 12 7.5V21a2.5 2.5 0 0 1 2.5-2.5H22z"/>',
   quote:'<path d="M3 21c3 0 7-1 7-8V5H3v8h4M14 21c3 0 7-1 7-8V5h-7v8h4"/>',
+  repeat:'<path d="M17 2l4 4-4 4"/><path d="M3 11V10a4 4 0 0 1 4-4h14M7 22l-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/>',
+  clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  warn:'<path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4M12 17h.01"/>',
+  lock:'<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
+  next:'<path d="m15 18-6-6 6-6"/>',
+  prev:'<path d="m9 18 6-6-6-6"/>',
+  trash:'<path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6M10 11v6M14 11v6"/>',
   feather:'<path d="M20 4c-6 0-12 4-14 12l-2 4M6 16h7M9 12h7"/>'
 };
 const AREA_ICON={
@@ -647,7 +648,25 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 
 /* ===================== small ui ===================== */
 let tt;
-function toast(m){const t=$('#toast');t.innerHTML='<span></span>';t.firstChild.textContent=m;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),2800)}
+let undoFn=null;
+function toast(m,undo){
+  const t=$('#toast');undoFn=undo||null;
+  t.innerHTML='<span><b></b>'+(undo?'<button data-act="undo">تراجع</button>':'')+'</span>';
+  $('b',t).textContent=m;t.classList.add('show');clearTimeout(tt);
+  tt=setTimeout(()=>{t.classList.remove('show');undoFn=null},undo?6000:2800);
+}
+/* Deletes right away and offers an undo for a few seconds. */
+const DEL_MSG={tasks:'حُذفت المهمة',goals:'حُذف الهدف',notes:'حُذفت الملاحظة',projects:'حُذف المشروع'};
+function removeItem(kind,id){
+  const L=state[kind],i=L.findIndex(x=>x.id===id);if(i<0)return;
+  const [it]=L.splice(i,1);
+  const freed=kind==='projects'?state.tasks.filter(t=>t.projectId===id):[];
+  freed.forEach(t=>t.projectId='');
+  if(kind==='projects'&&ui.projectId===id)ui.projectId=null;
+  if(kind==='notes'&&ui.noteId===id)ui.noteId=null;
+  SFX.undo();save();render();
+  toast(DEL_MSG[kind],()=>{state[kind].splice(Math.min(i,state[kind].length),0,it);freed.forEach(t=>t.projectId=id);save();render()});
+}
 const field=(l,inner)=>'<label class="f"><span>'+l+'</span>'+inner+'</label>';
 const areaOpts=sel=>'<option value="">بلا مجال</option>'+state.areas.map(a=>'<option value="'+a.id+'"'+(a.id===sel?' selected':'')+'>'+esc(a.name)+'</option>').join('');
 const projOpts=sel=>'<option value="">بلا مشروع</option>'+state.projects.filter(p=>p.status!=='done'||p.id===sel).map(p=>'<option value="'+p.id+'"'+(p.id===sel?' selected':'')+'>'+esc(p.title)+'</option>').join('');
@@ -663,7 +682,7 @@ function modal({title,body,saveLabel='حفظ',onSave,del}){
   d.querySelector('[data-save]').onclick=doSave;
   f.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing&&e.target.matches('input:not([type=radio])')){e.preventDefault();e.stopPropagation();doSave()}});
   d.querySelector('[data-close]').onclick=close;
-  if(del)d.querySelector('[data-del]').onclick=()=>ask('هل أنت متأكد من الحذف؟','حذف').then(ok=>{if(ok){del();close()}});
+  if(del)d.querySelector('[data-del]').onclick=()=>{close();del()};
   d.addEventListener('click',e=>{if(e.target===d)close()});
   d.addEventListener('close',()=>d.remove());
   d.showModal();
@@ -704,7 +723,7 @@ function quoteHTML(){
   if(q.k==='poem'||(q.k==='mine'&&(lines.length===2||lines.length===4)))
     body='<div class="bayt'+(lines.length===1?' one':'')+'">'+lines.map(l=>'<span>'+esc(l)+'</span>').join('')+'</div>';
   else if(q.k==='quran')body='<div class="q-quran">﴿'+esc(lines.join(' '))+'﴾</div>';
-  else if(q.k==='hadith')body='<div class="q-hadith-pre">قال رسول الله ﷺ:</div><div class="q-hadith">«'+esc(lines.join(' '))+'»</div>';
+  else if(q.k==='hadith')body='<div class="q-hadith-pre">قال رسول الله صلى الله عليه وسلم:</div><div class="q-hadith">«'+esc(lines.join(' '))+'»</div>';
   else body='<div class="q-wisdom">'+lines.map(esc).join('<br>')+'</div>';
   return '<span class="kind">'+ico(icon)+label+'</span>'+body+(q.s?'<div class="qsrc">'+esc(ar(q.s))+'</div>':'');
 }
@@ -713,14 +732,15 @@ function quoteHTML(){
 const byDue=(a,b)=>{const x=a.due||'9999',y=b.due||'9999';if(x!==y)return x<y?-1:1;if((b.pri||0)!==(a.pri||0))return(b.pri||0)-(a.pri||0);return(a.created||0)-(b.created||0)};
 function dueLabel(d){const t=today();if(d===t)return 'اليوم';if(d===addDays(t,1))return 'غدًا';if(d===addDays(t,-1))return 'أمس';return fmtDate(d,d.slice(0,4)!==t.slice(0,4)?{day:'numeric',month:'short',year:'numeric'}:undefined)}
 function projStats(p){const ts=state.tasks.filter(t=>t.projectId===p.id),d=ts.filter(t=>t.done).length;return{total:ts.length,done:d,pct:ts.length?Math.round(d/ts.length*100):0}}
+const delBtn=(act,id)=>'<button class="del" data-act="'+act+'" data-id="'+id+'" aria-label="حذف" title="حذف">'+ico(ICON.trash)+'</button>';
 function taskRow(t,o={}){
   const p=proj(t.projectId),a=taskArea(t),over=!t.done&&t.due&&t.due<today();
   const pri=t.pri?'<span class="pri" title="'+PRI[t.pri]+'" style="background:var(--'+(t.pri==2?'danger':'gold')+')"></span>':'';
   return '<li class="task'+(t.done?' done':'')+(ui.just===t.id?' pop':'')+'"><button class="chk" data-act="toggle" data-id="'+t.id+'" aria-label="'+(t.done?'إلغاء الإنجاز':'إنجاز')+'"></button>'+
     '<div class="tmain" role="button" tabindex="0" data-act="edit-task" data-id="'+t.id+'"><div class="ttl">'+esc(t.title)+'</div><div class="meta">'+pri+
     (t.due&&!o.noDue?'<span class="'+(over?'over':'')+'">'+dueLabel(t.due)+'</span>':'')+
-    (t.repeat?'<span>↻ '+REPEAT[t.repeat]+'</span>':'')+
-    (p&&!o.noProject?'<span>◧ '+esc(p.title)+'</span>':'')+chip(a)+'</div></div></li>';
+    (t.repeat?'<span class="mi">'+ico(ICON.repeat)+REPEAT[t.repeat]+'</span>':'')+
+    (p&&!o.noProject?'<span class="mi">'+ico(ICON.projects)+esc(p.title)+'</span>':'')+chip(a)+'</div></div>'+delBtn('del-task',t.id)+'</li>';
 }
 const taskList=(l,o)=>'<ul class="list">'+l.map(t=>taskRow(t,o)).join('')+'</ul>';
 const sec=(title,l)=>l.length?'<h2 class="sec">'+title+'<span class="n">'+ar(l.length)+'</span></h2>'+taskList(l):'';
@@ -731,7 +751,7 @@ function goalRow(g,o={}){
   return '<li class="goal'+(o.flat?' flat':'')+(g.done?' done':'')+(ui.just===g.id?' pop':'')+'"><button class="chk" data-act="toggle-goal" data-id="'+g.id+'" aria-label="'+(g.done?'إلغاء الإنجاز':'إنجاز')+'"></button>'+
     '<div class="gbody"><div class="tmain" role="button" tabindex="0" data-act="edit-goal" data-id="'+g.id+'"><div class="ttl">'+esc(g.title)+'</div>'+(o.flat&&g.areaId?'<div class="meta">'+chip(area(g.areaId))+'</div>':'')+'</div>'+
     (t?'<div class="bar thin"><i style="width:'+Math.round(pr/t*100)+'%"></i></div>':'')+'</div>'+
-    (t?'<div class="step" data-sid="'+g.id+'"><button data-act="g-inc" data-id="'+g.id+'" aria-label="زيادة">+</button><span>'+ar(pr)+' من '+ar(t)+(g.unit?' '+esc(g.unit):'')+'</span><button data-act="g-dec" data-id="'+g.id+'" aria-label="إنقاص">−</button></div>':'')+
+    (t?'<div class="step" data-sid="'+g.id+'"><button data-act="g-inc" data-id="'+g.id+'" aria-label="زيادة">+</button><span>'+ar(pr)+' من '+ar(t)+(g.unit?' '+esc(g.unit):'')+'</span><button data-act="g-dec" data-id="'+g.id+'" aria-label="إنقاص">−</button></div>':'')+delBtn('del-goal',g.id)+
   '</li>';
 }
 function goalForm(p,k){
@@ -749,8 +769,8 @@ function goalsBlock(p,k,o={}){
 
 function banner(){
   let h='';
-  if(!storageOK)h+='<div class="banner"><span>⚠ التخزين في المتصفح غير متاح (ربما تستخدم نافذة خاصة)، ولن تُحفظ بياناتك. صدّر نسخة احتياطية قبل الإغلاق.</span></div>';
-  if(corrupted)h+='<div class="banner"><span>⚠ تعذّرت قراءة البيانات المخزّنة سابقًا، وحُفظت نسخة منها جانبًا. يمكنك استيراد نسخة احتياطية من الإعدادات.</span></div>';
+  if(!storageOK)h+='<div class="banner"><span class="mi">'+ico(ICON.warn)+'التخزين في المتصفح غير متاح (ربما تستخدم نافذة خاصة)، ولن تُحفظ بياناتك. صدّر نسخة احتياطية قبل الإغلاق.</span></div>';
+  if(corrupted)h+='<div class="banner"><span class="mi">'+ico(ICON.warn)+'تعذّرت قراءة البيانات المخزّنة سابقًا، وحُفظت نسخة منها جانبًا. يمكنك استيراد نسخة احتياطية من الإعدادات.</span></div>';
   const n=state.tasks.length+state.projects.length+state.goals.length+state.notes.length;
   if(n>0){
     const days=state.lastBackup?Math.floor((Date.now()-state.lastBackup)/864e5):null;
@@ -768,9 +788,9 @@ function viewToday(){
   const gcard=(p,k)=>{const l=goalsOf(p,k);return '<div class="panel"><div class="ghead">'+ring(l)+'<div class="t"><h3 role="button" tabindex="0" data-act="goto-period" data-p="'+p+'" data-k="'+k+'" style="cursor:pointer">أهداف '+PNOUN[p]+'</h3><div class="muted">'+plabel(p,k)+'</div></div></div>'+
     (l.length?'<ul class="list glist">'+l.map(g=>goalRow(g,{flat:true})).join('')+'</ul>':'<div class="muted">لم تُحدَّد أهداف '+PNOUN[p]+' بعد. <a href="#" class="lnk" data-act="goto-period" data-p="'+p+'" data-k="'+k+'">حدّدها الآن</a></div>')+'</div>'};
   return banner()+
-  '<section class="hero"><i class="orn t"></i><i class="orn b"></i><i class="orn r"></i><i class="orn l"></i>'+'<div class="htop"><div class="hbrand">'+LOGO+'<b>'+APP+'</b></div><button class="hicon" data-act="theme" aria-label="تبديل المظهر">'+ico(isDark()?ICON.sun:ICON.moon)+'</button></div>'+
+  '<section class="hero">'+'<div class="htop"><div class="hbrand">'+LOGO+'<b>'+APP+'</b></div><button class="hicon" data-act="theme" aria-label="تبديل المظهر">'+ico(isDark()?ICON.sun:ICON.moon)+'</button></div>'+
   '<div class="quote" id="quote">'+quoteHTML()+'</div>'+
-  '<div class="hfoot"><div class="hdate"><b><bdi>'+fmtDate(t,{weekday:'long',day:'numeric',month:'long',year:'numeric'})+'</bdi></b><span class="sep">◆</span><bdi>'+hijri(t)+'</bdi></div><button class="qbtn" data-act="next-quote">'+ico(ICON.refresh)+'عبارة أخرى</button></div></section>'+
+  '<div class="hfoot"><div class="hdate"><b><bdi>'+fmtDate(t,{weekday:'long',day:'numeric',month:'long',year:'numeric'})+'</bdi></b><span class="sep"></span><bdi>'+hijri(t)+'</bdi></div><button class="qbtn" data-act="next-quote">'+ico(ICON.refresh)+'عبارة أخرى</button></div></section>'+
   '<div class="stats"><div class="stat"><b>'+ar(td.length)+'</b><span>مهام اليوم</span></div><div class="stat"><b>'+ar(doneT.length)+'</b><span>أُنجز اليوم</span></div><div class="stat"><b>'+ar(state.projects.filter(p=>p.status==='active').length)+'</b><span>مشاريع نشطة</span></div></div>'+
   '<h2 class="sec">أهداف اليوم<span class="n">'+ar(dg.filter(g=>g.done).length)+' من '+ar(dg.length)+'</span></h2>'+
   '<div class="panel">'+goalsBlock('day',t,{empty:'<p style="margin-top:0">ما أهمّ ما تريد تحقيقه اليوم؟</p>'})+'</div>'+
@@ -811,14 +831,14 @@ function viewProjects(){
   return '<div class="top"><div><h1>المشاريع</h1><div class="sub">المشاريع النشطة: '+ar(state.projects.filter(p=>p.status==='active').length)+'</div></div><button class="btn primary" data-act="new-project">مشروع جديد</button></div>'+
   (groups.length?groups.map(([s,l])=>'<h2 class="sec">'+STATUS[s]+'<span class="n">'+ar(l.length)+'</span></h2><div class="cards">'+l.map(p=>{
     const st=projStats(p),a=area(p.areaId);
-    return '<div class="card" role="button" tabindex="0" data-act="open-project" data-id="'+p.id+'"'+(a?' style="--c:var(--a'+(a.c%8)+')"':'')+'><h3>'+esc(p.title)+'</h3><div class="row">'+chip(a)+(p.deadline?'<span class="muted">⏱ '+dueLabel(p.deadline)+'</span>':'')+'</div><div class="bar"><i style="width:'+st.pct+'%"></i></div><div class="muted">'+(st.total?ar(st.done)+' من '+ar(st.total)+' مهام':'لا توجد مهام بعد')+'</div></div>';
+    return '<div class="card" role="button" tabindex="0" data-act="open-project" data-id="'+p.id+'"'+(a?' style="--c:var(--a'+(a.c%8)+')"':'')+'><h3>'+esc(p.title)+'</h3><div class="row">'+chip(a)+(p.deadline?'<span class="muted mi">'+ico(ICON.clock)+dueLabel(p.deadline)+'</span>':'')+'</div><div class="bar"><i style="width:'+st.pct+'%"></i></div><div class="muted">'+(st.total?ar(st.done)+' من '+ar(st.total)+' مهام':'لا توجد مهام بعد')+'</div></div>';
   }).join('')+'</div>').join(''):'<div class="empty">لا توجد مشاريع بعد. أضف مشروعك الأول وقسّمه إلى مهام.</div>');
 }
 function viewProject(){
   const p=proj(ui.projectId);
   if(!p){ui.projectId=null;return viewProjects()}
   const st=projStats(p),ts=state.tasks.filter(t=>t.projectId===p.id),open=ts.filter(t=>!t.done).sort(byDue),done=ts.filter(t=>t.done);
-  return '<div class="top"><div><button class="btn sm ghost" data-act="back-projects" style="margin:-6px -10px 8px">→ كل المشاريع</button><h1>'+esc(p.title)+'</h1><div class="row" style="margin-top:8px">'+chip(area(p.areaId))+'<span class="muted">'+STATUS[p.status]+'</span>'+(p.deadline?'<span class="muted">⏱ '+dueLabel(p.deadline)+'</span>':'')+'</div></div><button class="btn" data-act="edit-project" data-id="'+p.id+'">تعديل</button></div>'+
+  return '<div class="top"><div><button class="btn sm ghost" data-act="back-projects" style="margin:-6px -10px 8px">'+ico(ICON.prev)+'كل المشاريع</button><h1>'+esc(p.title)+'</h1><div class="row" style="margin-top:8px">'+chip(area(p.areaId))+'<span class="muted">'+STATUS[p.status]+'</span>'+(p.deadline?'<span class="muted mi">'+ico(ICON.clock)+dueLabel(p.deadline)+'</span>':'')+'</div></div><button class="btn" data-act="edit-project" data-id="'+p.id+'">تعديل</button></div>'+
   (p.notes?'<p class="pnotes">'+esc(p.notes)+'</p>':'')+
   '<div class="panel"><div class="row" style="justify-content:space-between;margin-bottom:8px"><b style="font-family:var(--f-head);font-size:20px">'+ar(st.pct)+'٪</b><span class="muted">'+ar(st.done)+' من '+ar(st.total)+'</span></div><div class="bar"><i style="width:'+st.pct+'%"></i></div></div>'+
   '<h2 class="sec">المهام</h2><div class="quick" data-quick="proj"><input name="t" placeholder="أضف مهمة لهذا المشروع…" aria-label="مهمة جديدة" autocomplete="off"><button class="btn primary" type="button" data-act="quick">إضافة</button></div>'+
@@ -845,7 +865,7 @@ function viewGoals(){
   }
   return '<div class="top"><div><h1>الأهداف</h1><div class="sub">من اليوم إلى السنة؛ كل هدف صغير يخدم ما هو أكبر منه</div></div></div>'+
   '<div class="seg full" role="tablist">'+PERIODS.map(pp=>'<button data-act="gperiod" data-v="'+pp+'" aria-pressed="'+(pp===p)+'">'+PLAB[pp]+'</button>').join('')+'</div>'+
-  '<div class="pbar"><button class="btn icon-btn" data-act="gshift" data-v="-1" aria-label="السابق">→</button><div class="lbl"><b>'+plabel(p,k)+'</b><span class="muted">'+psub(p,k)+'</span>'+(isNow(p,k)?'':'<br><a href="#" class="lnk" data-act="gnow" style="font-size:13.5px">العودة إلى الحالي</a>')+'</div><button class="btn icon-btn" data-act="gshift" data-v="1" aria-label="التالي">←</button></div>'+
+  '<div class="pbar"><button class="btn icon-btn" data-act="gshift" data-v="-1" aria-label="السابق">'+ico(ICON.prev)+'</button><div class="lbl"><b>'+plabel(p,k)+'</b><span class="muted">'+psub(p,k)+'</span>'+(isNow(p,k)?'':'<br><a href="#" class="lnk" data-act="gnow" style="font-size:13.5px">العودة إلى الحالي</a>')+'</div><button class="btn icon-btn" data-act="gshift" data-v="1" aria-label="التالي">'+ico(ICON.next)+'</button></div>'+
   (parents.length?'<div>'+parents.map(([pp,kk,l])=>'<div class="ctx"><span class="k" role="button" tabindex="0" data-act="goto-period" data-p="'+pp+'" data-k="'+kk+'">ضمن '+PNOUN[pp]+':</span>'+l.map(g=>'<span class="gtag'+(g.done?' done':'')+'">'+esc(g.title)+'</span>').join('')+'</div>').join('')+'</div>':'')+
   '<div class="panel" style="margin-top:12px"><div class="ghead">'+ring(gs)+'<div class="t"><h3>أهداف '+PNOUN[p]+'</h3><div class="muted">أُنجز '+ar(gs.filter(g=>g.done).length)+' من '+ar(gs.length)+'</div></div></div>'+
   goalsBlock(p,k)+'</div>'+below;
@@ -860,7 +880,7 @@ function viewNotes(){
   const cur=state.notes.find(n=>n.id===ui.noteId);
   return '<div class="top"><div><h1>الملاحظات</h1><div class="sub">أفكار وقوائم وفوائد</div></div><button class="btn primary" data-act="new-note">ملاحظة جديدة</button></div>'+
   '<div class="notes'+(cur?' has':'')+'"><aside><input type="search" data-search="notes" placeholder="ابحث في الملاحظات…" aria-label="بحث" value="'+esc(ui.noteQ)+'"><div class="nlist" id="notelist">'+noteItems()+'</div></aside><section>'+
-  (cur?'<div class="neditor"><div class="row" style="justify-content:space-between"><button class="btn sm only-m" data-act="note-back">→ الملاحظات</button><span class="muted">آخر تعديل: '+new Date(cur.updated).toLocaleString(LOC,{dateStyle:'medium',timeStyle:'short'})+'</span><button class="btn sm danger ghost" data-act="del-note">حذف</button></div><input class="ntitle" id="ntitle" placeholder="العنوان" value="'+esc(cur.title)+'" aria-label="عنوان الملاحظة"><textarea id="nbody" placeholder="اكتب هنا…" aria-label="نص الملاحظة">'+esc(cur.body)+'</textarea></div>':'<div class="empty">اختر ملاحظة، أو أنشئ ملاحظة جديدة.</div>')+
+  (cur?'<div class="neditor"><div class="row" style="justify-content:space-between"><button class="btn sm only-m" data-act="note-back">'+ico(ICON.prev)+'الملاحظات</button><span class="muted">آخر تعديل: '+new Date(cur.updated).toLocaleString(LOC,{dateStyle:'medium',timeStyle:'short'})+'</span><button class="btn sm danger ghost" data-act="del-note">حذف</button></div><input class="ntitle" id="ntitle" placeholder="العنوان" value="'+esc(cur.title)+'" aria-label="عنوان الملاحظة"><textarea id="nbody" placeholder="اكتب هنا…" aria-label="نص الملاحظة">'+esc(cur.body)+'</textarea></div>':'<div class="empty">اختر ملاحظة، أو أنشئ ملاحظة جديدة.</div>')+
   '</section></div>';
 }
 
@@ -878,7 +898,7 @@ function viewSettings(){
   '<div class="panel"><h3>بداية الأسبوع</h3><p>تُستخدم في الأهداف الأسبوعية.</p><select data-setting="weekStart" style="max-width:220px">'+enumOpts(WEEKDAYS,s.weekStart)+'</select></div>'+
   '<div class="panel"><h3>النسخ الاحتياطي ونقل البيانات</h3><p>بياناتك محفوظة في متصفح هذا الجهاز فقط، وتضيع إذا مسحت بيانات المتصفح؛ فنزّل نسخة احتياطية بانتظام.</p><p>آخر نسخة: <b>'+bk+'</b></p><div class="row"><button class="btn primary" data-act="export">تنزيل نسخة احتياطية</button><button class="btn" data-act="import">استيراد نسخة</button></div><p style="margin-top:12px">للانتقال بين جهازين: نزّل نسخة من الجهاز الأول، وانقلها إلى الثاني، ثم استوردها فيه. يستبدل الاستيراد ما قبله، فلا تعدّل على الجهازين في الوقت نفسه.</p></div>'+
   '<div class="panel"><h3>الخصوصية والقفل</h3><p>«'+APP+'» لا يتصل بالإنترنت مطلقًا ولا يتتبّعك، ولا تخرج بياناتك من جهازك إلا إذا صدّرتها بنفسك.</p>'+
-  (lock?'<p>🔒 القفل مفعَّل: بياناتك ونسخك المصدَّرة مشفّرة بكلمة سرك.</p><button class="btn" data-act="lock-off">إلغاء القفل</button>':'<p>يمكنك قفل بياناتك بكلمة سر وتشفيرها تشفيرًا قويًا. إن نسيت كلمة السر فلا سبيل إلى استرجاع البيانات.</p><button class="btn" data-act="lock-on">تفعيل القفل</button>')+'</div>'+
+  (lock?'<p class="mi">'+ico(ICON.lock)+'القفل مفعَّل: بياناتك ونسخك المصدَّرة مشفّرة بكلمة سرك.</p><button class="btn" data-act="lock-off">إلغاء القفل</button>':'<p>يمكنك قفل بياناتك بكلمة سر وتشفيرها تشفيرًا قويًا. إن نسيت كلمة السر فلا سبيل إلى استرجاع البيانات.</p><button class="btn" data-act="lock-on">تفعيل القفل</button>')+'</div>'+
   '<div class="panel"><h3>منطقة الحذر</h3><p>حذف جميع البيانات من هذا المتصفح نهائيًا.</p><button class="btn danger" data-act="wipe">حذف كل شيء</button></div>';
 }
 
@@ -922,7 +942,7 @@ function editTask(id,pre){
       if(id)Object.assign(t,v);else state.tasks.push(Object.assign({id:uid(),done:false,doneAt:null,created:Date.now()},v));
       save();render();
     },
-    del:id?()=>{state.tasks=state.tasks.filter(x=>x.id!==id);save();render()}:null});
+    del:id?()=>removeItem('tasks',id):null});
 }
 function editProject(id){
   const p=id?proj(id):{title:'',areaId:'',status:'active',deadline:'',notes:''};
@@ -937,7 +957,7 @@ function editProject(id){
       if(id)Object.assign(p,v);else{const np=Object.assign({id:uid(),created:Date.now()},v);state.projects.push(np);ui.projectId=np.id;ui.showDone=false}
       save();render(!id);
     },
-    del:id?()=>{state.projects=state.projects.filter(x=>x.id!==id);state.tasks.forEach(t=>{if(t.projectId===id)t.projectId=''});ui.projectId=null;save();render()}:null});
+    del:id?()=>removeItem('projects',id):null});
 }
 function editGoal(id){
   const g=state.goals.find(x=>x.id===id);if(!g)return;
@@ -954,7 +974,7 @@ function editGoal(id){
       if(target){g.progress=Math.min(g.progress||0,target);g.done=g.progress>=target}
       save();render();
     },
-    del:()=>{state.goals=state.goals.filter(x=>x.id!==id);save();render()}});
+    del:()=>removeItem('goals',id)});
 }
 function addQuote(){
   modal({title:'عبارة جديدة',
@@ -1046,7 +1066,7 @@ function lockSetup(){
 }
 
 /* ===================== events ===================== */
-const QUIET=new Set(['nav','toggle','toggle-goal','g-inc','g-dec','next-quote','theme','set-theme']);
+const QUIET=new Set(['del-task','del-goal','del-note','undo','nav','toggle','toggle-goal','g-inc','g-dec','next-quote','theme','set-theme']);
 document.addEventListener('click',e=>{
   const el=e.target.closest('[data-act]');if(!el)return;
   if(el.tagName==='A')e.preventDefault();
@@ -1079,7 +1099,10 @@ document.addEventListener('click',e=>{
     case 'new-note':newNote();break;
     case 'open-note':ui.noteId=id;render();break;
     case 'note-back':ui.noteId=null;render();break;
-    case 'del-note':ask('هل تريد حذف هذه الملاحظة؟','حذف').then(ok=>{if(ok){state.notes=state.notes.filter(n=>n.id!==ui.noteId);ui.noteId=null;save();render()}});break;
+    case 'del-note':removeItem('notes',ui.noteId);break;
+    case 'del-task':removeItem('tasks',id);break;
+    case 'del-goal':removeItem('goals',id);break;
+    case 'undo':if(undoFn){const f=undoFn;undoFn=null;f();$('#toast').classList.remove('show');SFX.open()}break;
     case 'quote-add':addQuote();break;
     case 'quote-del':ask('هل تريد حذف هذه العبارة؟','حذف').then(ok=>{if(ok){state.quotes=state.quotes.filter(q=>q.id!==id);save();render()}});break;
     case 'export':exportData();break;
