@@ -375,6 +375,41 @@ p.mi{display:flex;gap:6px}
 .rrow input[data-rname]{flex:1.3}.rrow select{flex:0 0 130px}.rrow input[data-rparts]{flex:2}
 .f{margin-bottom:14px}.flbl{display:block;margin-bottom:2px;font-size:13.5px;color:var(--mute)}
 @media(max-width:560px){.rrow{flex-wrap:wrap;padding-bottom:10px;border-bottom:1px solid var(--line)}.rrow input[data-rname],.rrow input[data-rparts]{flex:1 1 100%}.rrow select{flex:1}}
+.tpick{display:inline-flex;align-items:center;gap:4px}
+.tpick select{width:auto;padding:8px 6px;min-width:0}
+.tpick b{color:var(--mute);font-weight:400}
+.srow{display:flex;gap:16px;flex-wrap:wrap;align-items:flex-end;margin-top:12px}
+.srow .f{margin:0}
+.durprev{display:inline-flex;align-items:center;gap:5px;font-size:13.5px;color:var(--mute);padding-bottom:10px}
+.durprev svg,.dur svg{width:14px;height:14px}
+.sact{margin-top:14px}
+.slist{list-style:none;margin:14px 0 0;padding:0;display:flex;flex-direction:column;gap:7px}
+.sblock{display:flex;gap:12px;align-items:center;padding:11px 14px;background:var(--surface);border:1px solid var(--frame);border-inline-start:4px solid var(--c);border-radius:12px}
+.sblock.done{background:color-mix(in srgb,var(--check) 4%,var(--surface))}
+.sblock .chk{margin-top:0}
+.stime{flex:none;width:84px;display:flex;flex-direction:column;line-height:1.45;font-size:12.5px;color:var(--mute)}
+.stime b{font-size:14.5px;color:var(--ink)}
+.sbody{flex:1;min-width:0;cursor:pointer}
+.dur{display:inline-flex;align-items:center;gap:4px;font-weight:500;color:var(--ink)}
+.nowtag{padding:0 9px;border-radius:99px;background:var(--navy);color:var(--on-navy);font-size:11.5px;font-weight:700}
+.sblock.now{outline:2px solid var(--gold);outline-offset:-1px}
+.ovl{color:var(--danger);font-weight:500}
+.sgap{display:flex;align-items:center;gap:10px;font-size:12.5px;color:var(--mute)}
+.sgap::before,.sgap::after{content:"";flex:1;border-top:1px dashed var(--frame)}
+@media(max-width:520px){.sblock{flex-wrap:wrap;gap:8px 10px}.stime{width:auto;flex-direction:row;gap:6px;align-items:baseline}.stime span::before{content:"– "}.sbody{flex:1 1 100%;order:3}.sblock .del{margin-inline-start:auto}}
+.dbar{display:flex;height:18px;border-radius:99px;overflow:hidden;background:var(--soft);margin:12px 0}
+.dbar i{display:block;height:100%;background:var(--c)}
+.dbar i+i{border-inline-start:2px solid var(--surface)}
+.legend{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:13px;color:var(--mute)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend span::before{content:"";width:10px;height:10px;border-radius:3px;background:var(--c);border:1px solid var(--frame)}
+.drow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:10px 0;border-top:1px solid var(--line)}
+.panel h3+.drow{margin-top:8px;border-top:0}
+.drow .dn{font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.drow .dv{font-size:13.5px}
+.drow small{color:var(--mute)}
+.drow .bar{grid-column:1/-1}
+.drow .bar i,.dbar i{background:var(--c)}
 /* thin navy frames on every box */
 .stat,.panel,.task,.card,.kid,.ggroup,.pbar,.nitem,.neditor,.lockbox,dialog.modal{border:1px solid var(--frame);box-shadow:none}
 .empty{border:1px dashed var(--frame)}
@@ -428,6 +463,8 @@ const ICON={
   quote:'<path d="M3 21c3 0 7-1 7-8V5H3v8h4M14 21c3 0 7-1 7-8V5h-7v8h4"/>',
   repeat:'<path d="M17 2l4 4-4 4"/><path d="M3 11V10a4 4 0 0 1 4-4h14M7 22l-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/>',
   clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  schedule:'<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4M7 13h4M7 17h7"/>',
+  copy:'<rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/>',
   warn:'<path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4M12 17h.01"/>',
   lock:'<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
   next:'<path d="m15 18-6-6 6-6"/>',
@@ -446,7 +483,7 @@ const AREA_ICON={
   jsd:'<path d="M20.8 5.6a5 5 0 0 0-7.1 0L12 7.3l-1.7-1.7a5 5 0 0 0-7.1 7.1L12 21.5l8.8-8.8a5 5 0 0 0 0-7.1Z"/>',
   _:'<circle cx="12" cy="12" r="5"/>'
 };
-const NAV=[['today','اليوم'],['goals','الأهداف'],['projects','المشاريع'],['notes','الملاحظات'],['settings','الإعدادات']];
+const NAV=[['today','اليوم'],['goals','الأهداف'],['schedule','الجداول'],['projects','المشاريع'],['notes','الملاحظات'],['settings','الإعدادات']];
 const STATUS={active:'نشط',paused:'متوقف',done:'منجز'};
 const PRI=['عادية','مهمة','عاجلة'];
 const REPEAT={'':'بلا تكرار',daily:'يوميًا',weekly:'أسبوعيًا',monthly:'شهريًا',yearly:'سنويًا'};
@@ -524,12 +561,12 @@ const reduceMotion=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* ===================== state ===================== */
 let state=null,lock=null,storageOK=true,corrupted=false,qi=0;
-const ui={view:'today',projectId:null,f:{status:'open',area:'',project:'',q:''},gp:'week',gk:null,noteOpen:null,noteId:null,noteQ:'',showDone:false,just:null};
+const ui={view:'today',projectId:null,f:{status:'open',area:'',project:'',q:''},gp:'week',gk:null,sk:null,stab:'plan',noteOpen:null,noteId:null,noteQ:'',showDone:false,just:null};
 
 const DEFAULT_AREAS=()=>[{id:'din',name:'الديني',c:0},{id:'ilm',name:'العلمي',c:1},{id:'mal',name:'المادي',c:2},{id:'ijt',name:'الاجتماعي',c:3},{id:'jsd',name:'الجسدي',c:4}];
 const FIVE=['الفجر','الظهر','العصر','المغرب','العشاء'];
 const DEFAULT_ROUTINES=()=>[{id:'r-salah',title:'الصلوات الخمس في المسجد',areaId:'din',parts:FIVE.slice()},{id:'r-teeth',title:'تفريش الأسنان',areaId:'jsd',parts:[]},{id:'r-room',title:'ترتيب الغرفة',areaId:'',parts:[]}];
-const defaults=()=>({v:4,created:Date.now(),lastBackup:null,settings:{weekStart:6,theme:'auto',sound:true},tasks:[],projects:[],goals:[],notes:[],quotes:[],areas:DEFAULT_AREAS(),routines:DEFAULT_ROUTINES(),routineLog:{},reviews:{}});
+const defaults=()=>({v:4,created:Date.now(),lastBackup:null,settings:{weekStart:6,theme:'auto',sound:true},tasks:[],projects:[],goals:[],notes:[],quotes:[],areas:DEFAULT_AREAS(),routines:DEFAULT_ROUTINES(),routineLog:{},reviews:{},schedule:{}});
 const OLD_AREAS={work:'mal',money:'mal',health:'jsd',family:'ijt',learn:'ilm',self:''};
 function migrate(d){
   const b=Object.assign(defaults(),d||{});
@@ -546,6 +583,7 @@ function migrate(d){
   if(!Array.isArray(b.routines))b.routines=DEFAULT_ROUTINES();
   if(!b.routineLog||typeof b.routineLog!=='object')b.routineLog={};
   if(!b.reviews||typeof b.reviews!=='object')b.reviews={};
+  if(!b.schedule||typeof b.schedule!=='object')b.schedule={};
   b.routines.forEach(r=>{if(r.id==='r-salah'&&r.title==='الصلوات الخمس')r.title='الصلوات الخمس في المسجد'});
   /* v4: standalone tasks became day goals; project tasks stay as project steps */
   if(d&&(d.v||0)<4){
@@ -936,6 +974,138 @@ function viewGoals(){
   goalsBlock(p,k)+'</div>'+reviewBlock(p,k)+below;
 }
 
+/* ===================== schedules ===================== */
+/* A day plan: blocks with a start and end time, a title and a category; plus how the day's time is distributed. */
+const toMin=s=>{const [h,m]=s.split(':').map(Number);return h*60+m};
+const fromMin=n=>{n=((n%1440)+1440)%1440;return pad(Math.floor(n/60))+':'+pad(n%60)};
+const fmtTime=s=>{const [h,m]=s.split(':').map(Number);return ar(h%12||12)+':'+ar(pad(m))+' '+(h<12?'ص':'م')};
+const durOf=b=>{let d=toMin(b.end)-toMin(b.start);if(d<=0)d+=1440;return d};
+function fmtDur(n){
+  const h=Math.floor(n/60),m=n%60;
+  const H=h===1?'ساعة':h===2?'ساعتان':h<=10?ar(h)+' ساعات':ar(h)+' ساعة';
+  const M=m===1?'دقيقة':m===2?'دقيقتان':m<=10?ar(m)+' دقائق':ar(m)+' دقيقة';
+  return h&&m?H+' و'+M:h?H:m?M:'٠ دقيقة';
+}
+const sched=k=>state.schedule[k]||(state.schedule[k]=[]);
+const sortedBlocks=k=>(state.schedule[k]||[]).slice().sort((a,b)=>toMin(a.start)-toMin(b.start));
+function timePick(name,val){
+  const [h,m]=val.split(':').map(Number),h12=h%12||12;
+  const mins=[];for(let i=0;i<60;i+=5)mins.push(i);if(!mins.includes(m))mins.push(m);
+  return '<span class="tpick"><select name="'+name+'_h" aria-label="الساعة">'+[12,1,2,3,4,5,6,7,8,9,10,11].map(v=>'<option value="'+v+'"'+(v===h12?' selected':'')+'>'+ar(v)+'</option>').join('')+'</select><b>:</b>'+
+    '<select name="'+name+'_m" aria-label="الدقائق">'+mins.sort((a,b)=>a-b).map(v=>'<option value="'+v+'"'+(v===m?' selected':'')+'>'+ar(pad(v))+'</option>').join('')+'</select>'+
+    '<select name="'+name+'_p" aria-label="صباحًا أو مساءً"><option value="am"'+(h<12?' selected':'')+'>صباحًا</option><option value="pm"'+(h>=12?' selected':'')+'>مساءً</option></select></span>';
+}
+const readTime=(fd,name)=>{const h12=+fd.get(name+'_h')%12,m=+fd.get(name+'_m');return pad(h12+(fd.get(name+'_p')==='pm'?12:0))+':'+pad(m)};
+function nextStart(k){const l=sortedBlocks(k);if(!l.length)return '05:00';return l.reduce((mx,b)=>{const e=toMin(b.start)+durOf(b);return e>mx?e:mx},0)>=1440?'05:00':fromMin(l.reduce((mx,b)=>Math.max(mx,toMin(b.start)+durOf(b)),0))}
+function nowBlock(k){
+  if(k!==today())return null;const d=new Date(),n=d.getHours()*60+d.getMinutes();
+  const b=sortedBlocks(k).find(b=>{const s=toMin(b.start),e=s+durOf(b);return (n>=s&&n<e)||(e>1440&&n+1440<e)});
+  return b?b.id:null;
+}
+function overlaps(l){
+  const o=new Set();
+  for(let i=0;i<l.length;i++)for(let j=i+1;j<l.length;j++){const a=l[i],b=l[j],ae=toMin(a.start)+durOf(a);if(toMin(b.start)<ae){o.add(a.id);o.add(b.id)}}
+  return o;
+}
+function blockRow(b,o){
+  const a=area(b.areaId);
+  return '<li class="sblock'+(b.done?' done':'')+(o.now?' now':'')+(ui.just===b.id?' pop':'')+'" style="--c:'+(a?'var(--a'+(a.c%8)+')':'var(--a7)')+'">'+
+    '<button class="chk" data-act="s-toggle" data-id="'+b.id+'" aria-label="'+(b.done?'إلغاء الإنجاز':'إنجاز')+'"></button>'+
+    '<div class="stime"><b>'+fmtTime(b.start)+'</b><span>'+fmtTime(b.end)+'</span></div>'+
+    '<div class="sbody" role="button" tabindex="0" data-act="s-edit" data-id="'+b.id+'"><div class="ttl">'+esc(b.title)+'</div>'+
+      '<div class="meta"><span class="dur">'+ico(ICON.clock)+fmtDur(durOf(b))+'</span>'+(a?chip(a):chipAuto())+(o.now?'<span class="nowtag">الآن</span>':'')+(o.ovl?'<span class="ovl">يتداخل مع غيره</span>':'')+'</div>'+
+      (b.notes?'<div class="tnote">'+ico(ICON.pen)+'<span>'+esc(b.notes)+'</span></div>':'')+'</div>'+
+    delBtn('s-del',b.id)+'</li>';
+}
+function scheduleList(k){
+  const l=sortedBlocks(k);
+  if(!l.length){
+    let src=null;for(let i=1;i<=60;i++){const d=addDays(k,-i);if((state.schedule[d]||[]).length){src=d;break}}
+    return '<div class="empty" style="margin-top:14px">لا يوجد جدول لهذا اليوم بعد. أضف أول مهمة من الأعلى'+(src?'، أو انسخ جدول '+fmtDate(src,{weekday:'long',day:'numeric',month:'long'})+'.<div style="margin-top:12px"><button class="btn" data-act="s-copy" data-v="'+src+'">'+ico(ICON.copy)+'نسخ ذلك الجدول</button></div>':'.')+'</div>';
+  }
+  const ov=overlaps(l),now=nowBlock(k);let out='',prevEnd=null;
+  l.forEach(b=>{
+    const s=toMin(b.start);
+    if(prevEnd!=null&&s-prevEnd>=5)out+='<li class="sgap">وقت فارغ: '+fmtDur(s-prevEnd)+'</li>';
+    out+=blockRow(b,{now:now===b.id,ovl:ov.has(b.id)});
+    prevEnd=Math.max(prevEnd||0,s+durOf(b));
+  });
+  return '<ul class="slist">'+out+'</ul>';
+}
+function scheduleAdd(k){
+  const s=nextStart(k),e=fromMin(toMin(s)+60);
+  return '<div class="panel sadd" data-sadd><div class="quick"><input name="title" placeholder="المهمة… مثال: مراجعة القرآن" aria-label="المهمة" autocomplete="off"></div>'+
+    '<div class="srow"><div class="f"><span class="flbl">من</span>'+timePick('s',s)+'</div><div class="f"><span class="flbl">إلى</span>'+timePick('e',e)+'</div><div class="durprev">'+ico(ICON.clock)+'<span>'+fmtDur(60)+'</span></div></div>'+
+    '<div class="f" style="margin:10px 0 0"><span class="flbl">القسم</span>'+areaPick('')+'</div>'+
+    '<div class="sact"><button class="btn primary" data-act="s-add">'+ico(ICON.plus)+'أضف إلى الجدول</button></div></div>';
+}
+function distribution(k){
+  const l=sortedBlocks(k);
+  if(!l.length)return '<div class="empty" style="margin-top:14px">أضف مهامًا إلى جدول هذا اليوم ليظهر توزيع وقته.</div>';
+  const total=l.reduce((s,b)=>s+durOf(b),0),free=Math.max(0,1440-total);
+  const byArea={},byTask={};
+  l.forEach(b=>{
+    const a=area(b.areaId),ak=a?a.id:'';
+    byArea[ak]=(byArea[ak]||0)+durOf(b);
+    const tk=norm(b.title.trim());const t=byTask[tk]||(byTask[tk]={title:b.title,min:0,done:0,areaId:ak});t.min+=durOf(b);if(b.done)t.done+=durOf(b);
+  });
+  const col=ak=>{const a=area(ak);return a?'var(--a'+(a.c%8)+')':'var(--a7)'};
+  const nm=ak=>{const a=area(ak);return a?esc(a.name):'تلقائي'};
+  const areas=Object.entries(byArea).sort((x,y)=>y[1]-x[1]);
+  const tasks=Object.values(byTask).sort((x,y)=>y.min-x.min);
+  const doneMin=l.filter(b=>b.done).reduce((s,b)=>s+durOf(b),0);
+  const pc=n=>Math.round(n/1440*100);
+  return '<div class="stats" style="margin-top:14px">'+
+      '<div class="stat"><span class="sl">'+ico(ICON.schedule)+'وقت مجدول</span><b>'+fmtDur(total)+'</b><div class="bar thin"><i style="width:'+pc(total)+'%"></i></div></div>'+
+      '<div class="stat"><span class="sl">'+ico(ICON.tasks)+'أُنجز منه</span><b>'+fmtDur(doneMin)+'</b><div class="bar thin"><i style="width:'+(total?Math.round(doneMin/total*100):0)+'%"></i></div></div>'+
+      '<div class="stat"><span class="sl">'+ico(ICON.clock)+'غير مجدول</span><b>'+fmtDur(free)+'</b><div class="bar thin"><i style="width:'+pc(free)+'%"></i></div></div></div>'+
+    '<div class="panel" style="margin-top:14px"><h3>اليوم كاملًا</h3><p>كل جزء من الشريط يمثّل نصيب القسم من ساعات اليوم الأربع والعشرين.</p>'+
+      '<div class="dbar">'+areas.map(([ak,m])=>'<i style="--c:'+col(ak)+';width:'+(m/1440*100)+'%" title="'+nm(ak)+'"></i>').join('')+'</div>'+
+      '<div class="legend">'+areas.map(([ak,m])=>'<span style="--c:'+col(ak)+'">'+nm(ak)+': '+fmtDur(m)+'</span>').join('')+'<span style="--c:var(--soft)">غير مجدول: '+fmtDur(free)+'</span></div></div>'+
+    '<div class="panel"><h3>حسب القسم</h3>'+areas.map(([ak,m])=>'<div class="drow" style="--c:'+col(ak)+'"><span class="dn">'+nm(ak)+'</span><span class="dv">'+fmtDur(m)+' <small>'+ar(Math.round(m/total*100))+'٪</small></span><div class="bar thin"><i style="width:'+Math.round(m/total*100)+'%"></i></div></div>').join('')+'</div>'+
+    '<div class="panel"><h3>حسب المهمة</h3>'+tasks.map(t=>'<div class="drow" style="--c:'+col(t.areaId)+'"><span class="dn">'+esc(t.title)+'</span><span class="dv">'+fmtDur(t.min)+(t.done?' <small>أُنجز '+fmtDur(t.done)+'</small>':'')+'</span><div class="bar thin"><i style="width:'+Math.round(t.min/tasks[0].min*100)+'%"></i></div></div>').join('')+'</div>';
+}
+function viewSchedule(){
+  if(!ui.sk)ui.sk=today();
+  const k=ui.sk;
+  return '<div class="top"><div><h1>الجداول</h1><div class="sub">رتّب يومك ساعةً بساعة، واعرف أين يذهب وقتك</div></div></div>'+
+  '<div class="pbar"><button class="btn icon-btn" data-act="s-shift" data-v="-1" aria-label="اليوم السابق">'+ico(ICON.prev)+'</button><div class="lbl"><b>'+fmtDate(k,{weekday:'long',day:'numeric',month:'long'})+'</b><span class="muted">'+hijri(k)+'</span>'+(k===today()?'':'<br><a href="#" class="lnk" data-act="s-today" style="font-size:13.5px">العودة إلى اليوم</a>')+'</div><button class="btn icon-btn" data-act="s-shift" data-v="1" aria-label="اليوم التالي">'+ico(ICON.next)+'</button></div>'+
+  '<div class="seg full">'+[['plan','الجدول'],['dist','توزيع الوقت']].map(([v,l])=>'<button data-act="s-tab" data-v="'+v+'" aria-pressed="'+(ui.stab===v)+'">'+l+'</button>').join('')+'</div>'+
+  (ui.stab==='plan'?'<div style="margin-top:14px">'+scheduleAdd(k)+'</div>'+scheduleList(k):distribution(k));
+}
+function addBlock(box){
+  const fd=vals(box),title=ar(fd.get('title').trim());
+  if(!title){box.querySelector('[name=title]').focus();return}
+  const start=readTime(fd,'s'),end=readTime(fd,'e');
+  if(start===end){toast('اختر وقت انتهاء مختلفًا عن وقت البداية');return}
+  sched(ui.sk).push({id:uid(),title,start,end,areaId:fd.get('area')||'',done:false,notes:'',created:Date.now()});
+  SFX.open();save();render();
+  const i=$('[data-sadd] [name=title]');if(i)i.focus();
+}
+function editBlock(id){
+  const b=sched(ui.sk).find(x=>x.id===id);if(!b)return;
+  modal({title:'تعديل المهمة',
+    body:field('المهمة','<input name="title" value="'+esc(b.title)+'" autocomplete="off">')+
+      '<div class="srow"><div class="f"><span class="flbl">من</span>'+timePick('s',b.start)+'</div><div class="f"><span class="flbl">إلى</span>'+timePick('e',b.end)+'</div></div>'+
+      '<div class="f" style="margin-top:10px"><span class="flbl">القسم</span>'+areaPick(b.areaId)+'</div>'+
+      field('ملاحظة (مثال: درست ساعة ونصفًا بدل ساعتين)','<textarea name="notes" rows="2" style="min-height:0">'+esc(b.notes||'')+'</textarea>'),
+    onSave:fd=>{
+      const title=ar(fd.get('title').trim());if(!title)return false;
+      const start=readTime(fd,'s'),end=readTime(fd,'e');if(start===end){toast('اختر وقت انتهاء مختلفًا عن وقت البداية');return false}
+      Object.assign(b,{title,start,end,areaId:fd.get('area')||'',notes:fd.get('notes')});save();render();
+    },
+    del:()=>removeBlock(id)});
+}
+function removeBlock(id){
+  const L=sched(ui.sk),i=L.findIndex(b=>b.id===id);if(i<0)return;
+  const [it]=L.splice(i,1);SFX.undo();save();render();
+  toast('حُذفت المهمة من الجدول',()=>{L.splice(i,0,it);save();render()});
+}
+function sAddUpdate(box){
+  const fd=vals(box),s=readTime(fd,'s'),e=readTime(fd,'e'),el=box.querySelector('.durprev span');
+  if(el)el.textContent=s===e?'اختر وقتًا مختلفًا':fmtDur(durOf({start:s,end:e}));
+}
+
 function noteItems(){
   const q=norm(ui.noteQ.trim().toLowerCase());
   const l=state.notes.filter(n=>!q||norm((n.title+' '+n.body).toLowerCase()).includes(q)).sort((a,b)=>b.updated-a.updated);
@@ -982,7 +1152,7 @@ function start(){
 function render(anim){
   document.querySelectorAll('.nav button[data-v]').forEach(b=>{if(b.dataset.v===ui.view)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
   const tb=$('.nav .themebtn');if(tb)tb.innerHTML=ico(isDark()?ICON.sun:ICON.moon)+'<span>'+(isDark()?'المظهر الفاتح':'المظهر الداكن')+'</span>';
-  const views={today:viewToday,projects:viewProjects,goals:viewGoals,notes:viewNotes,settings:viewSettings};
+  const views={today:viewToday,schedule:viewSchedule,projects:viewProjects,goals:viewGoals,notes:viewNotes,settings:viewSettings};
   const m=$('#main');
   m.className='';if(anim){void m.offsetWidth;m.className='enter'}
   m.innerHTML=views[ui.view]();
@@ -1182,7 +1352,7 @@ function lockSetup(){
 }
 
 /* ===================== events ===================== */
-const QUIET=new Set(['r-toggle','r-part','r-del','rate','del-task','del-goal','del-note','undo','nav','toggle','toggle-goal','g-inc','g-dec','next-quote','theme','set-theme']);
+const QUIET=new Set(['s-toggle','s-del','r-toggle','r-part','r-del','rate','del-task','del-goal','del-note','undo','nav','toggle','toggle-goal','g-inc','g-dec','next-quote','theme','set-theme']);
 document.addEventListener('click',e=>{
   const el=e.target.closest('[data-act]');if(!el)return;
   if(el.tagName==='A')e.preventDefault();
@@ -1194,6 +1364,14 @@ document.addEventListener('click',e=>{
     case 'r-part':toggleRoutinePart(id,+el.dataset.i,el.dataset.d||today());break;
     case 'r-del':removeItem('routines',id);break;
     case 'r-new':editRoutine(null);break;
+    case 's-add':addBlock(el.closest('[data-sadd]'));break;
+    case 's-edit':editBlock(id);break;
+    case 's-del':removeBlock(id);break;
+    case 's-toggle':{const b=sched(ui.sk).find(x=>x.id===id);if(b){b.done=!b.done;if(b.done){ui.just=id;SFX.done()}else SFX.undo();save();render()}break}
+    case 's-shift':transition(a=>{ui.sk=addDays(ui.sk||today(),+v);render(a)});break;
+    case 's-today':transition(a=>{ui.sk=today();render(a)});break;
+    case 's-tab':ui.stab=v;render(true);break;
+    case 's-copy':{const src=state.schedule[v]||[];state.schedule[ui.sk]=src.map(b=>Object.assign({},b,{id:uid(),done:false,notes:'',created:Date.now()}));SFX.open();save();render();toast('نُسخ الجدول');break}
     case 'r-edit':editRoutine(id);break;
     case 'rate':{const key=el.dataset.p+':'+el.dataset.k,r=state.reviews[key]||(state.reviews[key]={score:0,text:''});r.score=r.score===+v?0:+v;SFX.step();save();render();break}
     case 'note-open':ui.noteOpen=id;render();{const ta=$('[data-tnote$=":'+id+'"]');if(ta){ta.focus();ta.setSelectionRange(ta.value.length,ta.value.length)}}break;
@@ -1239,6 +1417,7 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('keydown',e=>{
   if((e.key==='Enter'||e.key===' ')&&e.target.matches('[role=button][data-act]')){e.preventDefault();e.target.click()}
+  else if(e.key==='Enter'&&!e.isComposing&&e.target.matches('[data-sadd] input[name=title]')){e.preventDefault();addBlock(e.target.closest('[data-sadd]'))}
   else if(e.key==='Enter'&&!e.isComposing&&e.target.matches('[data-quick] input[name=t]')){e.preventDefault();quickAdd(e.target.closest('[data-quick]'))}
 });
 function quickAdd(f){
@@ -1268,6 +1447,7 @@ document.addEventListener('change',e=>{
     save();toast('تم التحديث');
   }
   else if(t.dataset.rname){const r=state.routines.find(x=>x.id===t.dataset.rname),n=ar(t.value.trim());if(r&&n){r.title=n;save()}else if(r)t.value=r.title}
+  else if(t.closest('[data-sadd]')){const box=t.closest('[data-sadd]');if(t.name==='area'){box.dataset.touched='1';SFX.tap()}else sAddUpdate(box)}
   else if(t.dataset.rarea){const r=state.routines.find(x=>x.id===t.dataset.rarea);if(r){r.areaId=t.value;save()}}
   else if(t.dataset.rparts){const r=state.routines.find(x=>x.id===t.dataset.rparts);if(r){r.parts=t.value.split(/[،,]/).map(s=>ar(s.trim())).filter(Boolean);save()}}
   else if(t.dataset.areaName){const a=area(t.dataset.areaName),n=t.value.trim();if(a&&n){a.name=n;save()}else if(a)t.value=a.name}
@@ -1285,6 +1465,7 @@ document.addEventListener('input',e=>{
   const t=e.target;
   if(t.dataset.search==='notes'){ui.noteQ=t.value;$('#notelist').innerHTML=noteItems()}
   else if(t.name==='t'&&t.closest('.gadd'))suggest(t.closest('.gadd'));
+  else if(t.name==='title'&&t.closest('[data-sadd]')){const box=t.closest('[data-sadd]');if(!box.dataset.touched){const x=box.querySelector('input[name=area][value="'+detectArea(t.value)+'"]');if(x)x.checked=true}}
   else if(t.dataset.tnote){const [k,id]=t.dataset.tnote.split(':'),x=state[k].find(y=>y.id===id);if(x){x.notes=t.value;save()}}
   else if(t.dataset.review){const r=state.reviews[t.dataset.review]||(state.reviews[t.dataset.review]={score:0,text:''});r.text=t.value;save()}
   else if(t.id==='ntitle'||t.id==='nbody'){
