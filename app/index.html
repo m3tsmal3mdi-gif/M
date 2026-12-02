@@ -201,12 +201,13 @@ label.f>span{display:block;margin-bottom:5px;font-size:13.5px;color:var(--mute)}
 .stat{position:relative;overflow:hidden;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:14px 18px;box-shadow:var(--shadow)}
 .stat::after{content:"";position:absolute;inset-inline-end:-18px;top:-18px;width:64px;height:64px;border-radius:50%;background:var(--navy-soft)}
 .stat{display:flex;flex-direction:column;gap:6px}
-.stat .sl{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:500;color:var(--mute);white-space:nowrap}
+.stat .sl{display:flex;align-items:flex-start;gap:6px;font-size:13px;font-weight:500;color:var(--mute);line-height:1.35}
+.stat .sl svg{margin-top:1px}
 .stat .sl svg{width:16px;height:16px;color:var(--gold-ink)}
 .stat b{display:block;font:700 27px/1.25 var(--f-head)}
 .stat b small{font:500 14px var(--f-ui);color:var(--mute)}
 .stat .bar{margin-top:auto}
-@media(max-width:520px){.stat{padding:11px 12px}.stat b{font-size:22px}.stat b small{font-size:12px}.stat .sl{font-size:11.5px;gap:4px}.stat .sl svg{width:13px;height:13px}}
+@media(max-width:520px){.stats{gap:8px}.stat{padding:11px 12px}.stat b{font-size:22px}.stat b small{font-size:12px}.stat .sl{font-size:12px;min-height:2.7em}.stat .sl svg{display:none}.stats.dur b{font-size:16px;line-height:1.4}}
 .panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:18px;box-shadow:var(--shadow)}
 .panel+.panel{margin-top:14px}
 .panel h3{margin:0;font:700 17px/1.4 var(--f-head)}
@@ -271,7 +272,10 @@ label.f>span{display:block;margin-bottom:5px;font-size:13.5px;color:var(--mute)}
 .ghead{display:flex;align-items:center;gap:12px;margin-bottom:10px}
 .ghead .t{flex:1;min-width:0}
 .pbar{display:flex;align-items:center;gap:10px;justify-content:space-between;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;margin:14px 0;box-shadow:var(--shadow)}
-.pbar .lbl{text-align:center;flex:1}
+.pbar .lbl{text-align:center;flex:1;min-width:0}
+.top>div:first-child{flex:1 1 220px;min-width:0}
+.top>.btn,.top>.row{flex:none}
+.btn{white-space:nowrap}
 .pbar .lbl b{display:block;font:700 20px/1.45 var(--f-head)}
 .ctx{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;margin:8px 0;font-size:13.5px}
 .ctx .k{color:var(--mute);cursor:pointer}
@@ -465,7 +469,7 @@ input,select,textarea{border-color:var(--frame)}
 .panel p+.ditem{border-top:0;padding-top:4px}
 .dmain{flex:1;min-width:0;cursor:pointer}
 .dtop{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
-.dtop .dn{font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dtop .dn{font-weight:500;min-width:0;overflow-wrap:anywhere}
 .dtop b{font-size:14.5px;white-space:nowrap}
 .ditem .meta{margin:4px 0 8px}
 .ditem .bar i{background:var(--c)}
@@ -1010,7 +1014,7 @@ function viewProjects(){
   (groups.length?groups.map(([s,l])=>'<h2 class="sec">'+STATUS[s]+'<span class="n">'+ar(l.length)+'</span></h2><div class="cards">'+l.map(p=>{
     const st=projStats(p),a=area(p.areaId);
     return '<div class="card" role="button" tabindex="0" data-act="open-project" data-id="'+p.id+'"'+(a?' style="--c:var(--a'+(a.c%8)+')"':'')+'><h3>'+esc(p.title)+'</h3><div class="row">'+chip(a)+(p.deadline?'<span class="muted mi">'+ico(ICON.clock)+dueLabel(p.deadline)+'</span>':'')+'</div><div class="bar"><i style="width:'+st.pct+'%"></i></div><div class="muted">'+(st.total?ar(st.done)+' من '+ar(st.total)+' خطوات':'لا توجد خطوات بعد')+'</div></div>';
-  }).join('')+'</div>').join(''):'<div class="empty">لا توجد مشاريع بعد. أضف مشروعك الأول وقسّمه إلى خطوات.</div>');
+  }).join('')+'</div>').join(''):'<div class="empty">لا توجد مشاريع بعد.</div>');
 }
 function viewProject(){
   const p=proj(ui.projectId);
@@ -1041,7 +1045,7 @@ function viewGoals(){
   }else{
     below=(state.routines.length?'<h2 class="sec">المهام الإلزامية<span class="n">'+ar(routineCount(k))+' من '+ar(state.routines.length)+'</span></h2>'+routinesBlock(k):'');
   }
-  return '<div class="top"><div><h1>الأهداف</h1><div class="sub">من اليوم إلى السنة؛ كل هدف صغير يخدم ما هو أكبر منه</div></div></div>'+
+  return '<div class="top"><div><h1>الأهداف</h1><div class="sub">من اليوم إلى السنة</div></div></div>'+
   '<div class="seg full" role="tablist">'+PERIODS.map(pp=>'<button data-act="gperiod" data-v="'+pp+'" aria-pressed="'+(pp===p)+'">'+PLAB[pp]+'</button>').join('')+'</div>'+
   '<div class="pbar"><button class="btn icon-btn" data-act="gshift" data-v="-1" aria-label="السابق">'+ico(ICON.prev)+'</button><div class="lbl"><b>'+plabel(p,k)+'</b><span class="muted">'+psub(p,k)+'</span>'+(isNow(p,k)?'':'<br><a href="#" class="lnk" data-act="gnow" style="font-size:13.5px">العودة إلى الحالي</a>')+'</div><button class="btn icon-btn" data-act="gshift" data-v="1" aria-label="التالي">'+ico(ICON.next)+'</button></div>'+
   (parents.length?'<div>'+parents.map(([pp,kk,l])=>'<div class="ctx"><span class="k" role="button" tabindex="0" data-act="goto-period" data-p="'+pp+'" data-k="'+kk+'">ضمن '+PNOUN[pp]+':</span>'+l.map(g=>'<span class="gtag'+(g.done?' done':'')+'">'+esc(g.title)+'</span>').join('')+'</div>').join('')+'</div>':'')+
@@ -1158,13 +1162,13 @@ function viewSchedule(){
   ui.planId=null;
   const t=today(),wd=wdOf(t),tp=planFor(wd),log=state.planLog[t]||{done:{},notes:{}};
   const doneN=tp?tp.blocks.filter(b=>(log.done||{})[b.id]).length:0;
-  return '<div class="top"><div><h1>الجداول</h1><div class="sub">وزّع وقتك أولًا، ثم رتّب جدولك، واجعله ثابتًا لأيامه من الأسبوع</div></div><button class="btn primary" data-act="pl-new">'+ico(ICON.plus)+'جدول جديد</button></div>'+
-  '<div class="panel"><h3>أسبوعك</h3><p>لكل يوم من أيام الأسبوع جدوله الثابت. اضغط اليوم لفتح جدوله، أو لإنشاء جدول له.</p>'+weekStrip()+'</div>'+
+  return '<div class="top"><div><h1>الجداول</h1><div class="sub">وزّع وقتك، ثم رتّب جدول كل يوم</div></div><button class="btn primary" data-act="pl-new">'+ico(ICON.plus)+'جدول جديد</button></div>'+
+  '<div class="panel"><h3>أسبوعك</h3><p>اضغط اليوم لفتح جدوله.</p>'+weekStrip()+'</div>'+
   '<h2 class="sec">جدول اليوم، '+DAYN[wd]+(tp?'<span class="n">'+esc(tp.name)+'</span>':'')+(tp&&tp.blocks.length?'<span class="n">'+ar(doneN)+' من '+ar(tp.blocks.length)+'</span>':'')+'</h2>'+
   (tp?(tp.blocks.length?blockList(tp.blocks,{live:true,log:{done:log.done||{},notes:log.notes||{}}}):'<div class="empty">جدول «'+esc(tp.name)+'» ليس فيه مهام بعد. <a href="#" class="lnk" data-act="pl-open" data-id="'+tp.id+'">رتّبه الآن</a></div>')
      :'<div class="empty">لا يوجد جدول ثابت ليوم '+DAYN[wd]+'. <a href="#" class="lnk" data-act="pl-new" data-v="'+wd+'">أنشئ له جدولًا</a></div>')+
   '<h2 class="sec">جداولك الثابتة<span class="n">'+ar(state.plans.length)+'</span></h2>'+
-  (state.plans.length?'<div class="cards">'+state.plans.map(planCard).join('')+'</div>':'<div class="empty">لم تنشئ جدولًا بعد. ابدأ مثلًا بجدول لأيام الدراسة، ثم جدول آخر لعطلة نهاية الأسبوع.</div>');
+  (state.plans.length?'<div class="cards">'+state.plans.map(planCard).join('')+'</div>':'<div class="empty">لا توجد جداول بعد.</div>');
 }
 function viewPlan(){
   const p=plan(ui.planId),tab=ui.ptab||'dist';
@@ -1173,7 +1177,7 @@ function viewPlan(){
     '<div class="row"><button class="btn" data-act="pl-dup">'+ico(ICON.copy)+'نسخة منه</button><button class="btn danger ghost" data-act="pl-del">'+ico(ICON.trash)+'حذف</button></div></div>'+
   '<div class="panel"><label class="f" style="margin:0"><span>اسم الجدول</span><input data-plname value="'+esc(p.name)+'" autocomplete="off"></label>'+
     '<div style="margin-top:14px"><span class="flbl">أيامه من الأسبوع</span><div class="dpick">'+weekOrder().map(d=>{const o=other(d);return '<button data-act="pl-day" data-v="'+d+'" aria-pressed="'+p.days.includes(d)+'"><b>'+DAYN[d]+'</b>'+(o?'<small>'+esc(o.name)+'</small>':'')+'</button>'}).join('')+'</div></div></div>'+
-  '<div class="steps">'+[['dist','١','توزيع الوقت','كم ساعة لكل مهمة'],['plan','٢','ترتيب الجدول','متى تبدأ ومتى تنتهي']].map(([v,n,l,s])=>'<button data-act="pl-tab" data-v="'+v+'" aria-pressed="'+(tab===v)+'"><i>'+n+'</i><span><b>'+l+'</b><small>'+s+'</small></span></button>').join('')+'</div>'+
+  '<div class="steps">'+[['dist','١','توزيع الوقت'],['plan','٢','ترتيب الجدول']].map(([v,n,l])=>'<button data-act="pl-tab" data-v="'+v+'" aria-pressed="'+(tab===v)+'"><i>'+n+'</i><span><b>'+l+'</b></span></button>').join('')+'</div>'+
   '<div class="tabbody">'+(tab==='dist'?distView(p):planView(p))+'</div>';
 }
 const SUGG=['النوم','الصلوات','القرآن','المذاكرة','العمل','الرياضة','الوجبات','العائلة','القراءة','الراحة'];
@@ -1190,27 +1194,27 @@ function distView(p){
     return '<div class="ditem" style="--c:'+colA(d.areaId)+'"><div class="dmain" role="button" tabindex="0" data-act="pd-edit" data-id="'+d.id+'"><div class="dtop"><span class="dn">'+esc(d.title)+'</span><b>'+fmtDur(d.min)+'</b></div>'+
       '<div class="meta">'+achip(d.areaId)+st+'</div><div class="bar thin"><i style="width:'+pc+'%"></i></div></div>'+delBtn('pd-del',d.id)+'</div>';
   }).join('');
-  return '<div class="panel sadd" data-dadd><h3>كم ساعة تعطي كل مهمة في هذا اليوم؟</h3><p>اكتب المهمة واختر مدتها. هذا التوزيع هو أساس جدولك في الخطوة التالية.</p>'+
+  return '<div class="panel sadd" data-dadd><h3>كم ساعة لكل مهمة؟</h3>'+
       '<div class="quick"><input name="title" placeholder="المهمة… مثال: المذاكرة" aria-label="المهمة" autocomplete="off"></div>'+
       (sug.length?'<div class="sugg">'+sug.map(s=>'<button class="btn sm" data-act="pd-sug" data-v="'+s+'">'+s+'</button>').join('')+'</div>':'')+
       '<div class="srow">'+durPick(60)+'</div>'+
       '<div class="f" style="margin:10px 0 0"><span class="flbl">القسم</span>'+areaPick('')+'</div>'+
       '<div class="sact"><button class="btn primary" data-act="pd-add">'+ico(ICON.plus)+'أضف إلى التوزيع</button></div></div>'+
-    '<div class="stats" style="margin-top:14px">'+
+    '<div class="stats dur" style="margin-top:14px">'+
       '<div class="stat"><span class="sl">'+ico(ICON.clock)+'الوقت الموزّع</span><b>'+fmtDur(Math.min(total,1440))+'</b><div class="bar thin"><i style="width:'+Math.min(100,Math.round(total/1440*100))+'%"></i></div></div>'+
       '<div class="stat"><span class="sl">'+ico(ICON.schedule)+'وُضع في الجدول</span><b>'+fmtDur(inPlan)+'</b><div class="bar thin"><i style="width:'+(total?Math.round(inPlan/total*100):0)+'%"></i></div></div>'+
       '<div class="stat"><span class="sl">'+ico(ICON.spark)+'غير موزّع</span><b>'+fmtDur(Math.max(0,free))+'</b><div class="bar thin"><i style="width:'+Math.max(0,Math.round(free/1440*100))+'%"></i></div></div></div>'+
     (free<0?'<div class="banner" style="margin:14px 0 0">'+ico(ICON.warn)+'<span>تجاوز التوزيع ساعات اليوم الأربع والعشرين بمقدار '+fmtDur(-free)+'.</span></div>':'')+
     (p.dist.length?
-      '<div class="panel" style="margin-top:14px"><h3>اليوم كاملًا</h3><p>كل جزء من الشريط نصيب القسم من ساعات اليوم الأربع والعشرين.</p>'+
+      '<div class="panel" style="margin-top:14px"><h3>اليوم كاملًا</h3>'+
         '<div class="dbar">'+areas.map(([ak,m])=>'<i style="--c:'+colA(ak)+';width:'+(m/Math.max(1440,total)*100)+'%"></i>').join('')+'</div>'+
         '<div class="legend">'+areas.map(([ak,m])=>'<span style="--c:'+colA(ak)+'">'+nmA(ak)+': '+fmtDur(m)+'</span>').join('')+(free>0?'<span style="--c:var(--soft)">غير موزّع: '+fmtDur(free)+'</span>':'')+'</div></div>'+
-      '<div class="panel"><h3>المهام وأوقاتها</h3><p>تحت كل مهمة ما وُضع منها في الجدول وما بقي.</p>'+rows+'</div>'+
+      '<div class="panel"><h3>المهام وأوقاتها</h3>'+rows+'</div>'+
       '<div class="nextstep"><button class="btn primary" data-act="pl-tab" data-v="plan">التالي: ترتيب الجدول'+ico(ICON.next)+'</button></div>'
-    :'<div class="empty" style="margin-top:14px">ابدأ بتوزيع ساعات يومك: كم ساعة للنوم؟ وكم للمذاكرة؟ وكم للقرآن؟</div>');
+    :'<div class="empty" style="margin-top:14px">كم ساعة للنوم؟ وللمذاكرة؟ وللقرآن؟ ابدأ من هنا.</div>');
 }
 function planView(p){
-  const chips=p.dist.length?'<div class="panel"><h3>من توزيع الوقت</h3><p>اختر مهمة لتضعها في الجدول؛ يُملأ اسمها وقسمها ومدتها المتبقية تلقائيًا.</p><div class="dchips">'+
+  const chips=p.dist.length?'<div class="panel"><h3>من توزيع الوقت</h3><p>اضغط مهمة لتضعها في الجدول.</p><div class="dchips">'+
     p.dist.slice().sort((a,b)=>b.min-a.min).map(d=>{const r=d.min-schedOf(p,d);return '<button class="dchip'+(r<=0?' full':'')+'" style="--c:'+colA(d.areaId)+'" data-act="pb-pick" data-id="'+d.id+'"><b>'+esc(d.title)+'</b><small>'+(r>0?'بقي '+fmtDur(r):'مكتمل')+'</small></button>'}).join('')+'</div></div>'
     :'<div class="empty">لم توزّع وقت هذا اليوم بعد. <a href="#" class="lnk" data-act="pl-tab" data-v="dist">ابدأ بتوزيع الوقت</a>، أو أضف إلى الجدول مباشرة.</div>';
   const s=nextStart(p),e=fromMin(toMin(s)+60),bt=blocksTotal(p);
@@ -1352,22 +1356,22 @@ function viewNotes(){
 function viewSettings(){
   const s=state.settings,bk=state.lastBackup?new Date(state.lastBackup).toLocaleString(LOC,{dateStyle:'long',timeStyle:'short'}):'لا توجد نسخة بعد';
   return banner()+'<div class="top"><div><h1>الإعدادات</h1></div></div>'+
-  '<div class="panel"><h3>المظهر</h3><p>اختر المظهر الفاتح أو الداكن، أو اجعله يتبع إعدادات جهازك.</p><div class="seg">'+Object.entries(THEMES).map(([k,l])=>'<button data-act="set-theme" data-v="'+k+'" aria-pressed="'+(s.theme===k)+'">'+l+'</button>').join('')+'</div>'+
+  '<div class="panel"><h3>المظهر</h3><div class="seg">'+Object.entries(THEMES).map(([k,l])=>'<button data-act="set-theme" data-v="'+k+'" aria-pressed="'+(s.theme===k)+'">'+l+'</button>').join('')+'</div>'+
   '<div class="setrow" style="margin-top:16px"><div><b>الأصوات</b><div class="muted">أصوات خفيفة عند الضغط والتنقل والإنجاز.</div></div><button class="switch" role="switch" aria-checked="'+(s.sound!==false)+'" aria-label="الأصوات" data-act="toggle-sound"></button></div></div>'+
-  '<div class="panel"><h3>مجالات الحياة</h3><p>تُصنَّف فيها الأهداف والمشاريع والمهام الإلزامية، وما لا ينتمي إلى مجال منها يُعدّ «تلقائي». اضغط الأيقونة لتغيير اللون.</p>'+
+  '<div class="panel"><h3>مجالات الحياة</h3><p>اضغط الأيقونة لتغيير اللون.</p>'+
   state.areas.map(a=>'<div class="arow"><button class="dot" style="--c:var(--a'+(a.c%8)+')" data-act="area-color" data-id="'+a.id+'" aria-label="تغيير اللون">'+areaIcon(a)+'</button><input data-area-name="'+a.id+'" value="'+esc(a.name)+'" aria-label="اسم المجال"><button class="btn sm danger ghost" data-act="area-del" data-id="'+a.id+'">حذف</button></div>').join('')+
   '<div class="arow"><input id="newarea" placeholder="مجال جديد…" aria-label="مجال جديد"><button class="btn sm" data-act="area-add">إضافة</button></div></div>'+
-  '<div class="panel"><h3>عباراتك</h3><p>تظهر مع عبارات التطبيق في البطاقة الرئيسية. للبيت: اكتب الصدر في سطر والعجز في السطر الذي يليه.</p>'+
+  '<div class="panel"><h3>عباراتك</h3><p>للبيت: الصدر في سطر، والعجز في السطر الذي يليه.</p>'+
   state.quotes.map(q=>'<div class="qitem"><div>'+esc(q.t)+(q.s?'<div class="muted" style="font-family:var(--f-hadith)">'+esc(q.s)+'</div>':'')+'</div><button class="btn sm danger ghost" data-act="quote-del" data-id="'+q.id+'">حذف</button></div>').join('')+
   '<button class="btn" data-act="quote-add" style="margin-top:6px">أضف عبارة</button></div>'+
-  '<div class="panel" id="routines"><h3>المهام الإلزامية</h3><p>تتكرر كل يوم وتظهر أولًا في صفحة اليوم. يمكنك تقسيم المهمة إلى أجزاء تفصل بينها بفاصلة، مثل الصلوات الخمس.</p>'+
+  '<div class="panel" id="routines"><h3>المهام الإلزامية</h3><p>تتكرر كل يوم. افصل أجزاء المهمة بفاصلة.</p>'+
   state.routines.map(r=>'<div class="arow rrow"><input data-rname="'+r.id+'" value="'+esc(r.title)+'" aria-label="اسم المهمة"><select data-rarea="'+r.id+'" aria-label="القسم">'+areaOpts(r.areaId)+'</select><input data-rparts="'+r.id+'" value="'+esc((r.parts||[]).join('، '))+'" placeholder="أجزاء (اختياري)" aria-label="الأجزاء"><button class="btn sm danger ghost" data-act="r-del" data-id="'+r.id+'">حذف</button></div>').join('')+
   '<button class="btn" data-act="r-new" style="margin-top:6px">'+ico(ICON.plus)+'مهمة إلزامية جديدة</button></div>'+
-  '<div class="panel"><h3>بداية الأسبوع</h3><p>تُستخدم في الأهداف الأسبوعية.</p><select data-setting="weekStart" style="max-width:220px">'+enumOpts(WEEKDAYS,s.weekStart)+'</select></div>'+
-  '<div class="panel"><h3>النسخ الاحتياطي ونقل البيانات</h3><p>بياناتك محفوظة في متصفح هذا الجهاز فقط، وتضيع إذا مسحت بيانات المتصفح؛ فنزّل نسخة احتياطية بانتظام.</p><p>آخر نسخة: <b>'+bk+'</b></p><div class="row"><button class="btn primary" data-act="export">تنزيل نسخة احتياطية</button><button class="btn" data-act="import">استيراد نسخة</button></div><p style="margin-top:12px">للانتقال بين جهازين: نزّل نسخة من الجهاز الأول، وانقلها إلى الثاني، ثم استوردها فيه. يستبدل الاستيراد ما قبله، فلا تعدّل على الجهازين في الوقت نفسه.</p></div>'+
-  '<div class="panel"><h3>الخصوصية والقفل</h3><p>«'+APP+'» لا يتصل بالإنترنت مطلقًا ولا يتتبّعك، ولا تخرج بياناتك من جهازك إلا إذا صدّرتها بنفسك.</p>'+
-  (lock?'<p class="mi">'+ico(ICON.lock)+'القفل مفعَّل: بياناتك ونسخك المصدَّرة مشفّرة بكلمة سرك.</p><button class="btn" data-act="lock-off">إلغاء القفل</button>':'<p>يمكنك قفل بياناتك بكلمة سر وتشفيرها تشفيرًا قويًا. إن نسيت كلمة السر فلا سبيل إلى استرجاع البيانات.</p><button class="btn" data-act="lock-on">تفعيل القفل</button>')+'</div>'+
-  '<div class="panel"><h3>منطقة الحذر</h3><p>حذف جميع البيانات من هذا المتصفح نهائيًا.</p><button class="btn danger" data-act="wipe">حذف كل شيء</button></div>';
+  '<div class="panel"><h3>بداية الأسبوع</h3><select data-setting="weekStart" style="max-width:220px">'+enumOpts(WEEKDAYS,s.weekStart)+'</select></div>'+
+  '<div class="panel"><h3>النسخ الاحتياطي ونقل البيانات</h3><p>بياناتك على هذا الجهاز فقط؛ فنزّل نسخة احتياطية بانتظام.</p><p>آخر نسخة: <b>'+bk+'</b></p><div class="row"><button class="btn primary" data-act="export">تنزيل نسخة احتياطية</button><button class="btn" data-act="import">استيراد نسخة</button></div><p style="margin-top:12px">للنقل إلى جهاز آخر: نزّل نسخة هنا، ثم استوردها هناك.</p></div>'+
+  '<div class="panel"><h3>الخصوصية والقفل</h3><p>لا يتصل بالإنترنت، ولا تخرج بياناتك من جهازك.</p>'+
+  (lock?'<p class="mi">'+ico(ICON.lock)+'القفل مفعَّل: بياناتك ونسخك المصدَّرة مشفّرة بكلمة سرك.</p><button class="btn" data-act="lock-off">إلغاء القفل</button>':'<p>قفل بياناتك بكلمة سر. إن نسيتها فلا سبيل إلى استرجاعها.</p><button class="btn" data-act="lock-on">تفعيل القفل</button>')+'</div>'+
+  '<div class="panel"><h3>منطقة الحذر</h3><button class="btn danger" data-act="wipe">حذف كل شيء</button></div>';
 }
 
 /* ===================== render ===================== */
@@ -1377,7 +1381,7 @@ function start(){
     NAV.map(([k,l])=>'<button data-act="nav" data-v="'+k+'">'+ico(ICON[k])+'<span>'+l+'</span></button>').join('')+
     '<button class="themebtn" data-act="theme">'+ico(ICON.moon)+'<span>تبديل المظهر</span></button>'+
     '</nav><main id="main"></main></div><input type="file" id="file" accept=".json,application/json" hidden>';
-  render(true);warmFonts();
+  loadUI();render(true);unstash();warmFonts();
 }
 function warmFonts(){
   if(!document.fonts||!document.fonts.load)return;
@@ -1396,10 +1400,58 @@ function render(anim){
 function transition(fn){
   fn(true);
 }
-const go=v=>{SFX.nav();ui.view=v;ui.projectId=null;ui.planId=null;scrollTo(0,0);render(true)};
+/* Each page keeps its place when you leave it: what was open, the scroll position and half-typed entries. */
+const MEM={};
+const subKey=()=>ui.view==='schedule'?(ui.planId||'')+'|'+ui.ptab:ui.view==='projects'?(ui.projectId||''):'';
+const BOXES='#main [data-dadd],#main [data-sadd],#main [data-quick],#main .gadd';
+function stash(){
+  const drafts=[...document.querySelectorAll(BOXES)].map(box=>{
+    const f={};box.querySelectorAll('input,select,textarea').forEach(x=>{if(!x.name)return;if(x.type==='radio'){if(x.checked)f[x.name]=x.value}else f[x.name]=x.value});
+    return {f,ds:Object.assign({},box.dataset)};
+  });
+  MEM[ui.view]={y:scrollY,sub:subKey(),drafts};
+}
+function unstash(){
+  const m=MEM[ui.view];
+  if(!m||m.sub!==subKey()){scrollTo(0,0);return}
+  const boxes=[...document.querySelectorAll(BOXES)];
+  m.drafts.forEach((d,i)=>{
+    const box=boxes[i];if(!box)return;
+    Object.entries(d.f).forEach(([n,v])=>{const els=box.querySelectorAll('[name="'+n+'"]');els.forEach(e=>{if(e.type==='radio')e.checked=e.value===v;else e.value=v})});
+    Object.assign(box.dataset,d.ds);
+    if(box.matches('[data-sadd]'))sAddUpdate(box);
+    if(d.ds.dist){const c=$('.dchip[data-id="'+d.ds.dist+'"]');if(c)c.setAttribute('aria-pressed','true')}
+  });
+  scrollTo(0,m.y);
+}
+/* Remembered between launches too, so reopening the app returns to the same page. */
+const UKEY='masaa.ui';
+function saveUI(){
+  if(!state)return;
+  try{stash();localStorage.setItem(UKEY,JSON.stringify({view:ui.view,planId:ui.planId,ptab:ui.ptab,projectId:ui.projectId,noteId:ui.noteId,gp:ui.gp,mem:lock?{}:MEM}))}catch(e){}
+}
+function loadUI(){
+  try{
+    const u=JSON.parse(localStorage.getItem(UKEY)||'null');if(!u)return;
+    if(NAV.some(n=>n[0]===u.view))ui.view=u.view;
+    if(u.planId&&state.plans.some(p=>p.id===u.planId))ui.planId=u.planId;
+    if(u.ptab==='dist'||u.ptab==='plan')ui.ptab=u.ptab;
+    if(u.projectId&&proj(u.projectId))ui.projectId=u.projectId;
+    if(u.noteId&&state.notes.some(n=>n.id===u.noteId))ui.noteId=u.noteId;
+    if(PERIODS.includes(u.gp))ui.gp=u.gp;
+    if(u.mem&&!lock)Object.assign(MEM,u.mem);
+  }catch(e){}
+}
+addEventListener('pagehide',saveUI);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')saveUI()});
+const go=v=>{
+  SFX.nav();
+  if(v===ui.view){if(ui.projectId||ui.planId){ui.projectId=null;ui.planId=null;delete MEM[v];scrollTo(0,0);render(true)}else scrollTo({top:0,behavior:'smooth'});return}
+  stash();ui.view=v;render(true);unstash();
+};
 /* The bottom bar reacts on press rather than on release, which removes the delay felt on phones. */
 let navPress=0;
-document.addEventListener('pointerdown',e=>{const b=e.button===0&&e.target.closest('.nav button[data-v]');if(!b)return;navPress=Date.now();if(b.dataset.v!==ui.view||ui.projectId||ui.planId)go(b.dataset.v)});
+document.addEventListener('pointerdown',e=>{const b=e.button===0&&e.target.closest('.nav button[data-v]');if(!b)return;navPress=Date.now();go(b.dataset.v)});
 
 /* ===================== editors ===================== */
 function editTask(id,pre){
