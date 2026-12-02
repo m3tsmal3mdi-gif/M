@@ -502,6 +502,15 @@ input,select,textarea{border-color:var(--frame)}
 .stat.wide .half+.half{border-inline-start:1px solid var(--line)}
 @media(max-width:520px){.stat.wide{padding:0}.stat.wide .half{padding:11px 12px}}
 .wgrid-box{padding:12px 12px 10px}
+.rmplan{margin-top:14px}
+.rmplan h4{margin:0 0 6px;font:700 15px var(--f-head);display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.rmplan h4 small{font:400 12.5px var(--f-ui);color:var(--mute)}
+.rmrow{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:10px 0 10px 0;border-top:1px solid var(--line);border-inline-start:3px solid var(--c);padding-inline-start:10px}
+.rmt{flex:1 1 150px;min-width:0;display:flex;flex-direction:column}
+.rmt b{font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rmc{display:flex;gap:8px;flex-wrap:wrap;flex:1 1 260px}
+.rmc select{flex:1 1 120px;min-width:0}
+.loosehd{margin:16px 0 8px;font-size:13px;color:var(--mute);font-weight:500}
 .wgrid-wrap{overflow-x:auto;scrollbar-width:thin}
 .wgrid{width:100%;border-collapse:separate;border-spacing:3px;table-layout:fixed;min-width:330px}
 .wgrid th{font-weight:500}
@@ -728,7 +737,7 @@ let state=null,lock=null,storageOK=true,corrupted=false,qi=0;
 const ui={view:'today',wtab:'projects',projectId:null,f:{status:'open',area:'',project:'',q:''},gp:'week',gk:null,planId:null,ptab:'dist',noteOpen:null,noteId:null,noteQ:'',showDone:false,just:null,hOpen:null,hLimit:0};
 
 const DEFAULT_AREAS=()=>[{id:'din',name:'الديني',c:0},{id:'ilm',name:'العلمي',c:1},{id:'mal',name:'المادي',c:2},{id:'ijt',name:'الاجتماعي',c:3},{id:'jsd',name:'الجسدي',c:4}];
-const REMIND=()=>({on:false,voice:false,start:true,end:true,evening:true});
+const REMIND=()=>({on:false,voice:false,evening:true,eveAt:'21:00'});
 const defaults=()=>({v:6,created:Date.now(),lastBackup:null,settings:{weekStart:6,theme:'auto',sound:true,remind:REMIND()},tasks:[],projects:[],goals:[],notes:[],quotes:[],areas:DEFAULT_AREAS(),reviews:{},plans:[],planLog:{}});
 const OLD_AREAS={work:'mal',money:'mal',health:'jsd',family:'ijt',learn:'ilm',self:''};
 function migrate(d){
@@ -1084,17 +1093,19 @@ function viewToday(){
   reviewBlock('day',t);
 }
 /* What a day holds: its timetable, or, before the timetable is laid out, the tasks of its time distribution. */
-const dayItems=p=>p?(p.blocks.length?sortB(p.blocks):p.dist.slice()):[];
+const looseOf=p=>p.dist.filter(d=>!p.blocks.some(b=>linkOf(p,b)===d));
+const dayItems=p=>p?sortB(p.blocks).concat(looseOf(p)):[];
 function todaySchedule(tp,items,log){
   const wd=wdOf(today()),done=log.done||{};
   const head='<h2 class="sec">جدول اليوم'+(tp?'<span class="n">'+esc(tp.name)+'</span>':'')+(items.length?'<span class="n">'+ar(items.filter(x=>done[x.id]).length)+' من '+ar(items.length)+'</span>':'')+
     (tp?'<span class="grow"></span><button class="btn sm ghost" data-act="pl-go" data-id="'+tp.id+'">'+ico(ICON.pen)+'تعديل</button>':'')+'</h2>';
   if(!tp)return head+'<div class="empty">لا يوجد جدول ليوم '+DAYN[wd]+'. <a href="#" class="lnk" data-act="pl-new" data-v="'+wd+'">أنشئ له جدولًا</a></div>';
   if(!items.length)return head+'<div class="empty">جدول «'+esc(tp.name)+'» فارغ. <a href="#" class="lnk" data-act="pl-go" data-id="'+tp.id+'">ابدأ بتوزيع وقتك</a></div>';
-  if(tp.blocks.length)return head+blockList(tp.blocks,{live:true,log:{done,notes:log.notes||{}}});
-  return head+'<ul class="slist">'+items.map(d=>'<li class="sblock'+(done[d.id]?' done':'')+(ui.just===d.id?' pop':'')+'" style="--c:'+colA(d.areaId)+'"><button class="chk" data-act="td-toggle" data-id="'+d.id+'" aria-label="'+(done[d.id]?'إلغاء الإنجاز':'إنجاز')+'"></button>'+
+  const loose=looseOf(tp);
+  return head+(tp.blocks.length?blockList(tp.blocks,{live:true,log:{done,notes:log.notes||{}}}):'')+
+    (loose.length?(tp.blocks.length?'<div class="loosehd">بلا وقت محدد</div>':'')+'<ul class="slist">'+loose.map(d=>'<li class="sblock'+(done[d.id]?' done':'')+(ui.just===d.id?' pop':'')+'" style="--c:'+colA(d.areaId)+'"><button class="chk" data-act="td-toggle" data-id="'+d.id+'" aria-label="'+(done[d.id]?'إلغاء الإنجاز':'إنجاز')+'"></button>'+
     '<div class="stime"><b>'+fmtDur(d.min)+'</b></div><div class="sbody"><div class="ttl">'+esc(d.title)+'</div><div class="meta">'+achip(d.areaId)+'</div></div></li>').join('')+'</ul>'+
-    '<div class="muted" style="margin-top:8px">لم تُرتَّب أوقاتها بعد. <a href="#" class="lnk" data-act="pl-go" data-id="'+tp.id+'" data-v="plan">رتّبها في الجدول</a></div>';
+    '<div class="muted" style="margin-top:8px">'+(tp.blocks.length?'':'لم تُرتَّب أوقاتها بعد. ')+'<a href="#" class="lnk" data-act="pl-go" data-id="'+tp.id+'" data-v="plan">حدّد أوقاتها في الجدول</a></div>':'');
 }
 /* The week at a glance: days across the top, tasks down the side. A dark square means the task is not on that day. */
 const DSHORT=['أحد','اثنين','ثلاثاء','أربعاء','خميس','جمعة','سبت'];
@@ -1120,7 +1131,7 @@ function weekGrid(){
   };
   return '<h2 class="sec">أسبوعك</h2><div class="panel wgrid-box"><div class="wgrid-wrap"><table class="wgrid"><thead><tr><th></th>'+
     days.map(d=>'<th class="'+(d.ds===t?'now':'')+'"><b>'+DSHORT[d.wd]+'</b><small>'+ar(+d.ds.slice(8))+'</small></th>').join('')+'</tr></thead><tbody>'+
-    rows.map(r=>'<tr><th scope="row" style="--c:'+colA(r.areaId)+'"><span>'+esc(r.title)+'</span></th>'+r.cells.map((ids,i)=>cell(ids,days[i])).join('')+'</tr>').join('')+
+    rows.map(r=>'<tr><th scope="row" title="'+esc(r.title)+'" style="--c:'+colA(r.areaId)+'"><span>'+esc(r.title)+'</span></th>'+r.cells.map((ids,i)=>cell(ids,days[i])).join('')+'</tr>').join('')+
     '</tbody></table></div><div class="wlegend"><span><i class="c ok"></i>أُنجزت</span><span><i class="c miss"></i>لم تُنجز</span><span><i class="c off"></i>ليست في ذلك اليوم</span></div></div>';
 }
 function toggleWeekCell(ds,ids){
@@ -1405,12 +1416,14 @@ function editBlock(id){
     body:field('المهمة','<input name="title" value="'+esc(b.title)+'" autocomplete="off">')+
       '<div class="srow"><div class="f"><span class="flbl">من</span>'+timePick('s',b.start)+'</div><div class="f"><span class="flbl">إلى</span>'+timePick('e',b.end)+'</div></div>'+
       '<div class="f" style="margin-top:10px"><span class="flbl">القسم</span>'+areaPick(b.areaId)+'</div>'+
-      field('ملاحظة ثابتة (اختياري)','<textarea name="notes" rows="2" style="min-height:0">'+esc(b.notes||'')+'</textarea>'),
+      field('ملاحظة ثابتة (اختياري)','<textarea name="notes" rows="2" style="min-height:0">'+esc(b.notes||'')+'</textarea>')+
+      '<div class="f"><span class="flbl">التذكير</span><div class="rmc">'+remSel(b,'name="rs"')+endSel(b,'name="re"')+'</div></div>'+
+      field('عبارة التذكير (اختياري)','<input name="rmsg" value="'+esc(remOf(b).msg)+'" placeholder="مثال: ركّز، فالامتحان قريب" autocomplete="off">'),
     onSave:fd=>{
       const title=ar(fd.get('title').trim());if(!title)return false;
       const start=readTime(fd,'s'),end=readTime(fd,'e');if(start===end){toast('اختر وقت انتهاء مختلفًا عن وقت البداية');return false}
       const d=p.dist.find(x=>x.id===b.distId);
-      Object.assign(b,{title,start,end,areaId:fd.get('area')||'',notes:fd.get('notes')});
+      Object.assign(b,{title,start,end,areaId:fd.get('area')||'',notes:fd.get('notes'),rem:{s:+fd.get('rs'),e:fd.get('re')==='1',msg:ar(fd.get('rmsg').trim())}});
       if(d&&norm(d.title.trim())!==norm(title))b.distId='';
       save();render();
     },
@@ -1778,16 +1791,22 @@ const canNotify=()=>'Notification' in window;
 const canSchedule=()=>canNotify()&&'showTrigger' in Notification.prototype&&typeof TimestampTrigger==='function';
 const rset=()=>state.settings.remind;
 const atOf=(ds,hm)=>{const d=parse(ds);d.setMinutes(toMin(hm));return d.getTime()};
+/* each task's own choice: remind at its start or some minutes before, and ask at its end if not ticked */
+const remOf=b=>Object.assign({s:0,e:false,msg:''},b.rem||{});
+const BEFORE={'-1':'بلا تذكير','0':'عند بدايتها','5':'قبلها بخمس دقائق','10':'قبلها بعشر دقائق','15':'قبلها بربع ساعة','30':'قبلها بنصف ساعة','60':'قبلها بساعة'};
+const remSel=(b,attr)=>'<select '+attr+' aria-label="التذكير">'+Object.entries(BEFORE).map(([k,l])=>'<option value="'+k+'"'+(+k===remOf(b).s?' selected':'')+'>'+l+'</option>').join('')+'</select>';
+const endSel=(b,attr)=>'<select '+attr+' aria-label="عند النهاية"><option value="0">لا شيء عند نهايتها</option><option value="1"'+(remOf(b).e?' selected':'')+'>اسألني عند نهايتها إن لم أنجزها</option></select>';
 function remindItems(ds,live){
   const r=rset(),out=[],p=planFor(wdOf(ds));
   if(p&&p.blocks.length)sortB(p.blocks).forEach(b=>{
-    if(r.start)out.push({at:atOf(ds,b.start),tag:'s:'+ds+':'+b.id,title:'حان وقت '+b.title,body:'من '+fmtTime(b.start)+' إلى '+fmtTime(b.end)+'. '+pick(MOTIV)});
-    if(r.end&&live)out.push({at:atOf(ds,b.start)+durOf(b)*6e4,tag:'e:'+ds+':'+b.id,id:b.id,ds,title:'انتهى وقت '+b.title,body:'هل أنجزته؟ ضع علامة الإنجاز في «مسعى».'});
+    const m=remOf(b),body=m.msg||pick(MOTIV);
+    if(m.s>=0)out.push({at:atOf(ds,b.start)-m.s*6e4,tag:'s:'+ds+':'+b.id,title:m.s?'بعد '+(BEFORE[m.s].replace('قبلها ب','').trim())+': '+b.title:'حان وقت '+b.title,body:'من '+fmtTime(b.start)+' إلى '+fmtTime(b.end)+'. '+body});
+    if(m.e&&live)out.push({at:atOf(ds,b.start)+durOf(b)*6e4,tag:'e:'+ds+':'+b.id,id:b.id,ds,title:'انتهى وقت '+b.title,body:'هل أنجزته؟ ضع علامة الإنجاز في «مسعى».'});
   });
   if(r.evening){
     let body='راجع أهداف يومك، وقيّم يومك قبل أن تنام.';
     if(live){const g=goalsOf('day',ds),left=g.filter(x=>!x.done).length;body=!g.length?'لم تحدّد أهدافًا لليوم. حدّد أهداف الغد الآن.':left?'بقي '+ar(left)+' من '+ar(g.length)+' من أهداف اليوم. ما زال في الوقت متّسع.':'أنجزت أهداف يومك كلها. '+pick(DONEW)}
-    out.push({at:atOf(ds,'21:00'),tag:'g:'+ds,title:'حصاد اليوم',body});
+    out.push({at:atOf(ds,r.eveAt||'21:00'),tag:'g:'+ds,title:'حصاد اليوم',body});
   }
   return out;
 }
@@ -1860,14 +1879,21 @@ async function remindTest(){
     }catch(e){}
   }
 }
+function remindList(){
+  const ps=state.plans.filter(p=>p.blocks.length);
+  if(!ps.length)return '<div class="empty" style="margin:12px 0">لا مهام لها وقت في جداولك بعد. حدّد أوقات مهامك في «الجداول» لتختار تذكيراتها.</div>';
+  return ps.map(p=>'<div class="rmplan"><h4>'+esc(p.name)+'<small>'+dayList(p.days)+'</small></h4>'+sortB(p.blocks).map(b=>
+    '<div class="rmrow" style="--c:'+colA(b.areaId)+'"><div class="rmt"><b>'+esc(b.title)+'</b><span class="muted">'+fmtTime(b.start)+' – '+fmtTime(b.end)+'</span></div>'+
+    '<div class="rmc">'+remSel(b,'data-rem-s="'+p.id+':'+b.id+'"')+endSel(b,'data-rem-e="'+p.id+':'+b.id+'"')+'</div></div>').join('')+'</div>').join('')+
+    '<p class="muted" style="margin:8px 0 12px">تتبع التذكيرات أوقات المهام؛ فإذا غيّرت وقت مهمة تغيّر تذكيرها معها.</p>';
+}
 function remindPanel(){
   const r=rset(),perm=canNotify()?Notification.permission:'none';
   const sw=(act,on,label,sub,v)=>'<div class="setrow"><div><b>'+label+'</b>'+(sub?'<div class="muted">'+sub+'</div>':'')+'</div><button class="switch" role="switch" aria-checked="'+on+'" aria-label="'+label+'" data-act="'+act+'"'+(v?' data-v="'+v+'"':'')+'></button></div>';
-  return '<div class="panel" id="remind"><h3>التذكيرات</h3><p>تذكّرك بمهام جدولك وأهداف يومك، مع عبارات تحفّزك.</p>'+
+  return '<div class="panel" id="remind"><h3>التذكيرات</h3><p>اختر لكل مهمة في جدولك تذكيرها، مع عبارة تحفّزك.</p>'+
     sw('rm-on',r.on,'تفعيل التذكيرات',perm==='denied'?'الإشعارات محظورة لهذا الموقع؛ فعّلها من إعدادات المتصفح.':'')+
-    (r.on?sw('rm-opt',r.start,'بداية كل مهمة','«حان وقت المذاكرة».','start')+
-      sw('rm-opt',r.end,'نهاية المهمة إن لم تُنجز','«هل أنجزتها؟».','end')+
-      sw('rm-opt',r.evening,'حصاد اليوم','الساعة ٩ مساءً: ما بقي من أهداف اليوم.','evening')+
+    (r.on?remindList()+
+      '<div class="setrow"><div><b>حصاد اليوم</b><div class="muted">ما بقي من أهداف يومك.</div></div><select data-rem-eve aria-label="وقت حصاد اليوم">'+[['','لا'],['20:00','٨ مساءً'],['21:00','٩ مساءً'],['22:00','١٠ مساءً'],['23:00','١١ مساءً']].map(([k,l])=>'<option value="'+k+'"'+((r.evening?r.eveAt:'')===k?' selected':'')+'>'+l+'</option>').join('')+'</select></div>'+
       sw('rm-voice',r.voice,'قراءة التذكير بصوت','يقرؤه صوت الجهاز بالعربية والتطبيق مفتوح.')+
       '<p class="muted" style="margin:12px 0 0">'+(canSchedule()?'التذكير والتطبيق مغلق: مدعوم في هذا الجهاز.':'التذكير والتطبيق مغلق: غير مدعوم في هذا المتصفح بعد؛ يصلك ما دام التطبيق مفتوحًا أو في الخلفية.')+'</p>'+
       '<div class="row" style="margin-top:12px"><button class="btn" data-act="rm-test">'+ico(ICON.spark)+'جرّب تذكيرًا</button></div>':'')+
@@ -2160,7 +2186,6 @@ document.addEventListener('click',e=>{
     case 'note-close':ui.noteOpen=null;render();break;
     case 'side':toggleSide();break;
     case 'rm-on':remindOn();break;
-    case 'rm-opt':rset()[v]=!rset()[v];save();scheduleSoon();render();break;
     case 'rm-voice':rset().voice=!rset().voice;save();render();if(rset().voice)speak('سأقرأ لك التذكيرات بهذا الصوت.');break;
     case 'rm-test':remindTest();break;
     case 'wtab':if(v!==ui.view){stash();ui.view=v;render();unstash()}break;
@@ -2229,6 +2254,11 @@ function quickAdd(f){
 document.addEventListener('change',e=>{
   const t=e.target;
   if(t.dataset.filter){ui.f[t.dataset.filter]=t.value;render()}
+  else if(t.dataset.remS||t.dataset.remE){
+    const [pid,bid]=(t.dataset.remS||t.dataset.remE).split(':'),pl=plan(pid),b=pl&&pl.blocks.find(x=>x.id===bid);
+    if(b){const m=remOf(b);if(t.dataset.remS)m.s=+t.value;else m.e=t.value==='1';b.rem=m;save();toast('حُفظ التذكير')}
+  }
+  else if(t.hasAttribute('data-rem-eve')){const r=rset();r.evening=!!t.value;if(t.value)r.eveAt=t.value;save();toast('حُفظ')}
   else if(t.dataset.setting==='weekStart'){
     state.settings.weekStart=+t.value;
     state.goals.forEach(g=>{if(g.period==='week')g.key=keyFor('week',addDays(g.key,3))});
