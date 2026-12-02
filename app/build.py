@@ -83,13 +83,18 @@ def build_app(html: str) -> None:
         subprocess.run([str(esb), str(SYNC / "cloud.js"), "--bundle", "--minify", "--format=iife", "--target=es2020",
                         "--legal-comments=none", "--log-level=warning", "--outfile=" + str(APP / "cloud.js")], check=True)
     (APP / "index.html").write_text(page, encoding="utf-8")
-    version = "masaa-" + hashlib.sha256(page.encode("utf-8")).hexdigest()[:12]
+    for f in PWA.iterdir():
+        if f.name != "sw.js":
+            shutil.copy(f, APP / f.name)
+    # the cache version follows every shipped file, so any change reaches installed copies
+    digest = hashlib.sha256()
+    for f in sorted(APP.iterdir()):
+        digest.update(f.name.encode() + f.read_bytes())
+    version = "masaa-" + digest.hexdigest()[:12]
     for f in PWA.iterdir():
         if f.name == "sw.js":
             extra = ", './cloud.js'" if cloud else ""
             (APP / f.name).write_text(f.read_text(encoding="utf-8").replace("__VERSION__", version).replace("/*EXTRA*/", extra), encoding="utf-8")
-        else:
-            shutil.copy(f, APP / f.name)
     print(f"wrote {APP}/ ({version}{', with sync' if cloud else ''})")
 
 
