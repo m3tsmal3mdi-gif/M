@@ -558,6 +558,11 @@ td.c[role=button]{cursor:pointer}
 @media (prefers-reduced-motion:reduce){#splash .spn{opacity:1;transform:none}#splash .o{stroke-dashoffset:0}#splash .i{transform:none}}
 /* ===================== history ===================== */
 .hday{background:var(--surface);border:1px solid var(--frame);border-radius:var(--r);margin-bottom:10px;overflow:hidden}
+.hday.sub{border-color:var(--line);margin-bottom:8px}
+.hday.sub .hhead{padding:11px 13px}
+.hday.sub .hbody{padding:2px 13px 13px}
+.hbody .wgrid-box{margin:14px 0 4px}
+.hbody .review{margin:14px 0 0}
 .hhead{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px 12px;align-items:center;padding:14px 16px;cursor:pointer}
 .hdt{display:flex;flex-direction:column;min-width:0}
 .hdt b{font:700 16px/1.45 var(--f-head);color:var(--ink)}
@@ -658,6 +663,8 @@ const STATUS={active:'نشط',paused:'متوقف',done:'منجز'};
 const PRI=['عادية','مهمة','عاجلة'];
 const REPEAT={'':'بلا تكرار',daily:'يوميًا',weekly:'أسبوعيًا',monthly:'شهريًا',yearly:'سنويًا'};
 const PERIODS=['day','week','month','quarter','half','year'];
+/* goals are set from the week up; days keep only their rating */
+const GPERIODS=PERIODS.slice(1);
 const PLAB={day:'يومي',week:'أسبوعي',month:'شهري',quarter:'ربعي',half:'نصفي',year:'سنوي'};
 const PNOUN={day:'اليوم',week:'الأسبوع',month:'الشهر',quarter:'الربع',half:'النصف',year:'السنة'};
 const ORD=['الأول','الثاني','الثالث','الرابع'];
@@ -1079,17 +1086,17 @@ function stat(icon,label,v,of){
   return '<div class="stat"><span class="sl">'+ico(icon)+label+'</span><b>'+ar(v)+(of!=null?'<small> من '+ar(of)+'</small>':'')+'</b>'+(of!=null?'<div class="bar thin"><i style="width:'+pc+'%"></i></div>':'')+'</div>';
 }
 function viewToday(){
-  const t=today(),dg=goalsOf('day',t),tp=planFor(wdOf(t)),items=dayItems(tp),log=state.planLog[t]||{},dn=items.filter(x=>(log.done||{})[x.id]).length;
+  const t=today(),wk=weekKey(t),dg=goalsOf('week',wk),tp=planFor(wdOf(t)),items=dayItems(tp),log=state.planLog[t]||{},dn=items.filter(x=>(log.done||{})[x.id]).length;
   const half=(icon,label,v,of)=>'<div class="half"><span class="sl">'+ico(icon)+label+'</span><b>'+ar(v)+'<small> من '+ar(of)+'</small></b><div class="bar thin"><i style="width:'+(of?Math.round(v/of*100):0)+'%"></i></div></div>';
   return banner()+syncBanner()+
   '<section class="hero">'+'<div class="htop"><div class="hbrand">'+LOGO+'<b>'+APP+'</b></div><button class="hicon" data-act="theme" aria-label="تبديل المظهر">'+ico(isDark()?ICON.sun:ICON.moon)+'</button></div>'+
   '<div class="quote" id="quote">'+quoteHTML()+'</div>'+
   '<div class="hfoot"><div class="hdate"><b><bdi>'+fmtDate(t,{weekday:'long',day:'numeric',month:'long',year:'numeric'})+'</bdi></b><span class="sep"></span><bdi>'+hijri(t)+'</bdi></div><button class="qbtn" data-act="next-quote">'+ico(ICON.refresh)+'عبارة أخرى</button></div></section>'+
-  '<div class="stats two"><div class="stat wide">'+half(ICON.goals,'أهداف اليوم',dg.filter(g=>g.done).length,dg.length)+half(ICON.schedule,'جدول اليوم',dn,items.length)+'</div>'+
+  '<div class="stats two"><div class="stat wide">'+half(ICON.goals,'أهداف الأسبوع',dg.filter(g=>g.done).length,dg.length)+half(ICON.schedule,'جدول اليوم',dn,items.length)+'</div>'+
     stat(ICON.projects,'مشاريع نشطة',state.projects.filter(p=>p.status==='active').length,null)+'</div>'+
   todaySchedule(tp,items,log)+weekGrid()+
-  '<h2 class="sec">أهداف اليوم<span class="n">'+ar(dg.filter(g=>g.done).length)+' من '+ar(dg.length)+'</span></h2>'+
-  '<div class="panel">'+goalsBlock('day',t,{empty:'<p style="margin-top:0">ما أهمّ ما تريد تحقيقه اليوم؟</p>'})+'</div>'+
+  '<h2 class="sec">أهداف الأسبوع<span class="n">'+ar(dg.filter(g=>g.done).length)+' من '+ar(dg.length)+'</span></h2>'+
+  '<div class="panel">'+goalsBlock('week',wk,{empty:'<p style="margin-top:0">ما أهمّ ما تريد تحقيقه هذا الأسبوع؟</p>'})+'</div>'+
   reviewBlock('day',t);
 }
 /* What a day holds: its timetable, or, before the timetable is laid out, the tasks of its time distribution. */
@@ -1112,12 +1119,12 @@ function todaySchedule(tp,items,log){
 }
 /* The week at a glance: days across the top, tasks down the side. A dark square means the task is not on that day. */
 const DSHORT=['أحد','اثنين','ثلاثاء','أربعاء','خميس','جمعة','سبت'];
-function weekDates(){
-  const t=today(),off=(wdOf(t)-(+state.settings.weekStart)+7)%7;
-  return weekOrder().map((wd,i)=>({wd,ds:addDays(t,i-off)}));
+function weekDates(wk){
+  wk=wk||weekKey(today());
+  return weekOrder().map((wd,i)=>({wd,ds:addDays(wk,i)}));
 }
-function weekGrid(){
-  const t=today(),days=weekDates(),rows=[],idx={};
+function weekGrid(wk,head){
+  const t=today(),days=weekDates(wk),rows=[],idx={};
   days.forEach((d,i)=>dayItems(planFor(d.wd)).forEach(x=>{
     const k=norm(x.title.trim());
     if(!(k in idx)){idx[k]=rows.length;rows.push({title:x.title,areaId:x.areaId,first:x.start?toMin(x.start):1e4,cells:days.map(()=>[])})}
@@ -1132,7 +1139,7 @@ function weekGrid(){
     const act=d.ds<=t?' role="button" tabindex="0" data-act="wk-toggle" data-d="'+d.ds+'" data-ids="'+ids.join(',')+'"':'';
     return '<td class="c '+st+(d.ds===t?' now':'')+'"'+act+'><i>'+(full?ico(ICK):st==='part'?ar(dn):'')+'</i></td>';
   };
-  return '<h2 class="sec">أسبوعك</h2><div class="panel wgrid-box"><div class="wgrid-wrap"><table class="wgrid"><thead><tr><th></th>'+
+  return (head===''?'':'<h2 class="sec">'+(head||'أسبوعك')+'</h2>')+'<div class="panel wgrid-box"><div class="wgrid-wrap"><table class="wgrid"><thead><tr><th></th>'+
     days.map(d=>'<th class="'+(d.ds===t?'now':'')+'"><b>'+DSHORT[d.wd]+'</b><small>'+ar(+d.ds.slice(8))+'</small></th>').join('')+'</tr></thead><tbody>'+
     rows.map(r=>'<tr><th scope="row" title="'+esc(r.title)+'" style="--c:'+colA(r.areaId)+'"><span>'+esc(r.title)+'</span></th>'+r.cells.map((ids,i)=>cell(ids,days[i])).join('')+'</tr>').join('')+
     '</tbody></table></div><div class="wlegend"><span><i class="c ok"></i>أُنجزت</span><span><i class="c miss"></i>لم تُنجز</span><span><i class="c off"></i>ليست في ذلك اليوم</span></div></div>';
@@ -1170,7 +1177,7 @@ function viewGoals(){
   const p=ui.gp;if(!ui.gk)ui.gk=keyFor(p,today());
   const k=ui.gk,gs=goalsOf(p,k),anchor=anchorOf(p,k);
   const parents=PERIODS.slice(PERIODS.indexOf(p)+1).map(pp=>[pp,keyFor(pp,anchor)]).map(([pp,kk])=>[pp,kk,goalsOf(pp,kk)]).filter(x=>x[2].length);
-  const kids=children(p,k);
+  const kids=p==='week'?[]:children(p,k);
   let below='';
   if(kids.length){
     below='<h2 class="sec">'+(p==='week'?'أيام الأسبوع':p==='month'?'أسابيع الشهر':'أشهر '+PNOUN[p])+'</h2><div class="kids">'+kids.map(([cp,ck])=>{
@@ -1181,8 +1188,8 @@ function viewGoals(){
         (cg.length?'':'<div class="muted" style="margin-top:auto">—</div>')+'</div>';
     }).join('')+'</div>';
   }
-  return '<div class="top"><div><h1>الأهداف</h1><div class="sub">من اليوم إلى السنة</div></div></div>'+
-  '<div class="seg full" role="tablist">'+PERIODS.map(pp=>'<button data-act="gperiod" data-v="'+pp+'" aria-pressed="'+(pp===p)+'">'+PLAB[pp]+'</button>').join('')+'</div>'+
+  return '<div class="top"><div><h1>الأهداف</h1><div class="sub">من الأسبوع إلى السنة</div></div></div>'+
+  '<div class="seg full" role="tablist">'+GPERIODS.map(pp=>'<button data-act="gperiod" data-v="'+pp+'" aria-pressed="'+(pp===p)+'">'+PLAB[pp]+'</button>').join('')+'</div>'+
   '<div class="pbar"><button class="btn icon-btn" data-act="gshift" data-v="-1" aria-label="السابق">'+ico(ICON.prev)+'</button><div class="lbl"><b>'+plabel(p,k)+'</b><span class="muted">'+psub(p,k)+'</span>'+(isNow(p,k)?'':'<br><a href="#" class="lnk" data-act="gnow" style="font-size:13.5px">العودة إلى الحالي</a>')+'</div><button class="btn icon-btn" data-act="gshift" data-v="1" aria-label="التالي">'+ico(ICON.next)+'</button></div>'+
   (parents.length?'<div>'+parents.map(([pp,kk,l])=>'<div class="ctx"><span class="k" role="button" tabindex="0" data-act="goto-period" data-p="'+pp+'" data-k="'+kk+'">ضمن '+PNOUN[pp]+':</span>'+l.map(g=>'<span class="gtag'+(g.done?' done':'')+'">'+esc(g.title)+'</span>').join('')+'</div>').join('')+'</div>':'')+
   '<div class="panel" style="margin-top:12px"><div class="ghead">'+ring(gs)+'<div class="t"><h3>أهداف '+PNOUN[p]+'</h3><div class="muted">أُنجز '+ar(gs.filter(g=>g.done).length)+' من '+ar(gs.length)+'</div></div></div>'+
@@ -1502,45 +1509,79 @@ const ICK='<path d="m5 12.5 4.5 4.5L19 7.5"/>';
 const hItem=(ok,text,extra)=>'<li class="'+(ok?'ok':'no')+'">'+ico(ok?ICK:'<path d="M7 12h10"/>')+'<div><span>'+text+'</span>'+(extra||'')+'</div></li>';
 const hPill=(l,a,b)=>'<span class="hp'+(b&&a>=b?' full':'')+'">'+l+': '+ar(a)+(b!=null?' من '+ar(b):'')+'</span>';
 function dayCard(ds){
-  const s=daySummary(ds),open=ui.hOpen===ds,isT=ds===today();
-  const gd=s.goals.filter(g=>g.done).length;
+  const s=daySummary(ds),open=ui.hDay===ds,isT=ds===today();
+  const items=dayItems(planFor(wdOf(ds))),dn=items.filter(x=>((state.planLog[ds]||{}).done||{})[x.id]).length;
   const pills=[];
-  if(s.goals.length)pills.push(hPill('الأهداف',gd,s.goals.length));
-  if(s.blocks.length)pills.push(hPill('من الجدول',s.blocks.length));
+  if(items.length)pills.push(hPill('الجدول',dn,items.length));
+  if(s.goals.length)pills.push(hPill('الأهداف',s.goals.filter(g=>g.done).length,s.goals.length));
   if(s.steps.length)pills.push(hPill('خطوات',s.steps.length));
   if(s.notes.length)pills.push(hPill('ملاحظات',s.notes.length));
   let body='';
   if(open){
     const sec=(t,items)=>items?'<div class="hsec"><h4>'+t+'</h4><ul class="hl">'+items+'</ul></div>':'';
+    const undone=items.filter(x=>!((state.planLog[ds]||{}).done||{})[x.id]);
     body='<div class="hbody">'+
-      sec('الأهداف',s.goals.map(g=>hItem(g.done,esc(g.title),(g.target?'<small>'+ar(Math.min(g.progress||0,g.target))+' من '+ar(g.target)+(g.unit?' '+esc(g.unit):'')+'</small>':'')+(g.notes?'<small class="hn">'+esc(g.notes)+'</small>':''))).join(''))+
-      sec('من الجدول',s.blocks.map(b=>hItem(true,esc(b.title),'<small>'+(b.start?fmtTime(b.start)+' – '+fmtTime(b.end):fmtDur(b.min))+'</small>'+(s.bnotes[b.id]?'<small class="hn">'+esc(s.bnotes[b.id])+'</small>':''))).join(''))+
+      sec('أنجز من الجدول',s.blocks.map(b=>hItem(true,esc(b.title),'<small>'+(b.start?fmtTime(b.start)+' – '+fmtTime(b.end):fmtDur(b.min))+'</small>'+(s.bnotes[b.id]?'<small class="hn">'+esc(s.bnotes[b.id])+'</small>':''))).join(''))+
+      sec('لم يُنجز',undone.map(b=>hItem(false,esc(b.title),'<small>'+(b.start?fmtTime(b.start)+' – '+fmtTime(b.end):fmtDur(b.min))+'</small>')).join(''))+
+      sec('الأهداف',s.goals.map(g=>hItem(g.done,esc(g.title))).join(''))+
       sec('خطوات المشاريع',s.steps.map(x=>hItem(true,esc(x.title),proj(x.projectId)?'<small>'+esc(proj(x.projectId).title)+'</small>':'')).join(''))+
       sec('الملاحظات',s.notes.map(n=>'<li class="nt" role="button" tabindex="0" data-act="h-note" data-id="'+n.id+'">'+ico(ICON.notes)+'<div><span>'+esc(n.title||'بلا عنوان')+'</span></div></li>').join(''))+
-      ((s.rev.text||'').trim()?'<div class="hsec"><h4>التقييم</h4><p class="hrev">'+esc(s.rev.text)+'</p></div>':'')+
-      (pills.length||s.rev.score?'':'<div class="muted">لم يُسجَّل شيء في هذا اليوم.</div>')+
-      '<div class="row" style="margin-top:12px"><button class="btn sm" data-act="goto-period" data-p="day" data-k="'+ds+'">'+ico(ICON.goals)+'افتح اليوم في الأهداف</button></div></div>';
+      reviewBlock('day',ds)+'</div>';
   }
-  return '<div class="hday'+(open?' open':'')+'"><div class="hhead" role="button" tabindex="0" aria-expanded="'+open+'" data-act="h-open" data-v="'+ds+'">'+
+  return '<div class="hday sub'+(open?' open':'')+'"><div class="hhead" role="button" tabindex="0" aria-expanded="'+open+'" data-act="h-day" data-v="'+ds+'">'+
     '<div class="hdt"><b>'+(isT?'اليوم، ':'')+fmtDate(ds,{weekday:'long',day:'numeric',month:'long'})+'</b><span class="muted">'+hijri(ds)+'</span></div>'+
-    (s.rev.score?'<span class="hstars" title="'+RATE[s.rev.score]+'">'+[1,2,3,4,5].map(n=>'<i class="'+(n<=s.rev.score?'on':'')+'">'+ico(ICON.star)+'</i>').join('')+'</span>':'')+
-    '<span class="hchev">'+ico(ICON.next)+'</span>'+
+    stars5(s.rev.score)+'<span class="hchev">'+ico(ICON.next)+'</span>'+
     '<div class="hpills">'+(pills.join('')||'<span class="muted">لا شيء مسجّل</span>')+'</div></div>'+body+'</div>';
 }
+const stars5=sc=>sc?'<span class="hstars" title="'+RATE[sc]+'">'+[1,2,3,4,5].map(n=>'<i class="'+(n<=sc?'on':'')+'">'+ico(ICON.star)+'</i>').join('')+'</span>':'<span></span>';
+/* A week in the history: how much of the timetable was done, its goals and rating; open it for its grid and days. */
+function weekStats(wk){
+  const t=today();let all=0,dn=0;
+  weekDates(wk).forEach(d=>{if(d.ds>t)return;const done=(state.planLog[d.ds]||{}).done||{},it=dayItems(planFor(d.wd));all+=it.length;dn+=it.filter(x=>done[x.id]).length});
+  return {all,dn};
+}
+function historyWeeks(){
+  const cur=weekKey(today()),set=new Set([cur]);
+  historyDays().forEach(d=>set.add(weekKey(d)));
+  Object.keys(state.reviews).forEach(k=>{if(k.startsWith('week:'))set.add(k.slice(5))});
+  state.goals.forEach(g=>{if(g.period==='week')set.add(g.key)});
+  return [...set].filter(w=>/^\d{4}-\d\d-\d\d$/.test(w)&&w<=cur).sort().reverse();
+}
+function weekCard(wk){
+  const open=ui.hOpen===wk,isT=wk===weekKey(today()),st=weekStats(wk),gs=goalsOf('week',wk),rev=state.reviews['week:'+wk]||{};
+  const pills=[];
+  if(st.all)pills.push('<span class="hp'+(st.dn>=st.all?' full':'')+'">الجدول: '+ar(Math.round(st.dn/st.all*100))+'٪</span>');
+  if(gs.length)pills.push(hPill('الأهداف',gs.filter(g=>g.done).length,gs.length));
+  const rated=weekDates(wk).filter(d=>(state.reviews['day:'+d.ds]||{}).score).length;
+  if(rated)pills.push(hPill('أيام مقيّمة',rated));
+  let body='';
+  if(open){
+    const days=weekDates(wk).filter(d=>d.ds<=today()).map(d=>d.ds).reverse();
+    body='<div class="hbody">'+weekGrid(wk,'')+
+      (gs.length?'<div class="hsec"><h4>أهداف الأسبوع</h4><ul class="hl">'+gs.map(g=>hItem(g.done,esc(g.title))).join('')+'</ul></div>':'')+
+      '<div class="hsec"><h4>الأيام</h4>'+days.map(dayCard).join('')+'</div>'+
+      reviewBlock('week',wk)+'</div>';
+  }
+  return '<div class="hday'+(open?' open':'')+'"><div class="hhead" role="button" tabindex="0" aria-expanded="'+open+'" data-act="h-open" data-v="'+wk+'">'+
+    '<div class="hdt"><b>'+(isT?'هذا الأسبوع: ':'')+plabel('week',wk)+'</b><span class="muted">'+stripDay(hijri(wk))+' – '+stripDay(hijri(addDays(wk,6)))+'</span></div>'+
+    stars5(rev.score)+'<span class="hchev">'+ico(ICON.next)+'</span>'+
+    '<div class="hpills">'+(pills.join('')||'<span class="muted">لا شيء مسجّل</span>')+'</div></div>'+body+'</div>';
+}
+const HIST_WEEKS=8;
 function viewHistory(){
-  if(ui.hOpen===null&&!ui.hSeen){ui.hOpen=today();ui.hSeen=true}
-  const days=historyDays(),shown=days.slice(0,ui.hLimit||HIST_PAGE);
-  const last=days.filter(d=>d>addDays(today(),-30));
-  const gdone=last.reduce((n,d)=>n+goalsOf('day',d).filter(g=>g.done).length,0);
+  if(ui.hOpen===null&&!ui.hSeen){ui.hOpen=weekKey(today());ui.hSeen=true}
+  const weeks=historyWeeks(),shown=weeks.slice(0,ui.hLimit||HIST_WEEKS);
+  const last=historyDays().filter(d=>d>addDays(today(),-30));
+  const recent=weeks.slice(0,4),wg=recent.flatMap(w=>goalsOf('week',w));
   const sc=last.map(d=>(state.reviews['day:'+d]||{}).score).filter(Boolean);
   const avg=sc.length?Math.round(sc.reduce((a,b)=>a+b,0)/sc.length*10)/10:0;
   let out='',month='';
-  shown.forEach(d=>{const m=d.slice(0,7);if(m!==month){month=m;out+='<h2 class="sec">'+dtf(LOC,{month:'long',year:'numeric'}).format(parse(d))+'</h2>'}out+=dayCard(d)});
-  return '<div class="top"><div><h1>السجل</h1><div class="sub">ما عملته يومًا بيوم</div></div></div>'+
+  shown.forEach(w=>{const m=addDays(w,3).slice(0,7);if(m!==month){month=m;out+='<h2 class="sec">'+dtf(LOC,{month:'long',year:'numeric'}).format(parse(m+'-01'))+'</h2>'}out+=weekCard(w)});
+  return '<div class="top"><div><h1>السجل</h1><div class="sub">ما عملته أسبوعًا بأسبوع</div></div></div>'+
     '<div class="stats"><div class="stat"><span class="sl">'+ico(ICON.history)+'أيام مسجّلة</span><b>'+ar(last.length)+'</b><span class="muted">آخر ٣٠ يومًا</span></div>'+
-    '<div class="stat"><span class="sl">'+ico(ICON.goals)+'أهداف منجزة</span><b>'+ar(gdone)+'</b><span class="muted">آخر ٣٠ يومًا</span></div>'+
-    '<div class="stat"><span class="sl">'+ico(ICON.star)+'متوسط التقييم</span><b>'+(avg?ar(String(avg).replace('.','٫')):'—')+'</b><span class="muted">من ٥</span></div></div>'+
-    out+(days.length>shown.length?'<div class="nextstep" style="justify-content:center"><button class="btn" data-act="h-more">أيام أقدم</button></div>':'');
+    '<div class="stat"><span class="sl">'+ico(ICON.goals)+'أهداف منجزة</span><b>'+ar(wg.filter(g=>g.done).length)+'<small> من '+ar(wg.length)+'</small></b><span class="muted">آخر ٤ أسابيع</span></div>'+
+    '<div class="stat"><span class="sl">'+ico(ICON.star)+'متوسط تقييم الأيام</span><b>'+(avg?ar(String(avg).replace('.','٫')):'—')+'</b><span class="muted">من ٥</span></div></div>'+
+    out+(weeks.length>shown.length?'<div class="nextstep" style="justify-content:center"><button class="btn" data-act="h-more">أسابيع أقدم</button></div>':'');
 }
 
 /* ===================== sync between devices ===================== */
@@ -1842,8 +1883,8 @@ function remindItems(ds,live){
     if(m.e&&live)out.push({at:atOf(ds,b.start)+durOf(b)*6e4,tag:'e:'+ds+':'+b.id,id:b.id,ds,title:'انتهى وقت '+b.title,body:'هل أنجزته؟ ضع علامة الإنجاز في «مسعى».'});
   });
   if(r.evening){
-    let body='راجع أهداف يومك، وقيّم يومك قبل أن تنام.';
-    if(live){const g=goalsOf('day',ds),left=g.filter(x=>!x.done).length;body=!g.length?'لم تحدّد أهدافًا لليوم. حدّد أهداف الغد الآن.':left?'بقي '+ar(left)+' من '+ar(g.length)+' من أهداف اليوم. ما زال في الوقت متّسع.':'أنجزت أهداف يومك كلها. '+pick(DONEW)}
+    let body='قيّم يومك، وراجع أهداف أسبوعك قبل أن تنام.';
+    if(live){const g=goalsOf('week',weekKey(ds)),left=g.filter(x=>!x.done).length;body=(!g.length?'لم تحدّد أهدافًا لهذا الأسبوع بعد.':left?'بقي '+ar(left)+' من '+ar(g.length)+' من أهداف الأسبوع.':'أنجزت أهداف أسبوعك كلها. '+pick(DONEW))+' وقيّم يومك قبل أن تنام.'}
     out.push({at:atOf(ds,r.eveAt||'21:00'),tag:'g:'+ds,title:'حصاد اليوم',body});
   }
   return out;
@@ -2019,7 +2060,7 @@ function loadUI(){
     if(u.ptab==='dist'||u.ptab==='plan')ui.ptab=u.ptab;
     if(u.projectId&&proj(u.projectId))ui.projectId=u.projectId;
     if(u.noteId&&state.notes.some(n=>n.id===u.noteId))ui.noteId=u.noteId;
-    if(PERIODS.includes(u.gp))ui.gp=u.gp;
+    if(GPERIODS.includes(u.gp))ui.gp=u.gp;
     if(u.mem&&!lock)Object.assign(MEM,u.mem);
   }catch(e){}
 }
@@ -2222,7 +2263,8 @@ document.addEventListener('click',e=>{
   switch(act){
     case 'quick':quickAdd(el.closest('[data-quick]'));break;
     case 'h-open':{const was=ui.hOpen===v;ui.hOpen=was?null:v;render();if(!was){const c=$('.hhead[data-v="'+v+'"]');if(c&&c.getBoundingClientRect().top<0)c.scrollIntoView({block:'start'})}break}
-    case 'h-more':ui.hLimit=(ui.hLimit||HIST_PAGE)+HIST_PAGE;render();break;
+    case 'h-more':ui.hLimit=(ui.hLimit||HIST_WEEKS)+HIST_WEEKS;render();break;
+    case 'h-day':{const was=ui.hDay===v;ui.hDay=was?null:v;render();if(!was){const c=$('.hhead[data-v="'+v+'"]');if(c&&c.getBoundingClientRect().top<0)c.scrollIntoView({block:'start'})}break}
     case 'h-note':stash();ui.view='notes';ui.noteId=id;render(true);scrollTo(0,0);break;
     case 'cloud-in':cloudSignIn();break;
     case 'cloud-out':cloudSignOut();break;
@@ -2273,7 +2315,7 @@ document.addEventListener('click',e=>{
     case 'gperiod':{const anchor=ui.gk?anchorOf(ui.gp,ui.gk):today();ui.gp=v;ui.gk=keyFor(v,anchor);render();break}
     case 'gshift':ui.gk=shiftKey(ui.gp,ui.gk,+v);render();break;
     case 'gnow':ui.gk=keyFor(ui.gp,today());render();break;
-    case 'goto-period':SFX.nav();{const same=ui.view==='goals';if(!same)stash();ui.view='goals';ui.gp=el.dataset.p;ui.gk=el.dataset.k;render(!same);scrollTo(0,0)}break;
+    case 'goto-period':if(el.dataset.p==='day')break;SFX.nav();{const same=ui.view==='goals';if(!same)stash();ui.view='goals';ui.gp=el.dataset.p;ui.gk=el.dataset.k;render(!same);scrollTo(0,0)}break;
     case 'next-quote':nextQuote(el);break;
     case 'theme':SFX.tap();setTheme(isDark()?'light':'dark');break;
     case 'set-theme':SFX.tap();setTheme(v);break;
