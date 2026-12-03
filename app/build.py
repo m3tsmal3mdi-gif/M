@@ -17,6 +17,7 @@ import subprocess
 import pathlib
 import re
 import sys
+import time
 
 ROOT = pathlib.Path(__file__).resolve().parent
 SRC = ROOT / "index.html"
@@ -69,7 +70,7 @@ def build_app(html: str) -> None:
                "frame-src https://*.firebaseapp.com https://*.web.app https://accounts.google.com")
         page = re.sub(r'(http-equiv="Content-Security-Policy" content=")[^"]*', lambda m: m.group(1) + csp, html, count=1)
         cfg = json.loads(FIREBASE.read_text(encoding="utf-8"))
-        boot = "<script>window.MASAA_FIREBASE=" + json.dumps(cfg) + "</script><script src=\"cloud.js\" async></script>"
+        boot = "<script>window.MASAA_BUILD=" + str(int(time.time() * 1000)) + ";window.MASAA_FIREBASE=" + json.dumps(cfg) + "</script><script src=\"cloud.js\" async></script>"
         page = page.replace('<div id="toast"', boot + '<div id="toast"', 1)
         if SEED.is_file():
             seed = json.dumps(json.loads(SEED.read_text(encoding="utf-8")), ensure_ascii=False).replace("</", "<\\/")

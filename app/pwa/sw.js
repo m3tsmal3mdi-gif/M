@@ -1,10 +1,11 @@
-/* Keeps the app working with no connection: everything is cached on install and served from the cache.
+/* Files are fetched past the browser's own cache, so a new build never stores an older copy of one.
+   Keeps the app working with no connection: everything is cached on install and served from the cache.
    VERSION changes with every build, so a new build replaces the old cache. */
 const VERSION = '__VERSION__';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png'/*EXTRA*/];
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES.map(f => new Request(f, {cache: 'reload'})))).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== VERSION).map(k => caches.delete(k)))).then(() => self.clients.claim()));

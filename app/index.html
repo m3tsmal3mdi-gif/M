@@ -1587,10 +1587,18 @@ function setSyncStatus(s){
   sync.status=s;if(s==='idle')sync.last=Date.now();
   const el=$('#syncstat');if(el)el.textContent=syncStatusText();
 }
+const SYNCERR={
+  'permission-denied':'قواعد قاعدة البيانات في Firebase تمنع الوصول',
+  'not-found':'قاعدة البيانات غير موجودة في مشروع Firebase',
+  'failed-precondition':'قاعدة البيانات غير موجودة في مشروع Firebase',
+  'unavailable':'لا يصل التطبيق إلى الخادم',
+  'timeout':'لا يصل التطبيق إلى الخادم',
+  'unauthenticated':'انتهى الدخول؛ سجّل الخروج ثم ادخل من جديد'
+};
 function syncStatusText(){
   if(sync.status==='syncing')return 'تجري المزامنة…';
   if(sync.status==='offline')return 'دون اتصال؛ ستُزامَن التعديلات عند الاتصال';
-  if(sync.status==='error')return 'تعذّرت المزامنة؛ ستُعاد المحاولة';
+  if(sync.status==='error')return 'تعذّرت المزامنة: '+(SYNCERR[sync.err]||'ستُعاد المحاولة بعد قليل');
   if(sync.last)return 'متزامن';
   return '';
 }
@@ -1671,10 +1679,27 @@ async function syncStart(){
   sync.unsub=MasaaCloud.listen(sync.user.uid,async(ch,meta)=>{
     await syncApply(ch);
     if(first&&!meta.fromCache){first=false;sync.ready=true;seedApply();await syncPush();setSyncStatus('idle');if(!sync.welcomed){sync.welcomed=true;toast('تمت المزامنة')}}
-  },()=>setSyncStatus('error'));
+  },e=>{sync.err=(e&&e.code||'').replace('firestore/','');setSyncStatus('error')});
+  clearTimeout(sync.watch);sync.watch=setTimeout(syncCheck,10000);
   if(!sync.fresh)syncSoon();
 }
-function syncStop(){if(sync.unsub)sync.unsub();sync.unsub=null;sync.started=false;clearTimeout(sync.timer);sync.status='off'}
+function syncStop(){if(sync.unsub)sync.unsub();sync.unsub=null;sync.started=false;clearTimeout(sync.timer);clearTimeout(sync.watch);sync.status='off'}
+/* If the first answer from the server is slow to come, ask the server directly: either it answers, and the device
+   counts as synced, or the reason it does not is shown in the settings. Tried again every half minute. */
+async function syncCheck(){
+  clearTimeout(sync.watch);
+  if(!sync.started||(sync.ready&&sync.status==='idle'))return;
+  if(!MasaaCloud.check){seedApply();return}
+  try{
+    await Promise.race([MasaaCloud.check(sync.user.uid),new Promise((_,no)=>setTimeout(()=>no({code:'timeout'}),15000))]);
+    sync.err='';
+    if(!sync.ready){sync.ready=true;seedApply();await syncPush()}
+    setSyncStatus('idle');
+  }catch(e){
+    sync.err=(e&&e.code||'').replace('firestore/','');setSyncStatus(navigator.onLine===false?'offline':'error');
+    seedApply();sync.watch=setTimeout(syncCheck,30000);
+  }
+}
 /* Sync password: created once on the first device, typed once on each other device. */
 async function syncUnlock(){
   let meta;
@@ -1742,7 +1767,7 @@ async function cloudSignOut(){
 function syncPanel(){
   if(!cloudOK())return '<div class="panel"><h3>المزامنة بين أجهزتك</h3><p>متاحة في التطبيق المثبّت من رابطه.</p></div>';
   if(!sync.user)return '<div class="panel"><h3>المزامنة بين أجهزتك</h3><p>سجّل دخولك بحساب جوجل في كل أجهزتك، فتظهر بياناتك فيها كلها، مشفّرة لا يقرؤها غيرك.</p><button class="btn primary" data-act="cloud-in">'+ico(ICON.google)+'الدخول بحساب جوجل</button></div>';
-  return '<div class="panel"><h3>المزامنة بين أجهزتك</h3><div class="setrow"><div><b>'+esc(sync.user.email||sync.user.name)+'</b><div class="muted" id="syncstat">'+(sync.started?syncStatusText():'تحتاج إلى كلمة سر المزامنة')+'</div></div>'+
+  return '<div class="panel"><h3>المزامنة بين أجهزتك</h3><div class="setrow"><div><b>'+esc(sync.user.email||sync.user.name)+'</b><div class="muted" id="syncstat">'+(sync.started?syncStatusText():'تحتاج إلى كلمة سر المزامنة')+'</div>'+(window.MASAA_BUILD?'<div class="muted">نسخة التطبيق: <bdi>'+fmtDate(new Date(MASAA_BUILD).toISOString().slice(0,10),{day:'numeric',month:'long'})+'، '+ar(new Date(MASAA_BUILD).toLocaleTimeString('ar',{hour:'numeric',minute:'2-digit',timeZone:'Europe/Istanbul'}))+'</bdi></div>':'')+'</div>'+
     (sync.started?'<button class="btn sm" data-act="cloud-out">تسجيل الخروج</button>':'<button class="btn sm primary" data-act="cloud-key">أدخل كلمة السر</button>')+'</div></div>';
 }
 function syncBanner(){

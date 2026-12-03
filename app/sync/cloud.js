@@ -7,7 +7,7 @@ import {
 } from 'firebase/auth';
 import {
   initializeFirestore, persistentLocalCache, persistentMultipleTabManager,
-  doc, getDoc, setDoc, collection, onSnapshot, writeBatch
+  doc, getDoc, getDocFromServer, setDoc, collection, onSnapshot, writeBatch
 } from 'firebase/firestore';
 
 let auth, db;
@@ -44,6 +44,8 @@ window.MasaaCloud = {
     const s = await getDoc(doc(db, 'users', uid, 'meta', 'key'));
     return s.exists() ? s.data() : null;
   },
+  /* asks the server itself, so it fails with a reason (offline, no database, rules) instead of waiting */
+  check(uid) { return getDocFromServer(doc(db, 'users', uid, 'meta', 'key')).then(() => true); },
   setMeta(uid, m) { return setDoc(doc(db, 'users', uid, 'meta', 'key'), m); },
   /* docs: [{id, data}] — written in batches */
   async write(uid, docs) {

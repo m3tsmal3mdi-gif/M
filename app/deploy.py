@@ -22,7 +22,7 @@ TOKEN = os.environ.get("FIREBASE_ACCESS_TOKEN", "injected-by-proxy")
 
 # The page and the service worker are always checked for updates; the rest may be cached for an hour.
 CONFIG = {"headers": [
-    {"glob": "**/@(index.html|sw.js|manifest.webmanifest)", "headers": {"Cache-Control": "no-cache"}},
+    {"glob": "**/@(index.html|sw.js|cloud.js|manifest.webmanifest)", "headers": {"Cache-Control": "no-cache"}},
     {"glob": "/", "headers": {"Cache-Control": "no-cache"}},
     {"glob": "**/*.@(js|png)", "headers": {"Cache-Control": "public, max-age=3600"}},
 ]}
