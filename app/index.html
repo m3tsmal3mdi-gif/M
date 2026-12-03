@@ -2124,6 +2124,17 @@ async function exportData(){
 async function importFile(file){
   let rec;
   try{rec=JSON.parse(await file.text())}catch(e){toast('الملف ليس نسخة صالحة');return}
+  /* a file of schedules only: they are added to what is already there, nothing else changes */
+  if(rec&&rec.masaa==='plans'&&Array.isArray(rec.plans)){
+    const add=rec.plans.filter(x=>x&&x.id&&Array.isArray(x.days)&&Array.isArray(x.dist));
+    if(!add.length){toast('الملف ليس نسخة صالحة');return}
+    if(!await ask('سيضيف هذا الملف '+ar(add.length)+' جداول إلى جداولك، وتنتقل أيامها إليها. بقية بياناتك لا تتغير. هل تريد المتابعة؟','إضافة'))return;
+    const ids=new Set(add.map(x=>x.id)),taken=new Set(add.flatMap(x=>x.days));
+    state.plans=state.plans.filter(x=>!ids.has(x.id));
+    state.plans.forEach(x=>{x.days=x.days.filter(d=>!taken.has(d))});
+    add.forEach(x=>state.plans.push(Object.assign({blocks:[],created:Date.now()},x)));
+    ui.planId=null;ui.view='schedule';save();render(true);toast('أُضيفت الجداول');return;
+  }
   let data=null,newLock=null;
   if(rec&&rec.enc){
     const pw=await askPassword('الملف مقفل، فاكتب كلمة السر');if(pw==null)return;
