@@ -24,6 +24,7 @@ OUT = ROOT.parent / "dist" / "masaa.html"
 APP = ROOT.parent / "dist" / "app"
 PWA = ROOT / "pwa"
 SYNC = ROOT / "sync"
+SEED = ROOT / "seed.json"  # personal schedule pack, not committed; added once on the person's devices
 FIREBASE = ROOT / "firebase-config.json"  # not committed; without it the app is built with no sync
 
 
@@ -70,6 +71,9 @@ def build_app(html: str) -> None:
         cfg = json.loads(FIREBASE.read_text(encoding="utf-8"))
         boot = "<script>window.MASAA_FIREBASE=" + json.dumps(cfg) + "</script><script src=\"cloud.js\" async></script>"
         page = page.replace('<div id="toast"', boot + '<div id="toast"', 1)
+        if SEED.is_file():
+            seed = json.dumps(json.loads(SEED.read_text(encoding="utf-8")), ensure_ascii=False).replace("</", "<\\/")
+            page = page.replace('<div id="toast"', "<script>window.MASAA_SEED=" + seed + "</script>" + '<div id="toast"', 1)
     else:
         page = html.replace("img-src data:;", "img-src data: 'self'; manifest-src 'self'; worker-src 'self'; connect-src 'self';", 1)
     page = page.replace("</title>", "</title>" + head, 1).replace("</body>", reg + "</body>", 1)

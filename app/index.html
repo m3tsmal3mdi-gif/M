@@ -1557,7 +1557,7 @@ function syncItems(){
   const m=new Map();
   SYNC_LISTS.forEach(k=>(state[k]||[]).forEach(x=>{if(x&&x.id)m.set(k+'~'+x.id,{k,id:x.id,v:x})}));
   SYNC_MAPS.forEach(k=>Object.keys(state[k]||{}).forEach(id=>m.set(k+'~'+id,{k,id,v:state[k][id]})));
-  m.set('settings~main',{k:'settings',id:'main',v:{weekStart:state.settings.weekStart}});
+  m.set('settings~main',{k:'settings',id:'main',v:Object.assign({weekStart:state.settings.weekStart},state.settings.seeded?{seeded:state.settings.seeded}:{})});
   return m;
 }
 const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
@@ -1620,7 +1620,7 @@ async function syncPush(){
   }catch(e){setSyncStatus(navigator.onLine===false?'offline':'error');clearTimeout(sync.timer);sync.timer=setTimeout(syncPush,15000)}
 }
 function putLocal(p){
-  if(p.k==='settings'){if(p.v&&p.v.weekStart!=null)state.settings.weekStart=p.v.weekStart;return}
+  if(p.k==='settings'){if(p.v&&p.v.weekStart!=null)state.settings.weekStart=p.v.weekStart;if(p.v&&Array.isArray(p.v.seeded))state.settings.seeded=[...new Set((state.settings.seeded||[]).concat(p.v.seeded))];return}
   if(SYNC_MAPS.includes(p.k)){state[p.k][p.id]=p.v;return}
   if(!SYNC_LISTS.includes(p.k))return;
   const L=state[p.k],i=L.findIndex(x=>x.id===p.id);
@@ -1670,7 +1670,7 @@ async function syncStart(){
   let first=true;
   sync.unsub=MasaaCloud.listen(sync.user.uid,async(ch,meta)=>{
     await syncApply(ch);
-    if(first&&!meta.fromCache){first=false;sync.ready=true;await syncPush();setSyncStatus('idle');if(!sync.welcomed){sync.welcomed=true;toast('تمت المزامنة')}}
+    if(first&&!meta.fromCache){first=false;sync.ready=true;seedApply();await syncPush();setSyncStatus('idle');if(!sync.welcomed){sync.welcomed=true;toast('تمت المزامنة')}}
   },()=>setSyncStatus('error'));
   if(!sync.fresh)syncSoon();
 }
@@ -1915,6 +1915,7 @@ function toggleSide(){
 }
 function start(){
   pickQuote();applyTheme();
+  setTimeout(()=>{if(!sync.started)seedApply()},8000);
   let mini=false;try{mini=localStorage.getItem(SIDEKEY)==='1'}catch(e){}
   $('#root').innerHTML='<div class="shell'+(mini?' mini':'')+'"><nav class="nav" aria-label="التنقل"><div class="brand">'+LOGO+'<b>'+APP+'</b><button class="sidebtn" data-act="side" aria-label="طيّ الشريط" title="طيّ الشريط">'+ico(ICON.panel)+'</button></div>'+
     NAV.map(([k,l])=>'<button data-act="nav" data-v="'+k+'" title="'+l+'">'+ico(ICON[k])+'<span>'+l+'</span></button>').join('')+
@@ -2125,6 +2126,20 @@ async function exportData(){
   state.lastBackup=Date.now();save();toast('نُزّلت النسخة الاحتياطية');
   if(ui.view==='today'||ui.view==='settings')render();
 }
+/* Schedules from a file or a pack: they replace plans with the same id and take over their days. */
+function addPlans(add){
+  const ids=new Set(add.map(x=>x.id)),taken=new Set(add.flatMap(x=>x.days));
+  state.plans=state.plans.filter(x=>!ids.has(x.id));
+  state.plans.forEach(x=>{x.days=x.days.filter(d=>!taken.has(d))});
+  add.forEach(x=>state.plans.push(Object.assign({blocks:[],created:Date.now()},JSON.parse(JSON.stringify(x)))));
+}
+/* A schedule pack shipped with a build (window.MASAA_SEED, kept out of the repository) is added once per account:
+   with sync on it waits for the synced copy, so a second device sees the mark and does not add it again. */
+function seedApply(){
+  const pk=window.MASAA_SEED;if(!pk||!pk.id||!Array.isArray(pk.plans)||!state)return;
+  const done=state.settings.seeded||[];if(done.includes(pk.id))return;
+  addPlans(pk.plans);state.settings.seeded=done.concat(pk.id);save();render();toast(pk.msg||'أُضيفت جداولك');
+}
 async function importFile(file){
   let rec;
   try{rec=JSON.parse(await file.text())}catch(e){toast('الملف ليس نسخة صالحة');return}
@@ -2133,10 +2148,7 @@ async function importFile(file){
     const add=rec.plans.filter(x=>x&&x.id&&Array.isArray(x.days)&&Array.isArray(x.dist));
     if(!add.length){toast('الملف ليس نسخة صالحة');return}
     if(!await ask('سيضيف هذا الملف '+ar(add.length)+' جداول إلى جداولك، وتنتقل أيامها إليها. بقية بياناتك لا تتغير. هل تريد المتابعة؟','إضافة'))return;
-    const ids=new Set(add.map(x=>x.id)),taken=new Set(add.flatMap(x=>x.days));
-    state.plans=state.plans.filter(x=>!ids.has(x.id));
-    state.plans.forEach(x=>{x.days=x.days.filter(d=>!taken.has(d))});
-    add.forEach(x=>state.plans.push(Object.assign({blocks:[],created:Date.now()},x)));
+    addPlans(add);
     ui.planId=null;ui.view='schedule';save();render(true);toast('أُضيفت الجداول');return;
   }
   let data=null,newLock=null;
