@@ -7,3 +7,4 @@ android/local/
 app/firebase-config.json
 app/sync/node_modules/
 app/seed.json
+app/voice/

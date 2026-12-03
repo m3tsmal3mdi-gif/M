@@ -25,6 +25,7 @@ CONFIG = {"headers": [
     {"glob": "**/@(index.html|sw.js|cloud.js|manifest.webmanifest)", "headers": {"Cache-Control": "no-cache"}},
     {"glob": "/", "headers": {"Cache-Control": "no-cache"}},
     {"glob": "**/*.@(js|png)", "headers": {"Cache-Control": "public, max-age=3600"}},
+    {"glob": "voice/*.mp3", "headers": {"Cache-Control": "public, max-age=86400"}},
 ]}
 
 
@@ -43,10 +44,10 @@ def call(method, url, body=None, raw=None, ctype="application/json"):
 def main():
     site = json.loads((ROOT / "firebase-config.json").read_text())["projectId"]
     files, blobs = {}, {}
-    for f in sorted(APP.iterdir()):
+    for f in sorted(x for x in APP.rglob("*") if x.is_file()):
         gz = gzip.compress(f.read_bytes(), mtime=0)
         h = hashlib.sha256(gz).hexdigest()
-        files["/" + f.name] = h
+        files["/" + f.relative_to(APP).as_posix()] = h
         blobs[h] = gz
     ver = call("POST", f"{API}/sites/{site}/versions", {"config": CONFIG})["name"]
     pop = call("POST", f"{API}/{ver}:populateFiles", {"files": files})

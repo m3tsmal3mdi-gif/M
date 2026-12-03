@@ -26,6 +26,7 @@ APP = ROOT.parent / "dist" / "app"
 PWA = ROOT / "pwa"
 SYNC = ROOT / "sync"
 SEED = ROOT / "seed.json"  # personal schedule pack, not committed; added once on the person's devices
+VOICE = ROOT / "voice"  # the announcer's reminder clips, not committed (they name the person's own tasks)
 FIREBASE = ROOT / "firebase-config.json"  # not committed; without it the app is built with no sync
 
 
@@ -65,7 +66,7 @@ def build_app(html: str) -> None:
     if cloud:
         # Google sign-in and the database need these addresses; the data sent there is encrypted on the device.
         csp = ("default-src 'none'; style-src 'unsafe-inline'; script-src 'self' 'unsafe-inline' https://apis.google.com https://www.gstatic.com; "
-               "img-src data: 'self' https://*.googleusercontent.com; font-src 'self' data:; manifest-src 'self'; worker-src 'self'; "
+               "img-src data: 'self' https://*.googleusercontent.com; media-src 'self'; font-src 'self' data:; manifest-src 'self'; worker-src 'self'; "
                "connect-src 'self' https://*.googleapis.com https://apis.google.com; "
                "frame-src https://*.firebaseapp.com https://*.web.app https://accounts.google.com")
         page = re.sub(r'(http-equiv="Content-Security-Policy" content=")[^"]*', lambda m: m.group(1) + csp, html, count=1)
@@ -76,7 +77,10 @@ def build_app(html: str) -> None:
             seed = json.dumps(json.loads(SEED.read_text(encoding="utf-8")), ensure_ascii=False).replace("</", "<\\/")
             page = page.replace('<div id="toast"', "<script>window.MASAA_SEED=" + seed + "</script>" + '<div id="toast"', 1)
     else:
-        page = html.replace("img-src data:;", "img-src data: 'self'; manifest-src 'self'; worker-src 'self'; connect-src 'self';", 1)
+        page = html.replace("img-src data:;", "img-src data: 'self'; media-src 'self'; manifest-src 'self'; worker-src 'self'; connect-src 'self';", 1)
+    clips = sorted(VOICE.glob("*.mp3")) if VOICE.is_dir() else []
+    if clips:
+        page = page.replace('<div id="toast"', "<script>window.MASAA_VOICE=1</script>" + '<div id="toast"', 1)
     page = page.replace("</title>", "</title>" + head, 1).replace("</body>", reg + "</body>", 1)
     if APP.exists():
         shutil.rmtree(APP)
@@ -91,16 +95,20 @@ def build_app(html: str) -> None:
     for f in PWA.iterdir():
         if f.name != "sw.js":
             shutil.copy(f, APP / f.name)
+    if clips:
+        (APP / "voice").mkdir()
+        for f in clips:
+            shutil.copy(f, APP / "voice" / f.name)
     # the cache version follows every shipped file, so any change reaches installed copies
     digest = hashlib.sha256()
-    for f in sorted(APP.iterdir()):
-        digest.update(f.name.encode() + f.read_bytes())
+    for f in sorted(x for x in APP.rglob("*") if x.is_file()):
+        digest.update(f.relative_to(APP).as_posix().encode() + f.read_bytes())
     version = "masaa-" + digest.hexdigest()[:12]
     for f in PWA.iterdir():
         if f.name == "sw.js":
-            extra = ", './cloud.js'" if cloud else ""
+            extra = (", './cloud.js'" if cloud else "") + "".join(f", './voice/{f.name}'" for f in clips)
             (APP / f.name).write_text(f.read_text(encoding="utf-8").replace("__VERSION__", version).replace("/*EXTRA*/", extra), encoding="utf-8")
-    print(f"wrote {APP}/ ({version}{', with sync' if cloud else ''})")
+    print(f"wrote {APP}/ ({version}{', with sync' if cloud else ''}{f', {len(clips)} voice clips' if clips else ''})")
 
 
 if __name__ == "__main__":

@@ -1865,9 +1865,11 @@ const canSchedule=()=>canNotify()&&'showTrigger' in Notification.prototype&&type
 const rset=()=>state.settings.remind;
 const atOf=(ds,hm)=>{const d=parse(ds);d.setMinutes(toMin(hm));return d.getTime()};
 /* each task's own choice: remind at its start or some minutes before, and ask at its end if not ticked */
-/* by default: ten minutes before and again at the start; long tasks (not sleep or school) get a push every 45 minutes */
+/* by default: ten minutes before and again at the start; long tasks (not sleep or school) get a push every 45 minutes.
+   School gets none: the person is in class then. */
+const isSchool=b=>/مدرسه/.test(norm(b.title));
 const midDefault=b=>/نوم|مدرسه/.test(norm(b.title))?0:durOf(b)>=90?45:0;
-const remOf=b=>Object.assign({s:10,e:false,msg:'',m:midDefault(b)},b.rem||{});
+const remOf=b=>Object.assign({s:isSchool(b)?-1:10,e:false,msg:'',m:midDefault(b)},b.rem||{});
 const BEFORE={'-1':'بلا تذكير','0':'عند بدايتها فقط','5':'قبلها بخمس دقائق','10':'قبلها بعشر دقائق','15':'قبلها بربع ساعة','30':'قبلها بنصف ساعة','60':'قبلها بساعة'};
 const MIDS={'0':'بلا تحفيز أثناءها','30':'تحفيز كل نصف ساعة','45':'كل ٤٥ دقيقة','60':'تحفيز كل ساعة'};
 const midSel=(b,attr)=>'<select '+attr+' aria-label="التحفيز أثناءها">'+Object.entries(MIDS).map(([k,l])=>'<option value="'+k+'"'+(+k===remOf(b).m?' selected':'')+'>'+l+'</option>').join('')+'</select>';
@@ -1876,16 +1878,16 @@ const endSel=(b,attr)=>'<select '+attr+' aria-label="عند النهاية"><opt
 function remindItems(ds,live){
   const r=rset(),out=[],p=planFor(wdOf(ds));
   if(p&&p.blocks.length)sortB(p.blocks).forEach(b=>{
-    const m=remOf(b),st=atOf(ds,b.start),d=durOf(b);
-    if(m.s>0)out.push({at:st-m.s*6e4,tag:'p:'+ds+':'+b.id,title:'بعد '+(BEFORE[m.s].replace('قبلها ب','').trim())+': '+b.title,body:pick(PREW)});
-    if(m.s>=0)out.push({at:st,tag:'s:'+ds+':'+b.id,title:'حان وقت '+b.title,body:(m.msg||pick(MOTIV))+' (حتى '+fmtTime(b.end)+')'});
-    if(m.m>0)for(let k=1;k*m.m<=d-10;k++)out.push({at:st+k*m.m*6e4,tag:'m'+k+':'+ds+':'+b.id,id:b.id,ds,title:'مضى '+fmtDur(k*m.m)+' من '+b.title,body:pick(MIDW)+' بقي '+fmtDur(d-k*m.m)+'.'});
+    const m=remOf(b),st=atOf(ds,b.start),d=durOf(b),vs=vslug(b.title);
+    if(m.s>0)out.push({at:st-m.s*6e4,tag:'p:'+ds+':'+b.id,title:'بعد '+(BEFORE[m.s].replace('قبلها ب','').trim())+': '+b.title,body:pick(PREW),vo:['p-'+vs].concat(vs==='sleep'?[]:['pt-'+rn(5)])});
+    if(m.s>=0)out.push({at:st,tag:'s:'+ds+':'+b.id,title:'حان وقت '+b.title,body:(m.msg||pick(MOTIV))+' (حتى '+fmtTime(b.end)+')',vo:['s-'+vs+'-'+rn(5)]});
+    if(m.m>0)for(let k=1;k*m.m<=d-10;k++)out.push({at:st+k*m.m*6e4,tag:'m'+k+':'+ds+':'+b.id,id:b.id,ds,title:'مضى '+fmtDur(k*m.m)+' من '+b.title,body:pick(MIDW)+' بقي '+fmtDur(d-k*m.m)+'.',vo:['m-'+rn(10)]});
     if(m.e&&live)out.push({at:atOf(ds,b.start)+durOf(b)*6e4,tag:'e:'+ds+':'+b.id,id:b.id,ds,title:'انتهى وقت '+b.title,body:'هل أنجزته؟ ضع علامة الإنجاز في «مسعى».'});
   });
   if(r.evening){
-    let body='قيّم يومك، وراجع أهداف أسبوعك قبل أن تنام.';
-    if(live){const g=goalsOf('week',weekKey(ds)),left=g.filter(x=>!x.done).length;body=(!g.length?'لم تحدّد أهدافًا لهذا الأسبوع بعد.':left?'بقي '+ar(left)+' من '+ar(g.length)+' من أهداف الأسبوع.':'أنجزت أهداف أسبوعك كلها. '+pick(DONEW))+' وقيّم يومك قبل أن تنام.'}
-    out.push({at:atOf(ds,r.eveAt||'21:00'),tag:'g:'+ds,title:'حصاد اليوم',body});
+    let body='قيّم يومك، وراجع أهداف أسبوعك قبل أن تنام.',vo=['e-'+rn(5)];
+    if(live){const g=goalsOf('week',weekKey(ds)),left=g.filter(x=>!x.done).length;body=(!g.length?'لم تحدّد أهدافًا لهذا الأسبوع بعد.':left?'بقي '+ar(left)+' من '+ar(g.length)+' من أهداف الأسبوع.':'أنجزت أهداف أسبوعك كلها. '+pick(DONEW))+' وقيّم يومك قبل أن تنام.';if(g.length&&!left)vo=['w-'+rn(5)]}
+    out.push({at:atOf(ds,r.eveAt||'21:00'),tag:'g:'+ds,title:'حصاد اليوم',body,vo});
   }
   return out;
 }
@@ -1909,10 +1911,24 @@ function speak(text){
     speechSynthesis.cancel();speechSynthesis.speak(u);
   }catch(e){}
 }
+/* The announcer's recorded clips ship with the installed app (voice/<key>.mp3); where a clip
+   can't play, the device voice reads the reminder's text instead. Order matters: the first match wins. */
+const VSLUG=[[/تسميع/,'tasmee'],[/تجهيز الخاطره/,'prepkh'],[/خاطره/,'khatira'],[/قران/,'quran'],[/غرف|تنظيف/,'room'],[/علميه/,'sci'],[/مذاكره/,'study'],[/قتال/,'martial'],[/رياضه/,'sport'],[/مناره/,'manara'],[/كتابه|الموضوع/,'write'],[/مدار/,'madar'],[/تنظيم الوقت|تخطيط/,'plan'],[/نوم/,'sleep']];
+function vslug(t){const n=norm(t);for(const [re,k] of VSLUG)if(re.test(n))return k;return 'gen'}
+const rn=n=>1+Math.floor(Math.random()*n);
+let vAudio=null,vTok=0;
+function playClips(keys,text){
+  if(!window.MASAA_VOICE||!keys||!keys.length){speak(text);return}
+  try{speechSynthesis.cancel()}catch(e){}
+  const tok=++vTok,a=vAudio||(vAudio=new Audio());let i=0;
+  const fail=()=>{if(tok!==vTok)return;vTok++;speak(text)};
+  const next=()=>{if(tok!==vTok||i>=keys.length)return;a.src='voice/'+keys[i++]+'.mp3';a.play().catch(fail)};
+  a.onended=next;a.onerror=fail;next();
+}
 function fire(n){
   showNote(n);
   if(document.visibilityState==='visible')toast(n.title);
-  if(rset().voice)speak(n.title+'. '+n.body);
+  if(rset().voice)playClips(n.vo,n.title+'. '+n.body);
 }
 function remindTick(){
   if(!state||!rset().on)return;
@@ -1951,7 +1967,7 @@ async function remindOn(){
   r.on=true;save();scheduleAhead();render();toast('فُعّلت التذكيرات');
 }
 async function remindTest(){
-  const n={tag:'t:'+Date.now(),title:'تذكير تجريبي من «مسعى»',body:pick(MOTIV)};
+  const n={tag:'t:'+Date.now(),title:'تذكير تجريبي من «مسعى»',body:pick(MOTIV),vo:['s-gen-'+rn(5)]};
   fire(n);
   if(canSchedule()&&Notification.permission==='granted'){
     try{const reg=await navigator.serviceWorker.getRegistration();
@@ -1975,8 +1991,8 @@ function remindPanel(){
     sw('rm-on',r.on,'تفعيل التذكيرات',perm==='denied'?'الإشعارات محظورة لهذا الموقع؛ فعّلها من إعدادات المتصفح.':'')+
     (r.on?remindList()+
       '<div class="setrow"><div><b>حصاد اليوم</b><div class="muted">ما بقي من أهداف يومك.</div></div><select data-rem-eve aria-label="وقت حصاد اليوم">'+[['','لا'],['20:00','٨ مساءً'],['21:00','٩ مساءً'],['22:00','١٠ مساءً'],['23:00','١١ مساءً']].map(([k,l])=>'<option value="'+k+'"'+((r.evening?r.eveAt:'')===k?' selected':'')+'>'+l+'</option>').join('')+'</select></div>'+
-      sw('rm-voice',r.voice,'قراءة التذكير بصوت','يقرؤه صوت الجهاز بالعربية والتطبيق مفتوح.')+
-      (r.voice?(()=>{const vs=arVoices();return (vs.length>1?'<div class="setrow"><div><b>الصوت</b><div class="muted">الأصوات العربية في جهازك.</div></div><select data-rem-voice aria-label="الصوت">'+vs.map((v,i)=>'<option value="'+esc(v.name)+'"'+(v.name===r.voiceName||(!r.voiceName&&!i)?' selected':'')+'>'+esc(v.name)+'</option>').join('')+'</select></div>':'')+
+      sw('rm-voice',r.voice,'قراءة التذكير بصوت',window.MASAA_VOICE?'يقرؤه مذيع رزين والتطبيق مفتوح.':'يقرؤه صوت الجهاز بالعربية والتطبيق مفتوح.')+
+      (r.voice?(()=>{if(window.MASAA_VOICE)return '<div class="row" style="margin-top:8px"><button class="btn sm" data-act="rm-say">جرّب الصوت</button></div>';const vs=arVoices();return (vs.length>1?'<div class="setrow"><div><b>الصوت</b><div class="muted">الأصوات العربية في جهازك.</div></div><select data-rem-voice aria-label="الصوت">'+vs.map((v,i)=>'<option value="'+esc(v.name)+'"'+(v.name===r.voiceName||(!r.voiceName&&!i)?' selected':'')+'>'+esc(v.name)+'</option>').join('')+'</select></div>':'')+
         sw('rm-deep',!!r.deep,'نبرة أعمق','تخفض طبقة الصوت ليكون أقرب إلى صوت رجل.')+
         '<div class="row" style="margin-top:8px"><button class="btn sm" data-act="rm-say">جرّب الصوت</button></div>'})():'')+
       '<p class="muted" style="margin:12px 0 0">'+(canSchedule()?'التذكير والتطبيق مغلق: مدعوم في هذا الجهاز.':'التذكير والتطبيق مغلق: غير مدعوم في هذا المتصفح بعد؛ يصلك ما دام التطبيق مفتوحًا أو في الخلفية.')+'</p>'+
@@ -2298,7 +2314,7 @@ document.addEventListener('click',e=>{
     case 'rm-voice':rset().voice=!rset().voice;save();render();if(rset().voice)speak('سأقرأ لك التذكيرات بهذا الصوت.');break;
     case 'rm-test':remindTest();break;
     case 'rm-deep':rset().deep=!rset().deep;save();render();speak(pick(MOTIV));break;
-    case 'rm-say':speak('حان وقت مراجعة القرآن. '+pick(MOTIV));break;
+    case 'rm-say':playClips(['s-quran-'+rn(5)],'حان وقت مراجعة القرآن. '+pick(MOTIV));break;
     case 'wtab':if(v!==ui.view){stash();ui.view=v;render();unstash()}break;
     case 'nav':if(!(el.closest('.nav')&&Date.now()-navPress<1500))go(v);break;
     case 'toggle':toggleTask(id);break;
