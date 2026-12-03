@@ -55,7 +55,9 @@ window.MasaaCloud = {
   },
   /* cb(changes [{id, data}], {fromCache}) for every change, including the first full load */
   listen(uid, cb, onErr) {
-    return onSnapshot(collection(db, 'users', uid, 'items'), { includeMetadataChanges: false }, snap => {
+    // Metadata changes are needed: when the saved copy on the device already matches the server, the only
+    // event after the first (cached) one is fromCache turning false, and the app waits for it to show «متزامن».
+    return onSnapshot(collection(db, 'users', uid, 'items'), { includeMetadataChanges: true }, snap => {
       const ch = snap.docChanges().filter(c => c.type !== 'removed').map(c => ({ id: c.doc.id, data: c.doc.data() }));
       cb(ch, { fromCache: snap.metadata.fromCache });
     }, onErr);
