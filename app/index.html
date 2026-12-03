@@ -1093,8 +1093,10 @@ function viewToday(){
   reviewBlock('day',t);
 }
 /* What a day holds: its timetable, or, before the timetable is laid out, the tasks of its time distribution. */
-const looseOf=p=>p.dist.filter(d=>!p.blocks.some(b=>linkOf(p,b)===d));
-const dayItems=p=>p?sortB(p.blocks).concat(looseOf(p)):[];
+/* A task switched off with «hide» stays in the time distribution only: it is not ticked on Today nor shown in the week grid. */
+const looseOf=p=>p.dist.filter(d=>!d.hide&&!p.blocks.some(b=>linkOf(p,b)===d));
+const shownBlocks=p=>p.blocks.filter(b=>{const d=linkOf(p,b);return !(d&&d.hide)});
+const dayItems=p=>p?sortB(shownBlocks(p)).concat(looseOf(p)):[];
 function todaySchedule(tp,items,log){
   const wd=wdOf(today()),done=log.done||{};
   const head='<h2 class="sec">جدول اليوم'+(tp?'<span class="n">'+esc(tp.name)+'</span>':'')+(items.length?'<span class="n">'+ar(items.filter(x=>done[x.id]).length)+' من '+ar(items.length)+'</span>':'')+
@@ -1102,10 +1104,11 @@ function todaySchedule(tp,items,log){
   if(!tp)return head+'<div class="empty">لا يوجد جدول ليوم '+DAYN[wd]+'. <a href="#" class="lnk" data-act="pl-new" data-v="'+wd+'">أنشئ له جدولًا</a></div>';
   if(!items.length)return head+'<div class="empty">جدول «'+esc(tp.name)+'» فارغ. <a href="#" class="lnk" data-act="pl-go" data-id="'+tp.id+'">ابدأ بتوزيع وقتك</a></div>';
   const loose=looseOf(tp);
-  return head+(tp.blocks.length?blockList(tp.blocks,{live:true,log:{done,notes:log.notes||{}}}):'')+
-    (loose.length?(tp.blocks.length?'<div class="loosehd">بلا وقت محدد</div>':'')+'<ul class="slist">'+loose.map(d=>'<li class="sblock'+(done[d.id]?' done':'')+(ui.just===d.id?' pop':'')+'" style="--c:'+colA(d.areaId)+'"><button class="chk" data-act="td-toggle" data-id="'+d.id+'" aria-label="'+(done[d.id]?'إلغاء الإنجاز':'إنجاز')+'"></button>'+
+  const shown=shownBlocks(tp);
+  return head+(shown.length?blockList(shown,{live:true,log:{done,notes:log.notes||{}}}):'')+
+    (loose.length?(shown.length?'<div class="loosehd">بلا وقت محدد</div>':'')+'<ul class="slist">'+loose.map(d=>'<li class="sblock'+(done[d.id]?' done':'')+(ui.just===d.id?' pop':'')+'" style="--c:'+colA(d.areaId)+'"><button class="chk" data-act="td-toggle" data-id="'+d.id+'" aria-label="'+(done[d.id]?'إلغاء الإنجاز':'إنجاز')+'"></button>'+
     '<div class="stime"><b>'+fmtDur(d.min)+'</b></div><div class="sbody"><div class="ttl">'+esc(d.title)+'</div><div class="meta">'+achip(d.areaId)+'</div></div></li>').join('')+'</ul>'+
-    '<div class="muted" style="margin-top:8px">'+(tp.blocks.length?'':'لم تُرتَّب أوقاتها بعد. ')+'<a href="#" class="lnk" data-act="pl-go" data-id="'+tp.id+'" data-v="plan">حدّد أوقاتها في الجدول</a></div>':'');
+    '<div class="muted" style="margin-top:8px">'+(shown.length?'':'لم تُرتَّب أوقاتها بعد. ')+'<a href="#" class="lnk" data-act="pl-go" data-id="'+tp.id+'" data-v="plan">حدّد أوقاتها في الجدول</a></div>':'');
 }
 /* The week at a glance: days across the top, tasks down the side. A dark square means the task is not on that day. */
 const DSHORT=['أحد','اثنين','ثلاثاء','أربعاء','خميس','جمعة','سبت'];
@@ -1318,7 +1321,7 @@ function distView(p){
     const s=schedOf(p,d),pc=Math.min(100,Math.round(s/d.min*100));
     const st=s===d.min?'<span class="okt">وُضع كاملًا في الجدول</span>':s<d.min?'<span class="muted">'+(s?'في الجدول '+fmtDur(s)+'، و':'')+'بقي '+fmtDur(d.min-s)+'</span>':'<span class="ovl">زاد في الجدول '+fmtDur(s-d.min)+'</span>';
     return '<div class="ditem" style="--c:'+colA(d.areaId)+'"><div class="dmain" role="button" tabindex="0" data-act="pd-edit" data-id="'+d.id+'"><div class="dtop"><span class="dn">'+esc(d.title)+'</span><b>'+fmtDur(d.min)+'</b></div>'+
-      '<div class="meta">'+achip(d.areaId)+st+'</div><div class="bar thin"><i style="width:'+pc+'%"></i></div></div>'+delBtn('pd-del',d.id)+'</div>';
+      '<div class="meta">'+achip(d.areaId)+st+(d.hide?'<span class="muted">في التوزيع فقط</span>':'')+'</div><div class="bar thin"><i style="width:'+pc+'%"></i></div></div>'+delBtn('pd-del',d.id)+'</div>';
   }).join('');
   return '<div class="panel sadd" data-dadd><h3>كم ساعة لكل مهمة؟</h3>'+
       '<div class="quick"><input name="title" placeholder="المهمة… مثال: المذاكرة" aria-label="المهمة" autocomplete="off"></div>'+
@@ -1377,11 +1380,12 @@ function editDist(id){
   const p=curPlan(),d=p&&p.dist.find(x=>x.id===id);if(!d)return;
   modal({title:'تعديل التوزيع',
     body:field('المهمة','<input name="title" value="'+esc(d.title)+'" autocomplete="off">')+'<div class="f">'+durPick(d.min)+'</div>'+
-      '<div class="f" style="margin-top:10px"><span class="flbl">القسم</span>'+areaPick(d.areaId)+'</div>',
+      '<div class="f" style="margin-top:10px"><span class="flbl">القسم</span>'+areaPick(d.areaId)+'</div>'+
+      '<div class="setrow" style="margin-top:14px"><div><b>تظهر في جدول اليوم و«أسبوعك»</b><div class="muted">أطفئها لما لا تحتاج متابعته، كالأكل والراحة، فتبقى في التوزيع فقط.</div></div><button type="button" class="switch" role="switch" aria-checked="'+!d.hide+'" aria-label="تظهر في جدول اليوم" data-act="mswitch"></button><input type="hidden" name="show" value="'+(d.hide?0:1)+'"></div>',
     onSave:fd=>{
       const title=ar(fd.get('title').trim()),min=readDur(fd);if(!title||!min)return false;
       p.blocks.forEach(b=>{if(!b.distId&&linkOf(p,b)===d)b.distId=d.id});
-      Object.assign(d,{title,min,areaId:fd.get('area')||''});save();render();
+      Object.assign(d,{title,min,areaId:fd.get('area')||''});if(fd.get('show')==='0')d.hide=true;else delete d.hide;save();render();
     },
     del:()=>removeDist(id)});
 }
@@ -2183,6 +2187,7 @@ document.addEventListener('click',e=>{
     case 'pd-add':addDist(el.closest('[data-dadd]'));break;
     case 'pd-sug':{const box=el.closest('[data-dadd]'),i=box.querySelector('[name=title]');i.value=v;autoArea(box,v);i.focus({preventScroll:true});break}
     case 'pd-edit':editDist(id);break;
+    case 'mswitch':{const on=el.getAttribute('aria-checked')!=='true';el.setAttribute('aria-checked',on);const h=el.parentNode.querySelector('input[name=show]');if(h)h.value=on?1:0;break}
     case 'pd-del':removeDist(id);break;
     case 'pb-add':addBlock(el.closest('[data-sadd]'));break;
     case 'pb-pick':pickDist(id);break;
