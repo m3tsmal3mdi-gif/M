@@ -1893,7 +1893,7 @@ function remindItems(ds,live){
 }
 function notifiedSet(){try{const o=JSON.parse(localStorage.getItem(NKEY)||'{}');return o.d===today()?o:{d:today(),l:[]}}catch(e){return {d:today(),l:[]}}}
 async function showNote(n){
-  const opt={body:n.body,tag:n.tag,lang:'ar',dir:'rtl',icon:'icon-192.png',badge:'icon-192.png'};
+  const opt={body:n.body,tag:n.tag,lang:'ar',dir:'rtl',icon:'icon-192.png',badge:'badge-96.png'};
   try{
     if(canNotify()&&Notification.permission==='granted'){
       const reg=navigator.serviceWorker&&await Promise.race([navigator.serviceWorker.ready,new Promise(r=>setTimeout(()=>r(null),4000))]);
@@ -1953,7 +1953,7 @@ async function scheduleAhead(){
     const now=Date.now(),seen=notifiedSet().l;
     for(const ds of [today(),addDays(today(),1)])for(const n of remindItems(ds,false)){
       if(n.at<=now+3e4||seen.includes(n.tag))continue;
-      await reg.showNotification(n.title,{body:n.body,tag:n.tag,lang:'ar',dir:'rtl',icon:'icon-192.png',badge:'icon-192.png',showTrigger:new TimestampTrigger(n.at)});
+      await reg.showNotification(n.title,{body:n.body,tag:n.tag,lang:'ar',dir:'rtl',icon:'icon-192.png',badge:'badge-96.png',showTrigger:new TimestampTrigger(n.at)});
     }
   }catch(e){}
 }
@@ -1971,7 +1971,7 @@ async function remindTest(){
   fire(n);
   if(canSchedule()&&Notification.permission==='granted'){
     try{const reg=await navigator.serviceWorker.getRegistration();
-      await reg.showNotification('تذكير مجدول من «مسعى»',{body:'وصلك هذا والتطبيق مغلق؟ إذن تصلك التذكيرات دائمًا.',tag:'t:later',lang:'ar',dir:'rtl',icon:'icon-192.png',showTrigger:new TimestampTrigger(Date.now()+6e4)});
+      await reg.showNotification('تذكير مجدول من «مسعى»',{body:'وصلك هذا والتطبيق مغلق؟ إذن تصلك التذكيرات دائمًا.',tag:'t:later',lang:'ar',dir:'rtl',icon:'icon-192.png',badge:'badge-96.png',showTrigger:new TimestampTrigger(Date.now()+6e4)});
       setTimeout(()=>toast('أغلق التطبيق الآن؛ سيصلك تذكير آخر بعد دقيقة'),1800);
     }catch(e){}
   }

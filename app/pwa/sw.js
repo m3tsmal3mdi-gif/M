@@ -2,7 +2,7 @@
    Keeps the app working with no connection: everything is cached on install and served from the cache.
    VERSION changes with every build, so a new build replaces the old cache. */
 const VERSION = '__VERSION__';
-const FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png'/*EXTRA*/];
+const FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png', './badge-96.png'/*EXTRA*/];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES.map(f => new Request(f, {cache: 'reload'})))).then(() => self.skipWaiting()));

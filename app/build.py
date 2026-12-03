@@ -60,8 +60,15 @@ def build_app(html: str) -> None:
             '<meta name="mobile-web-app-capable" content="yes">'
             '<meta name="apple-mobile-web-app-capable" content="yes">'
             '<meta name="apple-mobile-web-app-title" content="مسعى">')
-    reg = ("<script>if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))"
-           "addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>")
+    # a new version takes over as soon as it is cached: the page reloads once (after any open dialog closes),
+    # and returning to the app checks for a newer version, since an app resumed from the background never reloads
+    reg = ("<script>if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){"
+           "const sw=navigator.serviceWorker,had=!!sw.controller;let gone=false;"
+           "addEventListener('load',()=>sw.register('sw.js').catch(()=>{}));"
+           "sw.addEventListener('controllerchange',()=>{if(!had||gone)return;gone=true;"
+           "const go=()=>document.querySelector('dialog[open]')?setTimeout(go,4000):location.reload();go()});"
+           "document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')"
+           "sw.getRegistration().then(r=>r&&r.update()).catch(()=>{})})}</script>")
     cloud = FIREBASE.is_file()
     if cloud:
         # Google sign-in and the database need these addresses; the data sent there is encrypted on the device.
