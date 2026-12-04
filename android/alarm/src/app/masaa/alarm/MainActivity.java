@@ -151,9 +151,7 @@ public class MainActivity extends Activity {
         col.setPadding(dp(24), dp(24), dp(24), dp(40));
         root.addView(col, new FrameLayout.LayoutParams(-1, -1));
 
-        TextView name = text("مسعى", 40, GOLD, brand);
-        name.setGravity(Gravity.CENTER);
-        col.addView(name);
+        col.addView(mark(), new LinearLayout.LayoutParams(-2, dp(120)));
         TextView clock = text(Core.clock(System.currentTimeMillis()), 64, INK, bold);
         clock.setGravity(Gravity.CENTER);
         clock.setPadding(0, dp(28), 0, dp(4));
@@ -202,9 +200,10 @@ public class MainActivity extends Activity {
         final ScrollView fsv = sv;
         sv.post(new Runnable() { @Override public void run() { fsv.scrollTo(0, scrollY); } });
 
-        TextView title = text("منبّه مسعى", 34, INK, brand);
-        title.setPadding(dp(4), 0, dp(4), dp(10));
-        page.addView(title);
+        LinearLayout.LayoutParams ml = new LinearLayout.LayoutParams(-2, dp(72));
+        ml.gravity = Gravity.START;
+        ml.bottomMargin = dp(14);
+        page.addView(mark(), ml);
 
         permissions();
 
@@ -332,7 +331,7 @@ public class MainActivity extends Activity {
         // clips
         c = card();
         c.addView(heading("التسجيلات"));
-        c.addView(note("الأول للتنبيه الأول، والباقي يتناوب مع كل غفوة."));
+        c.addView(note("يعيد التسجيل كلما انتهى. إن شغّلت أكثر من واحد، يبدأ بالأول ثم تتناوب البقية مع كل غفوة."));
         String[] names = Core.clipNames(this);
         for (int k = 1; k <= Core.CLIPS; k++) {
             final int clip = k;
@@ -507,6 +506,14 @@ public class MainActivity extends Activity {
         t.setTypeface(tf);
         t.setTextDirection(View.TEXT_DIRECTION_RTL);
         return t;
+    }
+
+    private View mark() {
+        android.widget.ImageView v = new android.widget.ImageView(this);
+        v.setImageResource(R.drawable.mark);
+        v.setAdjustViewBounds(true);
+        v.setScaleType(android.widget.ImageView.ScaleType.FIT_CENTER);
+        return v;
     }
 
     private TextView heading(String s) {

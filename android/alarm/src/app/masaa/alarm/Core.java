@@ -21,7 +21,7 @@ final class Core {
     static final String SNOOZE = "app.masaa.alarm.SNOOZE";
     static final String STOP = "app.masaa.alarm.STOP";
     static final String CHANGED = "app.masaa.alarm.CHANGED";
-    static final int CLIPS = 8;
+    static final int CLIPS = 9;
     static final int NOTE = 7;
     static final String CHANNEL = "ring";
     static final int IMM = PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT;
@@ -41,7 +41,8 @@ final class Core {
     static float speed(Context c) { return p(c).getFloat("speed", 1f); }
     static boolean ramp(Context c) { return p(c).getBoolean("ramp", false); }
     static boolean vib(Context c) { return p(c).getBoolean("vib", true); }
-    static boolean clipOn(Context c, int i) { return p(c).getBoolean("c" + i, true); }
+    /** Only the long talk plays unless he turns others on. */
+    static boolean clipOn(Context c, int i) { return p(c).getBoolean("c" + i, i == 1); }
     static long snoozeAt(Context c) { return p(c).getLong("snoozeAt", 0); }
     static long skip(Context c) { return p(c).getLong("skip", 0); }
 
