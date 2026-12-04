@@ -27,6 +27,7 @@ PWA = ROOT / "pwa"
 SYNC = ROOT / "sync"
 SEED = ROOT / "seed.json"  # personal schedule pack, not committed; added once on the person's devices
 VOICE = ROOT / "voice"  # the announcer's reminder clips, not committed (they name the person's own tasks)
+PUSHCFG = ROOT / "push-config.json"  # not committed: address and public key of the reminder relay
 FIREBASE = ROOT / "firebase-config.json"  # not committed; without it the app is built with no sync
 
 
@@ -85,6 +86,10 @@ def build_app(html: str) -> None:
             page = page.replace('<div id="toast"', "<script>window.MASAA_SEED=" + seed + "</script>" + '<div id="toast"', 1)
     else:
         page = html.replace("img-src data:;", "img-src data: 'self'; media-src 'self'; manifest-src 'self'; worker-src 'self'; connect-src 'self';", 1)
+    pushcfg = json.loads(PUSHCFG.read_text(encoding="utf-8")) if PUSHCFG.is_file() else None
+    if pushcfg:
+        page = page.replace("connect-src 'self'", "connect-src 'self' " + pushcfg["url"], 1)
+        page = page.replace('<div id="toast"', "<script>window.MASAA_PUSH=" + json.dumps(pushcfg) + "</script>" + '<div id="toast"', 1)
     clips = sorted(VOICE.glob("*.mp3")) if VOICE.is_dir() else []
     if clips:
         page = page.replace('<div id="toast"', "<script>window.MASAA_VOICE=1</script>" + '<div id="toast"', 1)

@@ -8,3 +8,6 @@ app/firebase-config.json
 app/sync/node_modules/
 app/seed.json
 app/voice/
+worker/cf.json
+worker/vapid.json
+app/push-config.json

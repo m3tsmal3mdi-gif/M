@@ -1930,8 +1930,9 @@ function fire(n){
   if(document.visibilityState==='visible')toast(n.title);
   if(rset().voice)playClips(n.vo,n.title+'. '+n.body);
 }
-function remindTick(){
+async function remindTick(){
   if(!state||!rset().on)return;
+  await mergeShown();
   const now=Date.now(),t=today(),seen=notifiedSet();let ch=false;
   remindItems(t,true).forEach(n=>{
     if(n.at>now||now-n.at>15*6e4||seen.l.includes(n.tag))return;
@@ -1944,7 +1945,53 @@ function remindTick(){
 /* Queues today's and tomorrow's reminders with the system, replacing what was queued before. */
 let schedT=0;
 function scheduleSoon(){clearTimeout(schedT);schedT=setTimeout(scheduleAhead,2500)}
+/* Closed-app reminders: the relay server only learns WHEN to wake this device (a time and a tag per reminder).
+   What each reminder says stays here, in the browser's own database, where the service worker reads it. */
+const PUSH=window.MASAA_PUSH,PSTAT='masaa.push';
+const idb=(store,fn)=>new Promise((ok,no)=>{const q=indexedDB.open('masaa-push',1);q.onupgradeneeded=()=>{q.result.createObjectStore('items',{keyPath:'tag'});q.result.createObjectStore('shown',{keyPath:'tag'})};q.onerror=()=>no(q.error);
+  q.onsuccess=()=>{const d=q.result,t=d.transaction(store,'readwrite'),r=fn(t.objectStore(store));t.oncomplete=()=>{d.close();ok(r&&r.result)};t.onerror=()=>no(t.error)}});
+const keyBytes=k=>Uint8Array.from(atob(k.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+const sameKey=(a,b)=>{if(!a)return false;const x=new Uint8Array(a);return x.length===b.length&&x.every((v,i)=>v===b[i])};
+let pushBusy=false,pushSig='',pushAt=0;
+function setPStat(ok,msg){try{localStorage.setItem(PSTAT,JSON.stringify({ok,t:Date.now(),msg:msg||''}))}catch(e){}}
+function pStat(){try{return JSON.parse(localStorage.getItem(PSTAT)||'null')}catch(e){return null}}
+async function mergeShown(){
+  if(!PUSH)return;
+  try{const sh=await idb('shown',s=>s.getAll());if(!sh||!sh.length)return;const seen=notifiedSet();let ch=false;
+    sh.forEach(x=>{if(!seen.l.includes(x.tag)){seen.l.push(x.tag);ch=true}});if(ch)localStorage.setItem(NKEY,JSON.stringify(seen))}catch(e){}
+}
+async function pushSync(extra,force){
+  if(!PUSH||!state||!('PushManager' in window)||!navigator.serviceWorker||pushBusy)return;
+  pushBusy=true;
+  try{
+    const reg=await Promise.race([navigator.serviceWorker.ready,new Promise(r=>setTimeout(()=>r(null),4000))]);if(!reg)return;
+    const post=(path,b)=>fetch(PUSH.url+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)}).then(r=>{if(!r.ok)throw new Error('http '+r.status);return r.json()});
+    let sub=await reg.pushManager.getSubscription();
+    if(!(rset().on&&Notification.permission==='granted')){
+      if(sub){await post('/unsync',{endpoint:sub.endpoint}).catch(()=>{});await sub.unsubscribe().catch(()=>{})}
+      pushSig='';setPStat(false,'off');return;
+    }
+    const kb=keyBytes(PUSH.key);
+    if(sub&&!sameKey(sub.options&&sub.options.applicationServerKey,kb)){await sub.unsubscribe().catch(()=>{});sub=null}
+    if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:kb});
+    const now=Date.now(),items=[];
+    for(const ds of [today(),addDays(today(),1),addDays(today(),2)])for(const n of remindItems(ds,false)){
+      if(n.at<=now+3e4)continue;
+      if(n.id&&((state.planLog[n.ds]||{}).done||{})[n.id])continue;
+      items.push(n);
+    }
+    if(extra)items.push(extra);
+    const sig=items.map(n=>n.tag+n.at).join();
+    if(!force&&!extra&&sig===pushSig&&now-pushAt<30*6e4)return;
+    await idb('items',s=>{s.clear();items.forEach(n=>s.put({tag:n.tag,at:n.at,title:n.title,body:n.body}))});
+    await idb('shown',s=>{const q=s.openCursor();q.onsuccess=()=>{const c=q.result;if(c){if(c.value.t<now-2*864e5)c.delete();c.continue()}}});
+    const r=await post('/sync',{endpoint:sub.endpoint,items:items.map(n=>[n.at,n.tag])});
+    pushSig=sig;pushAt=now;setPStat(true,String(r.n));
+  }catch(e){setPStat(false,String(e&&e.message||e))}
+  finally{pushBusy=false;if(ui.view==='settings'&&!$('dialog[open]'))refreshSoon()}
+}
 async function scheduleAhead(){
+  pushSync();
   if(!state||!canSchedule()||Notification.permission!=='granted')return;
   try{
     const reg=await navigator.serviceWorker.getRegistration();if(!reg)return;
@@ -1969,6 +2016,12 @@ async function remindOn(){
 async function remindTest(){
   const n={tag:'t:'+Date.now(),title:'تذكير تجريبي من «مسعى»',body:pick(MOTIV),vo:['s-gen-'+rn(5)]};
   fire(n);
+  if(PUSH&&Notification.permission==='granted'){
+    await pushSync({at:Date.now()+60e3,tag:'t:srv'+Date.now(),title:'تذكير من الخادم',body:'وصلك والتطبيق مغلق؛ إذن تصلك التذكيرات دائمًا.'},true);
+    const st=pStat();
+    setTimeout(()=>toast(st&&st.ok?'أغلق التطبيق تمامًا الآن؛ سيصلك تذكير خلال دقيقتين':'تعذّر الاتصال بالخادم؛ جرّب لاحقًا'),1800);
+    return;
+  }
   if(canSchedule()&&Notification.permission==='granted'){
     try{const reg=await navigator.serviceWorker.getRegistration();
       await reg.showNotification('تذكير مجدول من «مسعى»',{body:'وصلك هذا والتطبيق مغلق؟ إذن تصلك التذكيرات دائمًا.',tag:'t:later',lang:'ar',dir:'rtl',icon:'icon-192.png',badge:'badge-96.png',showTrigger:new TimestampTrigger(Date.now()+6e4)});
@@ -1984,6 +2037,13 @@ function remindList(){
     '<div class="rmc">'+remSel(b,'data-rem-s="'+p.id+':'+b.id+'"')+midSel(b,'data-rem-m="'+p.id+':'+b.id+'"')+endSel(b,'data-rem-e="'+p.id+':'+b.id+'"')+'</div></div>').join('')+'</div>').join('')+
     '<p class="muted" style="margin:8px 0 12px">يصلك تذكير قبل المهمة، وآخر عند بدايتها، وتحفيز أثناءها إن اخترته. وتتبع التذكيرات أوقات المهام؛ فإذا غيّرت وقت مهمة تغيّر تذكيرها معها.</p>';
 }
+function pushNote(){
+  if(!('PushManager' in window))return 'التذكير والتطبيق مغلق: متصفحك لا يدعمه.';
+  const st=pStat();
+  if(!st)return 'التذكير والتطبيق مغلق: يُجهَّز الآن…';
+  if(!st.ok)return 'التذكير والتطبيق مغلق: لم يتصل هذا الجهاز بالخادم بعد'+(st.msg&&st.msg!=='off'?' ('+esc(st.msg)+')':'')+'؛ افتح التطبيق مع اتصال بالإنترنت.';
+  return 'التذكير والتطبيق مغلق: مفعّل. آخر اتصال بالخادم '+ar(new Date(st.t).toLocaleTimeString('ar',{hour:'numeric',minute:'2-digit'}))+'، وهو يحمل '+ar(+st.msg)+' تذكيرًا قادمًا.';
+}
 function remindPanel(){
   const r=rset(),perm=canNotify()?Notification.permission:'none';
   const sw=(act,on,label,sub,v)=>'<div class="setrow"><div><b>'+label+'</b>'+(sub?'<div class="muted">'+sub+'</div>':'')+'</div><button class="switch" role="switch" aria-checked="'+on+'" aria-label="'+label+'" data-act="'+act+'"'+(v?' data-v="'+v+'"':'')+'></button></div>';
@@ -1995,7 +2055,7 @@ function remindPanel(){
       (r.voice?(()=>{if(window.MASAA_VOICE)return '<div class="row" style="margin-top:8px"><button class="btn sm" data-act="rm-say">جرّب الصوت</button></div>';const vs=arVoices();return (vs.length>1?'<div class="setrow"><div><b>الصوت</b><div class="muted">الأصوات العربية في جهازك.</div></div><select data-rem-voice aria-label="الصوت">'+vs.map((v,i)=>'<option value="'+esc(v.name)+'"'+(v.name===r.voiceName||(!r.voiceName&&!i)?' selected':'')+'>'+esc(v.name)+'</option>').join('')+'</select></div>':'')+
         sw('rm-deep',!!r.deep,'نبرة أعمق','تخفض طبقة الصوت ليكون أقرب إلى صوت رجل.')+
         '<div class="row" style="margin-top:8px"><button class="btn sm" data-act="rm-say">جرّب الصوت</button></div>'})():'')+
-      '<p class="muted" style="margin:12px 0 0">'+(canSchedule()?'التذكير والتطبيق مغلق: مدعوم في هذا الجهاز.':'التذكير والتطبيق مغلق: غير مدعوم في هذا المتصفح بعد؛ يصلك ما دام التطبيق مفتوحًا أو في الخلفية.')+'</p>'+
+      '<p class="muted" style="margin:12px 0 0">'+(PUSH?pushNote():canSchedule()?'التذكير والتطبيق مغلق: مدعوم في هذا الجهاز.':'التذكير والتطبيق مغلق: غير مدعوم في هذا المتصفح بعد؛ يصلك ما دام التطبيق مفتوحًا أو في الخلفية.')+'</p>'+
       '<div class="row" style="margin-top:12px"><button class="btn" data-act="rm-test">'+ico(ICON.spark)+'جرّب تذكيرًا</button></div>':'')+
   '</div>';
 }
