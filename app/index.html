@@ -72,14 +72,17 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 .nav{position:sticky;top:0;height:100vh;padding:22px 14px;overflow:hidden;border-inline-end:1px solid var(--line);background:var(--surface);display:flex;flex-direction:column;gap:4px;z-index:5}
 .brand{display:flex;align-items:center;gap:12px;padding:0 8px 24px;min-height:62px}
 .nav .sidebtn{margin-inline-start:auto;flex:none;width:38px;height:38px;padding:0;display:grid;place-items:center;border-radius:11px;color:var(--mute)}
-.nav button span,.brand b,.brand .logo{transition:opacity .2s}
+.nav button span,.brand .bm{transition:opacity .2s}
 .nav button span{white-space:nowrap}
-.shell.mini .nav button span,.shell.mini .brand b,.shell.mini .brand .logo{opacity:0;pointer-events:none}
-.shell.mini .brand .logo,.shell.mini .brand b{display:none}
+.shell.mini .nav button span,.shell.mini .brand .bm{opacity:0;pointer-events:none}
+.shell.mini .brand .bm{display:none}
 .shell.mini .brand{gap:0;padding-inline:0}
 .shell.mini .nav .sidebtn{margin-inline:auto}
 .logo{width:18px;height:18px;flex:none}
-.brand b{font:700 36px/1 var(--f-brand);color:var(--ink);padding-top:8px}
+.brand .bm{font:700 46px/1 var(--f-brand);color:var(--ink);margin-top:8px}
+.bm{position:relative;display:inline-block;line-height:1}
+.bm>svg{position:absolute;width:.94em;height:.94em;right:-.18em;top:0;z-index:0;overflow:visible}
+.bm>span{position:relative;z-index:1}
 .nav button{position:relative;display:flex;align-items:center;gap:12px;padding:10px 14px;border:0;background:none;border-radius:12px;cursor:pointer;text-align:start;color:var(--mute);font-size:15.5px;transition:background .25s,color .25s}
 @media(hover:hover){.nav button:hover{background:var(--soft);color:var(--ink)}}
 .nav button[aria-current=page]{background:var(--navy);color:var(--on-navy);font-weight:500;box-shadow:0 8px 20px -10px var(--navy)}
@@ -168,8 +171,8 @@ label.f>span{display:block;margin-bottom:5px;font-size:13.5px;color:var(--mute)}
 .htop{display:flex;justify-content:flex-start;align-items:center;min-height:36px}
 .htop{position:absolute;top:16px;inset-inline:16px;z-index:3;pointer-events:none}.htop>*{pointer-events:auto}
 .htop .hbrand{display:none;align-items:center;gap:8px}
-.htop .hbrand .logo{width:14px;height:14px}
-.htop .hbrand b{font:700 26px/1 var(--f-brand);color:#fdf8ec;padding-top:5px}
+
+.htop .hbrand .bm{font:700 34px/1 var(--f-brand);color:#fdf8ec;margin-top:5px}
 .hicon{width:36px;height:36px;border-radius:50%;border:1px solid rgb(255 255 255/.2);background:rgb(255 255 255/.06);color:#f3dca0;display:grid;place-items:center;cursor:pointer;transition:background .2s,transform .3s var(--ease);position:absolute;top:0;inset-inline-end:0}
 @media(hover:hover){.hicon:hover{background:rgb(255 255 255/.14);transform:rotate(-15deg)}}
 .hicon svg{width:18px;height:18px}
@@ -553,10 +556,10 @@ td.c[role=button]{cursor:pointer}
 #splash{position:fixed;inset:0;z-index:300;background:#13244a;display:flex;align-items:center;justify-content:center;transition:opacity .6s ease,visibility .6s}
 #splash.out{opacity:0;visibility:hidden}
 #splash .sp{display:flex;flex-direction:column;align-items:center;gap:22px}
-#splash .spl{width:58px;height:58px;overflow:visible}
+#splash .spl{overflow:visible}
 #splash .o{fill:none;stroke:#e8ae1f;stroke-width:1.1;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1}
 #splash .i{fill:#e8ae1f;transform-box:fill-box;transform-origin:center;transform:scale(0)}
-#splash .spn{font:700 66px/1.1 var(--f-brand);color:#fff;opacity:0;transform:translateY(12px)}
+#splash .spn{font:700 96px/1 var(--f-brand);color:#fff;opacity:0;transform:translateY(12px)}
 #splash.go .spn{animation:spn .75s cubic-bezier(.2,.8,.2,1) .1s forwards}
 #splash.go .o{animation:spo .75s ease-in-out .75s forwards}
 #splash.go .i{animation:spi .5s cubic-bezier(.3,1.6,.5,1) 1.35s forwards}
@@ -601,7 +604,7 @@ td.c[role=button]{cursor:pointer}
 </style>
 </head>
 <body>
-<div id="splash" aria-hidden="true"><div class="sp"><svg class="spl" viewBox="0 0 20 20"><path class="o" pathLength="1" d="M10 1.5 18.5 10 10 18.5 1.5 10Z"/><path class="i" d="M10 6.2 13.8 10 10 13.8 6.2 10Z"/></svg><b class="spn">مسعى</b></div></div>
+<div id="splash" aria-hidden="true"><div class="sp"><b class="spn bm"><svg class="spl" viewBox="0 0 20 20"><path class="o" pathLength="1" d="M10 1.5 18.5 10 10 18.5 1.5 10Z"/><path class="i" d="M10 6.2 13.8 10 10 13.8 6.2 10Z"/></svg><span>مسعى</span></b></div></div>
 <div id="root"></div>
 <div id="toast" role="status" aria-live="polite"></div>
 
@@ -613,14 +616,16 @@ td.c[role=button]{cursor:pointer}
 const APP='مسعى';
 const KEY='masahati.v1';           // storage key kept for continuity with earlier data
 const QKEY='masaa.lastQuote',TKEY='masaa.theme';
-const LOC='ar-u-ca-gregory-nu-arab';
+const LOC='ar-u-ca-islamic-umalqura-nu-arab',GLOC='ar-u-ca-gregory-nu-arab';
 const HIJRI='ar-SA-u-ca-islamic-umalqura-nu-arab';
 const AR_DIGITS='٠١٢٣٤٥٦٧٨٩';
 const ar=x=>String(x).replace(/[0-9]/g,d=>AR_DIGITS[d]);
 const toLatin=s=>String(s).replace(/[٠-٩]/g,d=>AR_DIGITS.indexOf(d)).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d));
 
 /* Logo: a navy tile, a golden eight-pointed star, and steps rising toward a goal (the meaning of سعي). */
-const LOGO='<svg class="logo" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1.5 18.5 10 10 18.5 1.5 10Z" fill="none" stroke="#e8ae1f" stroke-width="1.6" stroke-linejoin="round"/><path d="M10 6.2 13.8 10 10 13.8 6.2 10Z" fill="#e8ae1f"/></svg>';
+/* The mark: the name, with the gold diamond set small behind its first letter (the meem). */
+const DIAMOND='<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1.5 18.5 10 10 18.5 1.5 10Z" fill="none" stroke="#e8ae1f" stroke-width="1.6" stroke-linejoin="round"/><path d="M10 6.2 13.8 10 10 13.8 6.2 10Z" fill="#e8ae1f"/></svg>';
+const MARK=()=>'<b class="bm">'+DIAMOND+'<span>'+APP+'</span></b>';
 
 
 const ico=p=>'<svg class="i" viewBox="0 0 24 24" aria-hidden="true">'+p+'</svg>';
@@ -740,8 +745,9 @@ const addMonths=(s,n)=>{const d=parse(s),day=d.getDate();d.setDate(1);d.setMonth
 const DTF={};
 const dtf=(loc,o)=>{const k=loc+JSON.stringify(o);return DTF[k]||(DTF[k]=new Intl.DateTimeFormat(loc,o))};
 const fmtDate=(s,o)=>dtf(LOC,o||{weekday:'short',day:'numeric',month:'short'}).format(parse(s));
-const monthName=s=>dtf(LOC,{month:'long'}).format(parse(s));
+const monthName=s=>HMON[hparts(s)[1]-1];
 const hijri=s=>{try{return dtf(HIJRI,{day:'numeric',month:'long',year:'numeric'}).format(parse(s))}catch(e){return ''}};
+const greg=(s,o)=>dtf(GLOC,o||{day:'numeric',month:'long',year:'numeric'}).format(parse(s));
 const toB64=buf=>{const u=new Uint8Array(buf);let s='';for(let i=0;i<u.length;i+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(s)};
 const fromB64=s=>{const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u};
 const norm=s=>String(s).replace(/[ً-ْـ]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي');
@@ -767,6 +773,14 @@ function migrate(d){
     }
     b.goals.forEach(g=>{if(!g.period){const y=String(g.year||new Date().getFullYear()+1);if(g.quarter){g.period='quarter';g.key=y+'-Q'+g.quarter}else{g.period='year';g.key=y}delete g.year;delete g.quarter}});
   }
+  b.goals.forEach(g=>{
+    if(!['month','quarter','half','year'].includes(g.period)||/^H/.test(g.key||''))return;
+    const k=String(g.key||''),y=k.slice(0,4),n=+k.slice(6)||1;
+    let st=g.period==='month'?k+'-01':g.period==='quarter'?y+'-'+pad((n-1)*3+1)+'-01':g.period==='half'?y+'-'+pad((n-1)*6+1)+'-01':y+'-01-01';
+    const s0=b.settings.start||'2026-12-10';if(!/^\d{4}-\d\d-\d\d$/.test(st)||st<s0)st=s0;
+    const [hy,hm]=(()=>{const ps=HPF.formatToParts(new Date(st+'T00:00:00')),gp=t=>parseInt(ps.find(x=>x.type===t).value,10);return [gp('year'),gp('month')]})();
+    g.key=g.period==='month'?'H'+hy+'-'+pad(hm):g.period==='quarter'?'H'+hy+'-Q'+(Math.floor((hm-1)/3)+1):g.period==='half'?'H'+hy+'-H'+(hm<=6?1:2):'H'+hy;
+  });
   b.goals.forEach(g=>{if(g.target==null)g.target=null;if(g.unit==null)g.unit='';if(g.progress==null)g.progress=g.done&&g.target?g.target:0});
   if(!b.reviews||typeof b.reviews!=='object')b.reviews={};
   if(!Array.isArray(b.plans))b.plans=[];
@@ -850,60 +864,81 @@ const SFX={
 
 /* ===================== periods ===================== */
 const weekKey=ds=>{const d=parse(ds),diff=(d.getDay()-state.settings.weekStart+7)%7;d.setDate(d.getDate()-diff);return ymd(d)};
+/* Hijri date parts of a day, and the first day of a Hijri month. Keys: month H1448-07, quarter H1448-Q3, half H1448-H2, year H1448. */
+const HPF=new Intl.DateTimeFormat('en-u-ca-islamic-umalqura',{day:'numeric',month:'numeric',year:'numeric'}),HC={},HS={};
+function hparts(ds){
+  if(HC[ds])return HC[ds];
+  const ps=HPF.formatToParts(parse(ds)),g=t=>parseInt((ps.find(x=>x.type===t)||{}).value,10);
+  return HC[ds]=[g('year'),g('month'),g('day')];
+}
+function hstart(y,m){
+  const k=y+'-'+m;if(HS[k])return HS[k];
+  let d=addDays('2026-12-10',Math.round(((y-1448)*12+(m-7))*29.5306));
+  for(let i=0;i<8;i++){const [hy,hm,hd]=hparts(d),dm=(y-hy)*12+(m-hm);if(!dm){d=addDays(d,1-hd);break}d=addDays(d,dm>0?31-hd:-hd)}
+  return HS[k]=d;
+}
+const hidx=k=>{const y=+k.slice(1,5),m=+k.slice(6,8);return y*12+m-1};
+const hmk=i=>'H'+Math.floor(i/12)+'-'+pad(i%12+1);
+const HMON=['محرم','صفر','ربيع الأول','ربيع الآخر','جمادى الأولى','جمادى الآخرة','رجب','شعبان','رمضان','شوال','ذو القعدة','ذو الحجة'];
 function keyFor(p,ds){
-  const y=ds.slice(0,4),m=+ds.slice(5,7);
+  if(p==='day')return ds;
+  if(p==='week')return weekKey(ds);
+  const [y,m]=hparts(ds);
   switch(p){
-    case 'day':return ds;
-    case 'week':return weekKey(ds);
-    case 'month':return ds.slice(0,7);
-    case 'quarter':return y+'-Q'+(Math.floor((m-1)/3)+1);
-    case 'half':return y+'-H'+(m<=6?1:2);
-    default:return y;
+    case 'month':return 'H'+y+'-'+pad(m);
+    case 'quarter':return 'H'+y+'-Q'+(Math.floor((m-1)/3)+1);
+    case 'half':return 'H'+y+'-H'+(m<=6?1:2);
+    default:return 'H'+y;
   }
 }
 function startOf(p,k){
+  if(p==='day'||p==='week')return k;
+  const y=+k.slice(1,5);
   switch(p){
-    case 'day':case 'week':return k;
-    case 'month':return k+'-01';
-    case 'quarter':return k.slice(0,4)+'-'+pad((+k.slice(6)-1)*3+1)+'-01';
-    case 'half':return k.slice(0,4)+'-'+pad((+k.slice(6)-1)*6+1)+'-01';
-    default:return k+'-01-01';
+    case 'month':return hstart(y,+k.slice(6,8));
+    case 'quarter':return hstart(y,(+k.slice(7)-1)*3+1);
+    case 'half':return hstart(y,(+k.slice(7)-1)*6+1);
+    default:return hstart(y,1);
   }
 }
 const STEP={day:[1,0],week:[7,0],month:[0,1],quarter:[0,3],half:[0,6],year:[0,12]};
-const shiftKey=(p,k,n)=>{const s=startOf(p,k),[d,m]=STEP[p];return keyFor(p,d?addDays(s,d*n):addMonths(s,m*n))};
+const hAddMonths=(ds,n)=>{const [y,m]=hparts(ds);const i=y*12+m-1+n;return hstart(Math.floor(i/12),i%12+1)};
+const shiftKey=(p,k,n)=>{const s=startOf(p,k),[d,m]=STEP[p];return keyFor(p,d?addDays(s,d*n):hAddMonths(s,m*n))};
+/* «مسعى» starts on 1 Rajab 1448: nothing is scheduled, reminded or counted before it. */
+const START=()=>state.settings.start||'2026-12-10';
 const endOf=(p,k)=>addDays(startOf(p,shiftKey(p,k,1)),-1);
 const anchorOf=(p,k)=>p==='week'?addDays(k,3):startOf(p,k);
-const isNow=(p,k)=>keyFor(p,today())===k;
+const isNow=(p,k)=>keyFor(p,nowOrStart())===k;
+const nowOrStart=()=>today()<START()?START():today();
 function plabel(p,k){
-  const y=ar(k.slice(0,4));
+  const y=ar(k.slice(1,5))+'هـ';
   switch(p){
     case 'day':return fmtDate(k,{weekday:'long',day:'numeric',month:'long'});
-    case 'week':return fmtDate(k,{day:'numeric',month:'short'})+' – '+fmtDate(addDays(k,6),{day:'numeric',month:'short'});
-    case 'month':return dtf(LOC,{month:'long',year:'numeric'}).format(parse(startOf(p,k)));
-    case 'quarter':return 'الربع '+ORD[+k.slice(6)-1]+' '+y;
-    case 'half':return 'النصف '+ORD[+k.slice(6)-1]+' '+y;
+    case 'week':return fmtDate(k,{day:'numeric',month:'long'})+' – '+fmtDate(addDays(k,6),{day:'numeric',month:'long'});
+    case 'month':return HMON[+k.slice(6,8)-1]+' '+y;
+    case 'quarter':return 'الربع '+ORD[+k.slice(7)-1]+' '+y;
+    case 'half':return 'النصف '+ORD[+k.slice(7)-1]+' '+y;
     default:return 'سنة '+y;
   }
 }
 const stripDay=s=>s.replace(/^[\d٠-٩]+\s*/,'');
 function psub(p,k){
   switch(p){
-    case 'day':return hijri(k);
-    case 'week':return 'أسبوع من سنة '+ar(k.slice(0,4));
-    case 'month':return stripDay(hijri(startOf(p,k)))+' – '+stripDay(hijri(endOf(p,k)));
+    case 'day':return greg(k);
+    case 'week':return greg(k,{day:'numeric',month:'short'})+' – '+greg(addDays(k,6),{day:'numeric',month:'short',year:'numeric'});
+    case 'month':return 'من '+greg(startOf(p,k),{day:'numeric',month:'long'})+' إلى '+greg(endOf(p,k),{day:'numeric',month:'long',year:'numeric'});
     case 'quarter':case 'half':return 'من '+monthName(startOf(p,k))+' إلى '+monthName(endOf(p,k));
-    default:return 'من يناير إلى ديسمبر';
+    default:return 'من محرم إلى ذي الحجة';
   }
 }
 function shortLabel(p,k){
   if(p==='month')return monthName(startOf(p,k));
-  if(p==='week')return fmtDate(k,{day:'numeric'})+'–'+fmtDate(addDays(k,6),{day:'numeric',month:'short'});
+  if(p==='week')return fmtDate(k,{day:'numeric'})+'–'+fmtDate(addDays(k,6),{day:'numeric',month:'long'});
   return fmtDate(k,{weekday:'long'});
 }
 function children(p,k){
   const s=startOf(p,k);
-  if(p==='year'||p==='half'||p==='quarter'){const n={year:12,half:6,quarter:3}[p];return Array.from({length:n},(_,i)=>['month',keyFor('month',addMonths(s,i))])}
+  if(p==='year'||p==='half'||p==='quarter'){const n={year:12,half:6,quarter:3}[p],i0=hidx(keyFor('month',s));return Array.from({length:n},(_,i)=>['month',hmk(i0+i)])}
   if(p==='month'){const out=[],e=endOf(p,k);let w=weekKey(s);while(w<=e){if(keyFor('month',addDays(w,3))===k)out.push(['week',w]);w=addDays(w,7)}return out}
   if(p==='week')return Array.from({length:7},(_,i)=>['day',addDays(k,i)]);
   return [];
@@ -1093,19 +1128,23 @@ function stat(icon,label,v,of){
   const pc=of?Math.round(v/of*100):0;
   return '<div class="stat"><span class="sl">'+ico(icon)+label+'</span><b>'+ar(v)+(of!=null?'<small> من '+ar(of)+'</small>':'')+'</b>'+(of!=null?'<div class="bar thin"><i style="width:'+pc+'%"></i></div>':'')+'</div>';
 }
+function startPanel(){
+  const s=START(),n=Math.round((parse(s)-parse(today()))/864e5);
+  return '<div class="panel" style="margin-top:14px"><h3>يبدأ «مسعى» '+(n===1?'غدًا':'بعد '+ar(n)+' '+(n===2?'يومين':n<=10?'أيام':'يومًا'))+'</h3><p style="margin:6px 0 0">'+fmtDate(s,{weekday:'long',day:'numeric',month:'long',year:'numeric'})+'، الموافق '+greg(s)+'. جهّز جداولك وأهدافك حتى ذلك اليوم؛ فمنه يبدأ الجدول والتذكيرات والأهداف.</p></div>';
+}
 function viewToday(){
   const t=today(),wk=weekKey(t),dg=goalsOf('week',wk),tp=planFor(wdOf(t)),items=dayItems(tp),log=state.planLog[t]||{},dn=items.filter(x=>(log.done||{})[x.id]).length;
   const half=(icon,label,v,of)=>'<div class="half"><span class="sl">'+ico(icon)+label+'</span><b>'+ar(v)+'<small> من '+ar(of)+'</small></b><div class="bar thin"><i style="width:'+(of?Math.round(v/of*100):0)+'%"></i></div></div>';
   return banner()+syncBanner()+
-  '<section class="hero">'+'<div class="htop"><div class="hbrand">'+LOGO+'<b>'+APP+'</b></div><button class="hicon" data-act="theme" aria-label="تبديل المظهر">'+ico(isDark()?ICON.sun:ICON.moon)+'</button></div>'+
+  '<section class="hero">'+'<div class="htop"><div class="hbrand">'+MARK()+'</div><button class="hicon" data-act="theme" aria-label="تبديل المظهر">'+ico(isDark()?ICON.sun:ICON.moon)+'</button></div>'+
   '<div class="quote" id="quote">'+quoteHTML()+'</div>'+
-  '<div class="hfoot"><div class="hdate"><b><bdi>'+fmtDate(t,{weekday:'long',day:'numeric',month:'long',year:'numeric'})+'</bdi></b><span class="sep"></span><bdi>'+hijri(t)+'</bdi></div><button class="qbtn" data-act="next-quote">'+ico(ICON.refresh)+'عبارة أخرى</button></div></section>'+
-  '<div class="stats two"><div class="stat wide">'+half(ICON.goals,'أهداف الأسبوع',dg.filter(g=>g.done).length,dg.length)+half(ICON.schedule,'جدول اليوم',dn,items.length)+'</div>'+
-    stat(ICON.projects,'مشاريع نشطة',state.projects.filter(p=>p.status==='active').length,null)+'</div>'+
-  todaySchedule(tp,items,log)+weekGrid()+
+  '<div class="hfoot"><div class="hdate"><b><bdi>'+fmtDate(t,{weekday:'long',day:'numeric',month:'long',year:'numeric'})+'</bdi></b><span class="sep"></span><bdi>'+greg(t)+'</bdi></div><button class="qbtn" data-act="next-quote">'+ico(ICON.refresh)+'عبارة أخرى</button></div></section>'+
+  (t<START()?'':'<div class="stats two"><div class="stat wide">'+half(ICON.goals,'أهداف الأسبوع',dg.filter(g=>g.done).length,dg.length)+half(ICON.schedule,'جدول اليوم',dn,items.length)+'</div>'+
+    stat(ICON.projects,'مشاريع نشطة',state.projects.filter(p=>p.status==='active').length,null)+'</div>')+
+  (t<START()?startPanel():todaySchedule(tp,items,log)+weekGrid()+
   '<h2 class="sec">أهداف الأسبوع<span class="n">'+ar(dg.filter(g=>g.done).length)+' من '+ar(dg.length)+'</span></h2>'+
   '<div class="panel">'+goalsBlock('week',wk,{empty:'<p style="margin-top:0">ما أهمّ ما تريد تحقيقه هذا الأسبوع؟</p>'})+'</div>'+
-  reviewBlock('day',t);
+  reviewBlock('day',t));
 }
 /* What a day holds: its timetable, or, before the timetable is laid out, the tasks of its time distribution. */
 /* A task switched off with «hide» stays in the time distribution only: it is not ticked on Today nor shown in the week grid. */
@@ -1175,14 +1214,14 @@ function weekGrid(wk,head){
   if(!rows.length)return '';
   rows.sort((a,b)=>a.first-b.first);
   const cell=(ids,d)=>{
-    if(!ids.length)return '<td class="c off" title="ليست في هذا اليوم"><i></i></td>';
+    if(!ids.length||d.ds<START())return '<td class="c off" title="'+(ids.length?'قبل بداية «مسعى»':'ليست في هذا اليوم')+'"><i></i></td>';
     const dn=ids.filter(id=>((state.planLog[d.ds]||{}).done||{})[id]).length,full=dn===ids.length;
     const st=full?'ok':d.ds>t?'up':dn?'part':d.ds<t?'miss':'up';
     const act=d.ds<=t?' role="button" tabindex="0" data-act="wk-toggle" data-d="'+d.ds+'" data-ids="'+ids.join(',')+'"':'';
     return '<td class="c '+st+(d.ds===t?' now':'')+'"'+act+'><i>'+(full?ico(ICK):st==='part'?ar(dn):'')+'</i></td>';
   };
   return (head===''?'':'<h2 class="sec">'+(head||'أسبوعك')+'</h2>')+'<div class="panel wgrid-box"><div class="wgrid-wrap"><table class="wgrid"><thead><tr><th></th>'+
-    days.map(d=>'<th class="'+(d.ds===t?'now':'')+'"><b>'+DSHORT[d.wd]+'</b><small>'+ar(+d.ds.slice(8))+'</small></th>').join('')+'</tr></thead><tbody>'+
+    days.map(d=>'<th class="'+(d.ds===t?'now':'')+'"><b>'+DSHORT[d.wd]+'</b><small>'+ar(hparts(d.ds)[2])+'</small></th>').join('')+'</tr></thead><tbody>'+
     rows.map(r=>'<tr><th scope="row" title="'+esc(r.title)+'" style="--c:'+colA(r.areaId)+'"><span>'+esc(r.title)+'</span></th>'+r.cells.map((ids,i)=>cell(ids,days[i])).join('')+'</tr>').join('')+
     '</tbody></table></div><div class="wlegend"><span><i class="c ok"></i>أُنجزت</span><span><i class="c miss"></i>لم تُنجز</span><span><i class="c off"></i>ليست في ذلك اليوم</span></div></div>';
 }
@@ -1216,7 +1255,7 @@ function viewProject(){
 }
 
 function viewGoals(){
-  const p=ui.gp;if(!ui.gk)ui.gk=keyFor(p,today());
+  const p=ui.gp;if(!ui.gk)ui.gk=keyFor(p,nowOrStart());
   const k=ui.gk,gs=goalsOf(p,k),anchor=anchorOf(p,k);
   const parents=PERIODS.slice(PERIODS.indexOf(p)+1).map(pp=>[pp,keyFor(pp,anchor)]).map(([pp,kk])=>[pp,kk,goalsOf(pp,kk)]).filter(x=>x[2].length);
   const kids=p==='week'?[]:children(p,k);
@@ -1531,7 +1570,7 @@ function sAddUpdate(box,changed){
 const HIST_PAGE=30;
 function historyDays(){
   const t=today(),set=new Set([t]);
-  const add=d=>{if(d&&/^\d{4}-\d\d-\d\d$/.test(d)&&d<=t)set.add(d)};
+  const add=d=>{if(d&&/^\d{4}-\d\d-\d\d$/.test(d)&&d<=t&&d>=START())set.add(d)};
   state.goals.forEach(g=>{if(g.period==='day')add(g.key)});
   Object.keys(state.reviews).forEach(k=>{const r=state.reviews[k];if(k.startsWith('day:')&&r&&(r.score||(r.text||'').trim()))add(k.slice(4))});
   Object.keys(state.planLog).forEach(d=>{const l=state.planLog[d]||{};if(Object.keys(l.done||{}).length||Object.keys(l.notes||{}).length)add(d)});
@@ -1575,7 +1614,7 @@ function dayCard(ds){
       reviewBlock('day',ds)+'</div>';
   }
   return '<div class="hday sub'+(open?' open':'')+'"><div class="hhead" role="button" tabindex="0" aria-expanded="'+open+'" data-act="h-day" data-v="'+ds+'">'+
-    '<div class="hdt"><b>'+(isT?'اليوم، ':'')+fmtDate(ds,{weekday:'long',day:'numeric',month:'long'})+'</b><span class="muted">'+hijri(ds)+'</span></div>'+
+    '<div class="hdt"><b>'+(isT?'اليوم، ':'')+fmtDate(ds,{weekday:'long',day:'numeric',month:'long'})+'</b><span class="muted">'+greg(ds)+'</span></div>'+
     stars5(s.rev.score)+'<span class="hchev">'+ico(ICON.next)+'</span>'+
     '<div class="hpills">'+(pills.join('')||'<span class="muted">لا شيء مسجّل</span>')+'</div></div>'+body+'</div>';
 }
@@ -1591,7 +1630,7 @@ function historyWeeks(){
   historyDays().forEach(d=>set.add(weekKey(d)));
   Object.keys(state.reviews).forEach(k=>{if(k.startsWith('week:'))set.add(k.slice(5))});
   state.goals.forEach(g=>{if(g.period==='week')set.add(g.key)});
-  return [...set].filter(w=>/^\d{4}-\d\d-\d\d$/.test(w)&&w<=cur).sort().reverse();
+  return [...set].filter(w=>/^\d{4}-\d\d-\d\d$/.test(w)&&w<=cur&&w>=weekKey(START())).sort().reverse();
 }
 function weekCard(wk){
   const open=ui.hOpen===wk,isT=wk===weekKey(today()),st=weekStats(wk),gs=goalsOf('week',wk),rev=state.reviews['week:'+wk]||{};
@@ -1622,7 +1661,7 @@ function viewHistory(){
   const sc=last.map(d=>(state.reviews['day:'+d]||{}).score).filter(Boolean);
   const avg=sc.length?Math.round(sc.reduce((a,b)=>a+b,0)/sc.length*10)/10:0;
   let out='',month='';
-  shown.forEach(w=>{const m=addDays(w,3).slice(0,7);if(m!==month){month=m;out+='<h2 class="sec">'+dtf(LOC,{month:'long',year:'numeric'}).format(parse(m+'-01'))+'</h2>'}out+=weekCard(w)});
+  shown.forEach(w=>{const m=keyFor('month',addDays(w,3));if(m!==month){month=m;out+='<h2 class="sec">'+plabel('month',m)+'</h2>'}out+=weekCard(w)});
   return '<div class="top"><div><h1>السجل</h1><div class="sub">ما عملته أسبوعًا بأسبوع</div></div></div>'+
     '<div class="stats"><div class="stat"><span class="sl">'+ico(ICON.history)+'أيام مسجّلة</span><b>'+ar(last.length)+'</b><span class="muted">آخر ٣٠ يومًا</span></div>'+
     '<div class="stat"><span class="sl">'+ico(ICON.goals)+'أهداف منجزة</span><b>'+ar(wg.filter(g=>g.done).length)+'<small> من '+ar(wg.length)+'</small></b><span class="muted">آخر ٤ أسابيع</span></div>'+
@@ -1924,6 +1963,7 @@ const remSel=(b,attr)=>'<select '+attr+' aria-label="التذكير">'+Object.en
 const endSel=(b,attr)=>'<select '+attr+' aria-label="عند النهاية"><option value="0">لا شيء عند نهايتها</option><option value="1"'+(remOf(b).e?' selected':'')+'>اسألني عند نهايتها إن لم أنجزها</option></select>';
 function remindItems(ds,live){
   const r=rset(),out=[],p=planFor(wdOf(ds));
+  if(ds<START())return out;
   if(p&&p.blocks.length)sortB(p.blocks).forEach(b=>{
     const m=remOf(b),st=atOf(ds,b.start),d=durOf(b),vs=vslug(b.title);
     if(m.s>0)out.push({at:st-m.s*6e4,tag:'p:'+ds+':'+b.id,title:'بعد '+(BEFORE[m.s].replace('قبلها ب','').trim())+': '+b.title,body:pick(PREW),vo:['p-'+vs].concat(vs==='sleep'?[]:['pt-'+rn(5)])});
@@ -2128,7 +2168,7 @@ function start(){
   pickQuote();applyTheme();
   setTimeout(()=>{if(!sync.started)seedApply()},8000);
   let mini=false;try{mini=localStorage.getItem(SIDEKEY)==='1'}catch(e){}
-  $('#root').innerHTML='<div class="shell'+(mini?' mini':'')+'"><nav class="nav" aria-label="التنقل"><div class="brand">'+LOGO+'<b>'+APP+'</b><button class="sidebtn" data-act="side" aria-label="طيّ الشريط" title="طيّ الشريط">'+ico(ICON.panel)+'</button></div>'+
+  $('#root').innerHTML='<div class="shell'+(mini?' mini':'')+'"><nav class="nav" aria-label="التنقل"><div class="brand">'+MARK()+'<button class="sidebtn" data-act="side" aria-label="طيّ الشريط" title="طيّ الشريط">'+ico(ICON.panel)+'</button></div>'+
     NAV.map(([k,l])=>'<button data-act="nav" data-v="'+k+'" title="'+l+'">'+ico(ICON[k])+'<span>'+l+'</span></button>').join('')+
     '<button class="themebtn" data-act="theme">'+ico(ICON.moon)+'<span>تبديل المظهر</span></button>'+
     '</nav><main id="main"></main></div><input type="file" id="file" accept=".json,application/json" hidden>';
@@ -2450,9 +2490,9 @@ document.addEventListener('click',e=>{
     case 'toggle-goal':toggleGoal(id);break;
     case 'g-inc':stepGoal(id,1);break;
     case 'g-dec':stepGoal(id,-1);break;
-    case 'gperiod':{const anchor=ui.gk?anchorOf(ui.gp,ui.gk):today();ui.gp=v;ui.gk=keyFor(v,anchor);render();break}
-    case 'gshift':ui.gk=shiftKey(ui.gp,ui.gk,+v);render();break;
-    case 'gnow':ui.gk=keyFor(ui.gp,today());render();break;
+    case 'gperiod':{let anchor=ui.gk?anchorOf(ui.gp,ui.gk):nowOrStart();if(anchor<START())anchor=START();ui.gp=v;ui.gk=keyFor(v,anchor);render();break}
+    case 'gshift':{const nk=shiftKey(ui.gp,ui.gk,+v);if(endOf(ui.gp,nk)<START()){toast('يبدأ «مسعى» من '+fmtDate(START(),{day:'numeric',month:'long',year:'numeric'}));break}ui.gk=nk;render();break}
+    case 'gnow':ui.gk=keyFor(ui.gp,nowOrStart());render();break;
     case 'goto-period':if(el.dataset.p==='day')break;SFX.nav();{const same=ui.view==='goals';if(!same)stash();ui.view='goals';ui.gp=el.dataset.p;ui.gk=el.dataset.k;render(!same);scrollTo(0,0)}break;
     case 'next-quote':nextQuote(el);break;
     case 'theme':SFX.tap();setTheme(isDark()?'light':'dark');break;
@@ -2513,6 +2553,7 @@ document.addEventListener('change',e=>{
     state.settings.weekStart=+t.value;
     state.goals.forEach(g=>{if(g.period==='week')g.key=keyFor('week',addDays(g.key,3))});
     if(ui.gp==='week'&&ui.gk)ui.gk=keyFor('week',addDays(ui.gk,3));
+    if(ui.gp!=='week'&&ui.gk&&!/^H\d{4}/.test(ui.gk))ui.gk=null;
     save();toast('تم التحديث');
   }
   else if(t.closest('[data-sadd]')){const box=t.closest('[data-sadd]');if(t.name==='area'){box.dataset.touched='1';SFX.tap()}else sAddUpdate(box,t.name)}
@@ -2550,7 +2591,7 @@ matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{if(sta
 
 /* ===================== boot ===================== */
 function showLock(rec){
-  $('#root').innerHTML='<div class="lock"><div class="lockbox" id="lockform"><div class="brand">'+LOGO+'<b>'+APP+'</b></div><div class="muted">بياناتك مشفّرة. اكتب كلمة السر لفتحها.</div><input type="password" id="lpw" autocomplete="current-password" placeholder="كلمة السر" aria-label="كلمة السر"><div class="err" id="lerr" role="alert"></div><button class="btn primary" type="button" id="lgo">فتح</button></div></div>';
+  $('#root').innerHTML='<div class="lock"><div class="lockbox" id="lockform"><div class="brand">'+MARK()+'</div><div class="muted">بياناتك مشفّرة. اكتب كلمة السر لفتحها.</div><input type="password" id="lpw" autocomplete="current-password" placeholder="كلمة السر" aria-label="كلمة السر"><div class="err" id="lerr" role="alert"></div><button class="btn primary" type="button" id="lgo">فتح</button></div></div>';
   const form=$('#lockform');
   const open=async()=>{
     const b=$('#lgo');if(b.disabled)return;b.disabled=true;$('#lerr').textContent='';
