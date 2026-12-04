@@ -405,6 +405,14 @@ p.mi{display:flex;gap:6px}
 .dur{display:inline-flex;align-items:center;gap:4px;font-weight:500;color:var(--ink)}
 .nowtag{padding:0 9px;border-radius:99px;background:var(--navy);color:var(--on-navy);font-size:11.5px;font-weight:700}
 .sblock.now{outline:2px solid var(--gold);outline-offset:-1px}
+.sblock.pray{padding:7px 14px;background:transparent;border-style:dashed;border-inline-start:4px solid var(--gold)}
+.sblock.pray .ttl{font-size:14px}
+.sblock.prow{align-items:flex-start}
+.prs{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.prc{display:flex;flex-direction:column;align-items:center;min-width:52px;padding:5px 8px;border:1px solid var(--frame);border-radius:10px;background:none;color:var(--ink);cursor:pointer;font:inherit;line-height:1.35;transition:background .2s,border-color .2s}
+.prc b{font-size:13px;font-weight:500}.prc small{font-size:11.5px;color:var(--mute)}
+.prc.next{border-color:var(--gold)}
+.prc.on{background:color-mix(in srgb,var(--check) 14%,transparent);border-color:color-mix(in srgb,var(--check) 55%,transparent)}
 .ovl{color:var(--danger);font-weight:500}
 .sgap{display:flex;align-items:center;gap:10px;font-size:12.5px;color:var(--mute)}
 .sgap::before,.sgap::after{content:"";flex:1;border-top:1px dashed var(--frame)}
@@ -1101,7 +1109,41 @@ function viewToday(){
 }
 /* What a day holds: its timetable, or, before the timetable is laid out, the tasks of its time distribution. */
 /* A task switched off with «hide» stays in the time distribution only: it is not ticked on Today nor shown in the week grid. */
-const looseOf=p=>p.dist.filter(d=>!d.hide&&!p.blocks.some(b=>linkOf(p,b)===d));
+/* Prayer times follow the adhan in Istanbul, worked out for each date (an astronomical estimate in the
+   Diyanet manner: dawn at 18°, night at 17°, Asr at one shadow length, with its usual minute offsets),
+   so they move with the seasons by themselves. A day's prayers are its «الصلوات» task. */
+const PRAY=[['fajr','الفجر'],['dhuhr','الظهر'],['asr','العصر'],['maghrib','المغرب'],['isha','العشاء']];
+const PLAT=41.0082,PLON=28.9784,PTZ=3;
+function prayerTimes(ds){
+  const d=parse(ds),n=Math.round((d-new Date(d.getFullYear(),0,1))/864e5)+1,g=2*Math.PI/365*(n-1),R=Math.PI/180;
+  const eot=229.18*(0.000075+0.001868*Math.cos(g)-0.032077*Math.sin(g)-0.014615*Math.cos(2*g)-0.040849*Math.sin(2*g));
+  const dec=0.006918-0.399912*Math.cos(g)+0.070257*Math.sin(g)-0.006758*Math.cos(2*g)+0.000907*Math.sin(2*g)-0.002697*Math.cos(3*g)+0.00148*Math.sin(3*g);
+  const noon=720-4*PLON-eot+PTZ*60,lat=PLAT*R;
+  const ha=a=>Math.acos((Math.sin(a*R)-Math.sin(lat)*Math.sin(dec))/(Math.cos(lat)*Math.cos(dec)))/R*4;
+  const asrAlt=Math.atan(1/(1+Math.tan(Math.abs(lat-dec))))/R;
+  const hm=m=>fromMin(((Math.round(m)%1440)+1440)%1440);
+  return {fajr:hm(noon-ha(-18)),dhuhr:hm(noon+5),asr:hm(noon+ha(asrAlt)+4),maghrib:hm(noon+ha(-0.833)+7),isha:hm(noon+ha(-17))};
+}
+const prayDist=p=>p&&p.dist.find(d=>!d.hide&&/صلوات|صلاه/.test(norm(d.title)));
+const nextDateOf=wd=>{let ds=today();for(let i=0;i<7&&wdOf(ds)!==wd;i++)ds=addDays(ds,1);return ds};
+function prayRows(p){
+  const ds=nextDateOf(p.days.length?p.days.includes(wdOf(today()))?wdOf(today()):p.days[0]:wdOf(today())),pt=prayerTimes(ds);
+  return PRAY.map(([k,l])=>({k,l,start:pt[k]}));
+}
+function prayGroup(ds,p,log){
+  const d=prayDist(p);if(!d)return '';
+  const done=log.done||{},pt=prayerTimes(ds),nowM=new Date().getHours()*60+new Date().getMinutes();
+  const all=!!done[d.id],on=k=>all||!!done['pr-'+k];
+  const nxt=ds===today()?(PRAY.find(([k])=>toMin(pt[k])>nowM&&!on(k))||[])[0]:null;
+  const cnt=PRAY.filter(([k])=>on(k)).length;
+  return '<ul class="slist"><li class="sblock prow'+(all?' done':'')+(ui.just===d.id?' pop':'')+'" style="--c:'+colA(d.areaId)+'">'+
+    '<button class="chk" data-act="pr-all" data-id="'+d.id+'" aria-label="'+(all?'إلغاء الإنجاز':'صلّيتها كلها')+'"></button>'+
+    '<div class="stime"><b>'+ar(cnt)+' من ٥</b><span>صلوات</span></div>'+
+    '<div class="sbody"><div class="ttl">الصلوات</div><div class="prs">'+PRAY.map(([k,l])=>
+      '<button class="prc'+(on(k)?' on':'')+(k===nxt?' next':'')+'" data-act="pr-tog" data-v="'+k+'" data-id="'+d.id+'" aria-pressed="'+on(k)+'"><b>'+l+'</b><small>'+fmtTime(pt[k])+'</small></button>').join('')+
+    '</div></div></li></ul>';
+}
+const looseOf=p=>p.dist.filter(d=>!d.hide&&!p.blocks.some(b=>linkOf(p,b)===d)&&d!==prayDist(p));
 const shownBlocks=p=>p.blocks.filter(b=>{const d=linkOf(p,b);return !(d&&d.hide)});
 const dayItems=p=>p?sortB(shownBlocks(p)).concat(looseOf(p)):[];
 function todaySchedule(tp,items,log){
@@ -1112,7 +1154,7 @@ function todaySchedule(tp,items,log){
   if(!items.length)return head+'<div class="empty">جدول «'+esc(tp.name)+'» فارغ. <a href="#" class="lnk" data-act="pl-go" data-id="'+tp.id+'">ابدأ بتوزيع وقتك</a></div>';
   const loose=looseOf(tp);
   const shown=shownBlocks(tp);
-  return head+(shown.length?blockList(shown,{live:true,log:{done,notes:log.notes||{}}}):'')+
+  return head+prayGroup(today(),tp,log)+(shown.length?blockList(shown,{live:true,log:{done,notes:log.notes||{}}}):'')+
     (loose.length?(shown.length?'<div class="loosehd">بلا وقت محدد</div>':'')+'<ul class="slist">'+loose.map(d=>'<li class="sblock'+(done[d.id]?' done':'')+(ui.just===d.id?' pop':'')+'" style="--c:'+colA(d.areaId)+'"><button class="chk" data-act="td-toggle" data-id="'+d.id+'" aria-label="'+(done[d.id]?'إلغاء الإنجاز':'إنجاز')+'"></button>'+
     '<div class="stime"><b>'+fmtDur(d.min)+'</b></div><div class="sbody"><div class="ttl">'+esc(d.title)+'</div><div class="meta">'+achip(d.areaId)+'</div></div></li>').join('')+'</ul>'+
     '<div class="muted" style="margin-top:8px">'+(shown.length?'':'لم تُرتَّب أوقاتها بعد. ')+'<a href="#" class="lnk" data-act="pl-go" data-id="'+tp.id+'" data-v="plan">حدّد أوقاتها في الجدول</a></div>':'');
@@ -1274,12 +1316,16 @@ function blockRow(b,o){
 function blockList(blocks,o={}){
   const l=sortB(blocks),ov=overlaps(l),now=o.live?nowId(l):null,log=o.log||{done:{},notes:{}};
   let out='',prevEnd=null;
+  const pr=o.pray&&prayDist(o.pray)?prayRows(o.pray):[];
+  const prRow=x=>'<li class="sblock pray"><div class="stime"><b>'+fmtTime(x.start)+'</b><span>الأذان</span></div><div class="sbody"><div class="ttl">صلاة '+x.l+'</div>'+(x.k==='fajr'?'<div class="meta"><span class="muted">أوقات الصلاة تتبع الأذان في إسطنبول تلقائيًا</span></div>':'')+'</div></li>';
   l.forEach(b=>{
     const s=toMin(b.start);
+    while(pr.length&&toMin(pr[0].start)<s)out+=prRow(pr.shift());
     if(prevEnd!=null&&s-prevEnd>=5)out+='<li class="sgap">وقت فارغ: '+fmtDur(s-prevEnd)+'</li>';
     out+=blockRow(b,{live:o.live,now:now===b.id,ovl:ov.has(b.id),done:!!log.done[b.id],note:o.live?log.notes[b.id]:b.notes});
     prevEnd=Math.max(prevEnd||0,s+durOf(b));
   });
+  pr.forEach(x=>out+=prRow(x));
   return '<ul class="slist">'+out+'</ul>';
 }
 function weekStrip(){
@@ -1360,7 +1406,7 @@ function planView(p){
       '<div class="f" style="margin:10px 0 0"><span class="flbl">القسم</span>'+areaPick('')+'</div>'+
       '<div class="sact"><button class="btn primary" data-act="pb-add">'+ico(ICON.plus)+'أضف إلى الجدول</button></div></div>'+
     '<h2 class="sec">الجدول<span class="n">'+(p.blocks.length?fmtDur(bt)+' من ٢٤ ساعة':'فارغ')+'</span></h2>'+
-    (p.blocks.length?blockList(p.blocks):'<div class="empty">لا مهام في الجدول بعد.</div>');
+    (p.blocks.length?blockList(p.blocks,{pray:p}):'<div class="empty">لا مهام في الجدول بعد.</div>');
 }
 /* ---------- actions ---------- */
 const curPlan=()=>plan(ui.planId);
@@ -1857,6 +1903,7 @@ function viewSettings(){
 const PREW=['استعدّ الآن: أغلق ما يشغلك، وجهّز مكانك.','دقائق وتبدأ. ضع هاتفك بعيدًا عنك.','الاستعداد نصف الإنجاز، فجهّز نفسك.','لا تدخل وقتك متأخرًا؛ الدقائق الأولى تصنع ما بعدها.','رتّب ما تحتاجه الآن، لتبدأ في وقتك تمامًا.','اجمع همّتك، فالوقت يقترب.'];
 const MOTIV=['ابدأ الآن، لا بعد قليل.','الآن وقت العمل، لا وقت التفكير فيه.','لا تنتظر الحماسة؛ ابدأ، وهي تلحق بك.','هذه الساعة لن تعود، فاملأها بما ينفعك.','قال ﷺ: «احرص على ما ينفعك، واستعن بالله، ولا تعجز».','من جدّ وجد، ومن زرع حصد.','وقتك عمرك، فلا تهدره.','خطوة صادقة الآن خير من ألف نيّة مؤجلة.','أنت لا تؤدّي مهمة فحسب، أنت تبني نفسك.','كن اليوم أفضل منك أمس.'];
 const MIDW=['اصبر، فما بقي أقل مما مضى.','لا تلتفت إلى الهاتف؛ الملهيات تسرق عمرك دقيقة بعد دقيقة.','أنت في منتصف الطريق، والتوقف الآن خسارة لما بذلت.','﴿وَاصْبِرْ وَمَا صَبْرُكَ إِلَّا بِاللَّهِ﴾','التعب يزول، ويبقى الإنجاز.','اثبت مكانك؛ ساعة تركيز خير من يوم تشتت.','إن شعرت بالملل فاعلم أنك تتقدم؛ أكمل.','ما زلت قادرًا، فأكمل كما بدأت.','«إن الله يحب إذا عمل أحدكم عملًا أن يتقنه».','كل دقيقة صبر الآن راحة لك غدًا.'];
+const PRAYW=['اترك ما في يدك، وأقبل على صلاتك.','توضّأ وأدرك الجماعة في المسجد.','الصلاة في وقتها أولى ما تبدأ به.','قم إلى الصلاة؛ فيها راحة قلبك.'];
 const DONEW=['أحسنت، واصل.','بارك الله في وقتك.','إنجاز جميل، والذي بعده أجمل.'];
 const NKEY='masaa.notified';
 const pick=l=>l[Math.floor(Math.random()*l.length)];
@@ -1884,6 +1931,13 @@ function remindItems(ds,live){
     if(m.m>0)for(let k=1;k*m.m<=d-10;k++)out.push({at:st+k*m.m*6e4,tag:'m'+k+':'+ds+':'+b.id,id:b.id,ds,title:'مضى '+fmtDur(k*m.m)+' من '+b.title,body:pick(MIDW)+' بقي '+fmtDur(d-k*m.m)+'.',vo:['m-'+rn(10)]});
     if(m.e&&live)out.push({at:atOf(ds,b.start)+durOf(b)*6e4,tag:'e:'+ds+':'+b.id,id:b.id,ds,title:'انتهى وقت '+b.title,body:'هل أنجزته؟ ضع علامة الإنجاز في «مسعى».'});
   });
+  if(p&&prayDist(p)&&r.prayer!==false){
+    const pt=prayerTimes(ds),school=p.blocks.filter(isSchool);
+    PRAY.forEach(([k,l])=>{const m=toMin(pt[k]);
+      if(school.some(b=>m>=toMin(b.start)&&m<toMin(b.start)+durOf(b)))return;
+      out.push({at:atOf(ds,pt[k]),tag:'r:'+ds+':'+k,title:'حان وقت صلاة '+l,body:pick(PRAYW),vo:null});
+    });
+  }
   if(r.evening){
     let body='قيّم يومك، وراجع أهداف أسبوعك قبل أن تنام.',vo=['e-'+rn(5)];
     if(live){const g=goalsOf('week',weekKey(ds)),left=g.filter(x=>!x.done).length;body=(!g.length?'لم تحدّد أهدافًا لهذا الأسبوع بعد.':left?'بقي '+ar(left)+' من '+ar(g.length)+' من أهداف الأسبوع.':'أنجزت أهداف أسبوعك كلها. '+pick(DONEW))+' وقيّم يومك قبل أن تنام.';if(g.length&&!left)vo=['w-'+rn(5)]}
@@ -1928,7 +1982,7 @@ function playClips(keys,text){
 function fire(n){
   showNote(n);
   if(document.visibilityState==='visible')toast(n.title);
-  if(rset().voice)playClips(n.vo,n.title+'. '+n.body);
+  if(rset().voice&&n.vo!==null)playClips(n.vo,n.title+'. '+n.body);
 }
 async function remindTick(){
   if(!state||!rset().on)return;
@@ -1995,7 +2049,7 @@ async function scheduleAhead(){
   if(!state||!canSchedule()||Notification.permission!=='granted')return;
   try{
     const reg=await navigator.serviceWorker.getRegistration();if(!reg)return;
-    (await reg.getNotifications({includeTriggered:false})).forEach(n=>{if(/^([spg]|m\d+):/.test(n.tag))n.close()});
+    (await reg.getNotifications({includeTriggered:false})).forEach(n=>{if(/^([spgr]|m\d+):/.test(n.tag))n.close()});
     if(!rset().on)return;
     const now=Date.now(),seen=notifiedSet().l;
     for(const ds of [today(),addDays(today(),1)])for(const n of remindItems(ds,false)){
@@ -2051,6 +2105,7 @@ function remindPanel(){
     sw('rm-on',r.on,'تفعيل التذكيرات',perm==='denied'?'الإشعارات محظورة لهذا الموقع؛ فعّلها من إعدادات المتصفح.':'')+
     (r.on?remindList()+
       '<div class="setrow"><div><b>حصاد اليوم</b><div class="muted">ما بقي من أهداف يومك.</div></div><select data-rem-eve aria-label="وقت حصاد اليوم">'+[['','لا'],['20:00','٨ مساءً'],['21:00','٩ مساءً'],['22:00','١٠ مساءً'],['23:00','١١ مساءً']].map(([k,l])=>'<option value="'+k+'"'+((r.evening?r.eveAt:'')===k?' selected':'')+'>'+l+'</option>').join('')+'</select></div>'+
+      sw('rm-pray',r.prayer!==false,'تذكير بأوقات الصلاة','عند الأذان، إلا ما كان وقت المدرسة.')+
       sw('rm-voice',r.voice,'قراءة التذكير بصوت',window.MASAA_VOICE?'يقرؤه مذيع رزين والتطبيق مفتوح.':'يقرؤه صوت الجهاز بالعربية والتطبيق مفتوح.')+
       (r.voice?(()=>{if(window.MASAA_VOICE)return '<div class="row" style="margin-top:8px"><button class="btn sm" data-act="rm-say">جرّب الصوت</button></div>';const vs=arVoices();return (vs.length>1?'<div class="setrow"><div><b>الصوت</b><div class="muted">الأصوات العربية في جهازك.</div></div><select data-rem-voice aria-label="الصوت">'+vs.map((v,i)=>'<option value="'+esc(v.name)+'"'+(v.name===r.voiceName||(!r.voiceName&&!i)?' selected':'')+'>'+esc(v.name)+'</option>').join('')+'</select></div>':'')+
         sw('rm-deep',!!r.deep,'نبرة أعمق','تخفض طبقة الصوت ليكون أقرب إلى صوت رجل.')+
@@ -2365,6 +2420,12 @@ document.addEventListener('click',e=>{
     case 'td-toggle':{const l=dayLog(today());if(l.done[id])delete l.done[id];else{l.done[id]=true;ui.just=id;SFX.done()}if(!l.done[id])SFX.undo();save();render();break}
     case 'td-note':todayNote(id);break;
     case 'wk-toggle':toggleWeekCell(el.dataset.d,el.dataset.ids.split(','));break;
+    case 'pr-all':{const l=dayLog(today()),on=!l.done[id];PRAY.forEach(([k])=>{if(on)l.done['pr-'+k]=true;else delete l.done['pr-'+k]});if(on){l.done[id]=true;ui.just=id;SFX.done()}else{delete l.done[id];SFX.undo()}save();render();break}
+    case 'pr-tog':{const l=dayLog(today()),k='pr-'+el.dataset.v;
+      if(l.done[id]){delete l.done[id];PRAY.forEach(([x])=>l.done['pr-'+x]=true)}
+      if(l.done[k])delete l.done[k];else l.done[k]=true;
+      if(PRAY.every(([x])=>l.done['pr-'+x])){l.done[id]=true;ui.just=id;SFX.done()}else SFX.step();
+      save();render();break}
     case 'pl-go':stash();SFX.nav();ui.view='schedule';ui.planId=id;ui.ptab=v||(plan(id)&&plan(id).dist.length?'plan':'dist');render(true);scrollTo(0,0);break;
     case 'rate':{const key=el.dataset.p+':'+el.dataset.k,r=state.reviews[key]||(state.reviews[key]={score:0,text:''});r.score=r.score===+v?0:+v;SFX.step();save();render();break}
     case 'note-open':ui.noteOpen=id;render();{const ta=$('[data-tnote$=":'+id+'"]');if(ta){ta.focus();ta.setSelectionRange(ta.value.length,ta.value.length)}}break;
@@ -2374,6 +2435,7 @@ document.addEventListener('click',e=>{
     case 'rm-voice':rset().voice=!rset().voice;save();render();if(rset().voice)speak('سأقرأ لك التذكيرات بهذا الصوت.');break;
     case 'rm-test':remindTest();break;
     case 'rm-deep':rset().deep=!rset().deep;save();render();speak(pick(MOTIV));break;
+    case 'rm-pray':rset().prayer=rset().prayer===false;save();render();break;
     case 'rm-say':playClips(['s-quran-'+rn(5)],'حان وقت مراجعة القرآن. '+pick(MOTIV));break;
     case 'wtab':if(v!==ui.view){stash();ui.view=v;render();unstash()}break;
     case 'nav':if(!(el.closest('.nav')&&Date.now()-navPress<1500))go(v);break;
