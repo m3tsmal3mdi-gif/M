@@ -280,6 +280,31 @@ label.f>span{display:block;margin-bottom:5px;font-size:13.5px;color:var(--mute)}
 .gmarks button.last{background:var(--navy);border-color:var(--navy);color:var(--on-navy);font-weight:700}
 .gmarks button:active{transform:scale(.96)}
 .goal.flat{padding:9px 2px;background:none}
+.gsplit{margin:10px 0 4px;padding:12px;border:1px solid var(--frame);border-radius:14px;background:var(--surface)}
+.gsplit .seg{display:flex;width:100%;margin-bottom:12px}.gsplit .seg label{flex:1;cursor:pointer;text-align:center;position:relative}
+.gsplit .seg input,.gparts input{position:absolute;opacity:0;pointer-events:none}
+.gsplit .seg span{display:block;padding:7px 4px;border-radius:10px;color:var(--mute);font-size:14px;white-space:nowrap;transition:background .2s,color .2s}
+.gsplit .seg input:checked+span{background:var(--navy);color:var(--on-navy);font-weight:500}
+.gsp{display:none}.gsplit[data-m=amount] .gsp-amount,.gsplit[data-m=steps] .gsp-steps{display:block}
+.gsplit[data-m=none] .seg{margin-bottom:0}
+.glabel{font-size:13.5px;color:var(--mute);margin:0 0 6px}
+.gparts{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+.gparts label{position:relative;cursor:pointer}
+.gparts span{display:flex;align-items:center;justify-content:center;min-height:36px;border:1px solid var(--frame);border-radius:10px;color:var(--mute);font-size:14px;transition:background .2s,color .2s}
+.gparts input:checked+span{background:var(--navy);border-color:var(--navy);color:var(--on-navy);font-weight:500}
+.gprev{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin-top:10px;min-height:26px;font-size:13px;color:var(--mute)}
+.gprev b{padding:3px 10px;border-radius:99px;background:var(--navy-soft);color:var(--ink);font-weight:500}
+.gprev b:last-child{background:var(--navy);color:var(--on-navy)}
+.gsplit textarea{min-height:96px}
+.gtog{display:inline-flex;align-items:center;gap:6px;margin-top:10px;padding:5px 12px;border:1px dashed var(--frame);border-radius:99px;background:none;color:var(--mute);font:500 13px var(--f-ui);cursor:pointer}
+.gtog svg{width:15px;height:15px}.gtog[aria-expanded=true]{border-style:solid;border-color:var(--navy);color:var(--ink)}
+.gsteps{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:2px}
+.gsteps li{display:flex;align-items:center;gap:9px;font-size:14px;line-height:1.5}
+.gsteps button{flex:none;width:20px;height:20px;border-radius:6px;border:1.5px solid var(--frame);background:var(--surface);cursor:pointer;position:relative;padding:0}
+.gsteps li.on button{background:var(--navy);border-color:var(--navy)}
+.gsteps li.on button::after{content:'';position:absolute;inset:3px 6px 6px 5px;border:solid var(--on-navy);border-width:0 2px 2px 0;transform:rotate(45deg)}
+.gsteps li.on span{color:var(--mute);text-decoration:line-through}
+.gcount{font-size:12.5px;color:var(--mute);margin-top:6px}
 .gadd .quick input{background:var(--bg-2)}
 .apick{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
 .apick label{cursor:pointer;position:relative}
@@ -712,6 +737,7 @@ const ICON={
   feather:'<path d="M20 4c-6 0-12 4-14 12l-2 4M6 16h7M9 12h7"/>'
 };
 ICON.work=ICON.projects;
+ICON.split='<path d="M4 6h16M4 12h11M4 18h6"/><circle cx="19" cy="18" r="2"/>';
 ICON.panel='<rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M15 4v16"/>';
 const AREA_ICON={
   din:'<path d="M20 14.5A8.5 8.5 0 1 1 9.5 4 6.8 6.8 0 0 0 20 14.5Z"/>',
@@ -1154,20 +1180,73 @@ const partsOf=g=>{const t=g.target||0;if(g.parts!=null)return t>=g.parts?g.parts
 const marksOf=g=>{const n=partsOf(g);return n<2?[]:[...Array(n)].map((_,i)=>Math.round(g.target*(i+1)/n))};
 function goalMarks(g){
   const ms=marksOf(g),pr=g.progress||0;
-  return '<div class="gmarks" style="--n:'+ms.length+'">'+ms.map((v,i)=>'<button data-act="g-mark" data-id="'+g.id+'" data-v="'+v+'" aria-pressed="'+(pr>=v)+'"'+(pr>=v&&(i===ms.length-1||pr<ms[i+1])?' class="last"':'')+'>'+ar(v)+(i===ms.length-1&&g.unit?' <small>'+esc(g.unit)+'</small>':'')+'</button>').join('')+'</div>';
+  return '<div class="gmarks" style="--n:'+ms.length+'">'+ms.map((v,i)=>'<button data-act="g-mark" data-id="'+g.id+'" data-v="'+v+'" aria-pressed="'+(pr>=v)+'"'+(pr>=v&&(i===ms.length-1||pr<ms[i+1])?' class="last"':'')+'>'+ar(v)+'</button>').join('')+'</div><div class="gcount">'+ar(Math.min(pr,g.target))+' من '+ar(g.target)+(g.unit?' '+esc(g.unit):'')+'</div>';
+}
+/* How a goal is split: by an amount (600 pages → 150, 300, 450, 600) or into steps that lead to it.
+   The same box sits under «إضافة» and in the goal's own split and edit windows. */
+const PARTS=[0,2,3,4,5,6,10];
+function splitBox(g={},m){
+  m=m||(g.steps&&g.steps.length?'steps':g.target?'amount':'none');
+  const n=g.target?partsOf(g):4,o=(v,l)=>'<label><input type="radio" name="gmode" value="'+v+'"'+(m===v?' checked':'')+'><span>'+l+'</span></label>';
+  return '<div class="gsplit" data-m="'+m+'"><div class="seg" role="radiogroup" aria-label="تقسيم الهدف">'+o('none','بلا تقسيم')+o('amount','بالمقدار')+o('steps','بخطوات')+'</div>'+
+    '<div class="gsp gsp-amount"><div class="two">'+field('المقدار كاملًا','<input name="target" inputmode="numeric" placeholder="مثال: ٦٠٠" value="'+(g.target?ar(g.target):'')+'" autocomplete="off">')+
+      field('الوحدة','<input name="unit" placeholder="صفحة، وجه، مرة…" value="'+esc(g.unit||'')+'" autocomplete="off">')+'</div>'+
+      '<div class="glabel">عدد الأقسام</div><div class="gparts" role="radiogroup" aria-label="عدد الأقسام">'+PARTS.map(v=>'<label><input type="radio" name="parts" value="'+v+'"'+(n===v?' checked':'')+'><span>'+(v?ar(v):'بلا')+'</span></label>').join('')+'</div>'+
+      '<div class="gprev" aria-live="polite"></div></div>'+
+    '<div class="gsp gsp-steps">'+field('خطوات تقرّبك منه (خطوة في كل سطر)','<textarea name="steps" rows="4" placeholder="مثال:\nأتكلّم دقيقتين أمام المرآة كل يوم\nأشارك في نقاش الحلقة\nألقي كلمة قصيرة أمام العائلة">'+esc((g.steps||[]).map(x=>x.t).join('\n'))+'</textarea>')+'</div></div>';
+}
+function syncSplit(box){
+  const m=(box.querySelector('[name=gmode]:checked')||{}).value||'none';box.dataset.m=m;
+  const t=parseInt(toLatin(box.querySelector('[name=target]').value),10)||0,n=+((box.querySelector('[name=parts]:checked')||{}).value||0),u=box.querySelector('[name=unit]').value.trim();
+  const pv=box.querySelector('.gprev');
+  pv.innerHTML=!t?'اكتب المقدار لترى أقسامه.':!n?'بلا أقسام: تسجّل ما أنجزت بزرّي الزيادة والنقص.':n>t?'المقدار أصغر من عدد الأقسام.':
+    [...Array(n)].map((_,i)=>'<b>'+ar(Math.round(t*(i+1)/n))+(i===n-1&&u?' '+esc(u):'')+'</b>').join('');
+}
+function wireSplit(root){
+  const box=root.querySelector('.gsplit');if(!box)return;
+  const go=()=>syncSplit(box);box.addEventListener('input',go);box.addEventListener('change',go);go();
+}
+/* what the box says: {target,unit,parts,steps}; null when it is left «بلا تقسيم» */
+function readSplit(root,old){
+  const box=root.querySelector('.gsplit');if(!box)return null;
+  const m=(box.querySelector('[name=gmode]:checked')||{}).value||'none';
+  if(m==='amount'){const target=parseInt(toLatin(box.querySelector('[name=target]').value),10)||null;if(!target)return null;
+    return {target,unit:ar(box.querySelector('[name=unit]').value.trim()),parts:+((box.querySelector('[name=parts]:checked')||{}).value||0),steps:[]}}
+  if(m==='steps'){const was=(old&&old.steps)||[];
+    const steps=box.querySelector('[name=steps]').value.split('\n').map(x=>ar(x.trim())).filter(Boolean).map(t=>{const o=was.find(x=>x.t===t);return {id:o?o.id:uid(),t,done:!!(o&&o.done)}});
+    return steps.length?{target:null,unit:'',steps}:null}
+  return null;
+}
+function applySplit(g,sp){
+  if(!sp){g.target=null;g.unit='';g.progress=0;delete g.parts;delete g.steps;return}
+  g.target=sp.target;g.unit=sp.unit;
+  if(sp.target){g.parts=sp.parts;delete g.steps;g.progress=Math.min(g.progress||0,sp.target);g.done=g.progress>=sp.target}
+  else{delete g.parts;g.progress=0;g.steps=sp.steps}
+}
+function splitGoal(id){
+  const g=state.goals.find(x=>x.id===id);if(!g)return;
+  wireSplit(modal({title:'تقسيم الهدف',body:'<p class="muted" style="margin:0 0 4px">'+esc(g.title)+'</p>'+splitBox(g,g.target||g.steps&&g.steps.length?null:'amount'),
+    onSave:(fd,f)=>{applySplit(g,readSplit(f,g));save();render()}}));
+}
+function goalSteps(g){
+  const l=g.steps||[],d=l.filter(x=>x.done).length;
+  return '<ul class="gsteps">'+l.map(x=>'<li class="'+(x.done?'on':'')+'"><button data-act="gs-tog" data-id="'+g.id+'" data-v="'+x.id+'" aria-pressed="'+!!x.done+'" aria-label="'+esc(x.t)+'"></button><span>'+esc(x.t)+'</span></li>').join('')+'</ul>'+
+    '<div class="bar thin"><i style="width:'+Math.round(d/l.length*100)+'%"></i></div><div class="gcount">'+ar(d)+' من '+ar(l.length)+' خطوات</div>';
 }
 function goalRow(g,o={}){
   const t=g.target,pr=Math.min(g.progress||0,t||0),mk=t&&marksOf(g).length;
   return '<li class="goal'+(o.flat?' flat':'')+(g.done?' done':'')+(ui.just===g.id?' pop':'')+'"><button class="chk" data-act="toggle-goal" data-id="'+g.id+'" aria-label="'+(g.done?'إلغاء الإنجاز':'إنجاز')+'"></button>'+
     '<div class="gbody"><div class="tmain" role="button" tabindex="0" data-act="edit-goal" data-id="'+g.id+'"><div class="ttl">'+esc(g.title)+'</div>'+(o.flat?'<div class="meta">'+(area(g.areaId)?chip(area(g.areaId)):chipAuto())+'</div>':'')+'</div>'+
-    (mk?goalMarks(g):t?'<div class="bar thin"><i style="width:'+Math.round(pr/t*100)+'%"></i></div>':'')+noteBits('goals',g)+'</div>'+
-    (t&&!mk?'<div class="step" data-sid="'+g.id+'"><button data-act="g-inc" data-id="'+g.id+'" aria-label="زيادة">+</button><span>'+ar(pr)+' من '+ar(t)+(g.unit?' '+esc(g.unit):'')+'</span><button data-act="g-dec" data-id="'+g.id+'" aria-label="إنقاص">−</button></div>':'')+noteBtn(g)+delBtn('del-goal',g.id)+
+    (mk?goalMarks(g):t?'<div class="bar thin"><i style="width:'+Math.round(pr/t*100)+'%"></i></div>':g.steps&&g.steps.length?goalSteps(g):'')+noteBits('goals',g)+'</div>'+
+    (t&&!mk?'<div class="step" data-sid="'+g.id+'"><button data-act="g-inc" data-id="'+g.id+'" aria-label="زيادة">+</button><span>'+ar(pr)+' من '+ar(t)+(g.unit?' '+esc(g.unit):'')+'</span><button data-act="g-dec" data-id="'+g.id+'" aria-label="إنقاص">−</button></div>':'')+
+    '<button class="del nb'+(t||g.steps&&g.steps.length?' has':'')+'" data-act="g-split" data-id="'+g.id+'" aria-label="تقسيم الهدف" title="تقسيم الهدف">'+ico(ICON.split)+'</button>'+noteBtn(g)+delBtn('del-goal',g.id)+
   '</li>';
 }
 function goalForm(p,k){
   return '<div class="gadd" data-quick="goal" data-p="'+p+'" data-k="'+k+'"><div class="quick"><input name="t" placeholder="اكتب هدفك… مثال: قراءة القرآن ٥ صفحات" aria-label="هدف جديد" autocomplete="off"><button class="btn primary" type="button" data-act="quick">إضافة</button></div>'+
     '<div class="apick" role="radiogroup" aria-label="المجال"><label><input type="radio" name="area" value="" checked><span>'+ico(ICON.spark)+'تلقائي</span></label>'+
-    state.areas.map(a=>'<label style="--c:var(--a'+(a.c%8)+')"><input type="radio" name="area" value="'+a.id+'"><span data-aid="'+a.id+'">'+areaIcon(a)+esc(a.name)+'</span></label>').join('')+'</div>'+'</div>';
+    state.areas.map(a=>'<label style="--c:var(--a'+(a.c%8)+')"><input type="radio" name="area" value="'+a.id+'"><span data-aid="'+a.id+'">'+areaIcon(a)+esc(a.name)+'</span></label>').join('')+'</div>'+
+    '<button type="button" class="gtog" data-act="gsplit-tog" aria-expanded="false">'+ico(ICON.split)+'تقسيم الهدف</button><div class="gsbox"></div></div>';
 }
 function goalsBlock(p,k,o={}){
   const gs=goalsOf(p,k);
@@ -2523,22 +2602,20 @@ const areaPick=sel=>'<div class="apick" role="radiogroup" aria-label="القسم
   state.areas.map(a=>'<label style="--c:var(--a'+(a.c%8)+')"><input type="radio" name="area" value="'+a.id+'"'+(sel===a.id?' checked':'')+'><span>'+areaIcon(a)+esc(a.name)+'</span></label>').join('')+'</div>';
 function editGoal(id){
   const g=state.goals.find(x=>x.id===id);if(!g)return;
-  modal({title:'تعديل الهدف',
+  wireSplit(modal({title:'تعديل الهدف',
     body:field('الهدف','<input name="title" value="'+esc(g.title)+'" autocomplete="off">')+
       '<div class="two">'+field('النوع','<select name="period">'+enumOpts(PLAB,g.period)+'</select>')+field('أي يوم ضمن الفترة','<input type="date" name="date" value="'+startOf(g.period,g.key)+'">')+'</div>'+
-      '<div class="two">'+field('المقدار المستهدف (اختياري)','<input name="target" inputmode="numeric" value="'+(g.target?ar(g.target):'')+'" autocomplete="off">')+field('الوحدة','<input name="unit" value="'+esc(g.unit||'')+'" placeholder="صفحة، دقيقة، مرة…" autocomplete="off">')+'</div>'+
-      field('الأقسام (تسجّل ما أنجزت ولو لم تكمل)','<select name="parts"><option value="">تلقائي</option>'+[[0,'بلا أقسام'],[2,'قسمان'],[3,'٣ أقسام'],[4,'٤ أقسام'],[5,'٥ أقسام'],[10,'١٠ أقسام']].map(([v,l])=>'<option value="'+v+'"'+(g.parts===v?' selected':'')+'>'+l+'</option>').join('')+'</select>')+
+      '<div class="glabel">تقسيم الهدف</div>'+splitBox(g)+
       field('المجال','<select name="areaId">'+areaOpts(g.areaId)+'</select>')+
       field('ملاحظات','<textarea name="notes">'+esc(g.notes||'')+'</textarea>'),
-    onSave:fd=>{
+    onSave:(fd,f)=>{
       const title=ar(fd.get('title').trim());if(!title)return false;
-      const period=fd.get('period'),date=fd.get('date')||today(),target=parseInt(toLatin(fd.get('target')),10)||null;
-      Object.assign(g,{fy:1,title,period,key:keyFor(period,date),areaId:fd.get('areaId')||'',notes:fd.get('notes'),target,unit:target?ar(fd.get('unit').trim()):''});
-      if(fd.get('parts')==='')delete g.parts;else g.parts=+fd.get('parts');
-      if(target){g.progress=Math.min(g.progress||0,target);g.done=g.progress>=target}
+      const period=fd.get('period'),date=fd.get('date')||today();
+      Object.assign(g,{fy:1,title,period,key:keyFor(period,date),areaId:fd.get('areaId')||'',notes:fd.get('notes')});
+      applySplit(g,readSplit(f,g));
       save();render();
     },
-    del:()=>removeItem('goals',id)});
+    del:()=>removeItem('goals',id)}));
 }
 function addQuote(){
   modal({title:'عبارة جديدة',
@@ -2751,6 +2828,11 @@ document.addEventListener('click',e=>{
     case 'toggle-goal':toggleGoal(id);break;
     case 'g-inc':stepGoal(id,1);break;
     case 'g-mark':markGoal(id,+v);break;
+    case 'g-split':splitGoal(id);break;
+    case 'gs-tog':{const g=state.goals.find(x=>x.id===id),st=g&&(g.steps||[]).find(x=>x.id===v);if(st){st.done=!st.done;st.done?SFX.step():SFX.undo();save();render()}}break;
+    case 'gsplit-tog':{const f=el.closest('.gadd'),bx=f.querySelector('.gsbox'),on=el.getAttribute('aria-expanded')!=='true';
+      document.querySelectorAll('.gadd .gsbox').forEach(b=>{b.innerHTML='';b.previousElementSibling.setAttribute('aria-expanded','false')});
+      if(on){const pt=parseTarget(f.querySelector('[name=t]').value);bx.innerHTML=splitBox({target:pt.target,unit:pt.unit},'amount');el.setAttribute('aria-expanded','true');wireSplit(bx);const i=bx.querySelector('[name=target]');if(i&&!i.value)i.focus()}}break;
     case 'g-dec':stepGoal(id,-1);break;
     case 'gperiod':{let anchor=ui.gk?anchorOf(ui.gp,ui.gk):nowOrStart();if(anchor<START())anchor=START();ui.gp=v;ui.gk=keyFor(v,anchor);render();break}
     case 'gshift':{const nk=shiftKey(ui.gp,ui.gk,+v);if(endOf(ui.gp,nk)<START()){toast('يبدأ «مسعى» من '+fmtDate(START(),{day:'numeric',month:'long',year:'numeric'}));break}ui.gk=nk;render();break}
@@ -2786,15 +2868,17 @@ document.addEventListener('keydown',e=>{
   if((e.key==='Enter'||e.key===' ')&&e.target.matches('[role=button][data-act]')){e.preventDefault();e.target.click()}
   else if(e.key==='Enter'&&!e.isComposing&&e.target.matches('[data-sadd] input[name=title]')){e.preventDefault();addBlock(e.target.closest('[data-sadd]'))}
   else if(e.key==='Enter'&&!e.isComposing&&e.target.matches('[data-dadd] input[name=title]')){e.preventDefault();addDist(e.target.closest('[data-dadd]'))}
-  else if(e.key==='Enter'&&!e.isComposing&&e.target.matches('[data-quick] input[name=t]')){e.preventDefault();quickAdd(e.target.closest('[data-quick]'))}
+  else if(e.key==='Enter'&&!e.isComposing&&e.target.matches('[data-quick] input[name=t],.gadd .gsplit input:not([type=radio])')){e.preventDefault();quickAdd(e.target.closest('[data-quick]'))}
 });
 function quickAdd(f){
   const title=ar(f.querySelector('[name=t]').value.trim());if(!title){f.querySelector('[name=t]').focus();return}
   const kind=f.dataset.quick;
   if(kind==='goal'){
     const picked=(f.querySelector('input[name=area]:checked')||{}).value||'';
-    const {target,unit}=parseTarget(title);
-    state.goals.push({id:uid(),fy:1,title,period:f.dataset.p,key:f.dataset.k,areaId:picked||detectArea(title),target,unit,progress:0,notes:'',done:false,created:Date.now()});
+    const open=f.querySelector('.gsbox .gsplit'),sp=open&&readSplit(f);
+    const g={id:uid(),fy:1,title,period:f.dataset.p,key:f.dataset.k,areaId:picked||detectArea(title),target:null,unit:'',progress:0,notes:'',done:false,created:Date.now()};
+    if(sp)applySplit(g,sp);else if(!open)Object.assign(g,parseTarget(title));
+    state.goals.push(g);
   }else{
     const t={id:uid(),title,done:false,doneAt:null,due:'',projectId:'',areaId:'',pri:0,repeat:'',notes:'',created:Date.now()};
     if(kind==='today')t.due=today();
