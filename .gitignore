@@ -1,3 +1,13 @@
 output/video_final_4k.mp4
 captions/node_modules/
 captions/public/
+app/fonts/
+dist/
+android/local/
+app/firebase-config.json
+app/sync/node_modules/
+app/seed.json
+app/voice/
+worker/cf.json
+worker/vapid.json
+app/push-config.json
