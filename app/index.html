@@ -672,6 +672,17 @@ td.c[role=button]{cursor:pointer}
 .hl li svg{width:16px;height:16px;margin-top:4px;stroke-width:2.4}
 .hl li.ok svg{color:var(--a0)}
 .hl li.no{color:var(--mute)}
+.hl li.gpart svg{color:var(--gold)}
+.hl li small{display:block;font-size:12.5px;color:var(--mute)}
+.htabs{margin:0 0 16px}
+.hgoals{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+.hgoals h4{display:flex;align-items:center;gap:6px}.hgoals h4 svg{width:15px;height:15px}.hgoals h4 .n{margin-inline-start:auto;font:500 12.5px var(--f-ui)}
+.hnone{margin:0;font-size:13.5px}
+.hpart{border:1px solid var(--line);border-radius:12px;margin-bottom:8px;background:var(--surface)}
+.hpart .hhead{padding:10px 12px}
+.hpart>.hl{padding:0 12px 11px}
+.hpart.fut{opacity:.6}
+.hpart .hchev{transform:none}
 .hl li div{display:flex;flex-direction:column;min-width:0}
 .hl small{font-size:12.5px;color:var(--mute)}
 .hl small.hn{font-family:var(--f-hadith);color:var(--ink);background:var(--soft);border-radius:8px;padding:2px 8px;margin-top:3px}
@@ -758,7 +769,7 @@ const PERIODS=['day','week','month','quarter','half','year'];
 const GPERIODS=PERIODS.slice(1);
 const PLAB={day:'يومي',week:'أسبوعي',month:'شهري',quarter:'ربعي',half:'نصفي',year:'سنوي'};
 const PNOUN={day:'اليوم',week:'الأسبوع',month:'الشهر',quarter:'الربع',half:'النصف',year:'السنة'};
-const ORD=['الأول','الثاني','الثالث','الرابع'];
+const ORD=['الأول','الثاني','الثالث','الرابع','الخامس','السادس','السابع','الثامن','التاسع','العاشر','الحادي عشر','الثاني عشر'];
 const WEEKDAYS={6:'السبت',0:'الأحد',1:'الاثنين'};
 const THEMES={auto:'تلقائي',light:'فاتح',dark:'داكن'};
 const KIND={quran:['آية كريمة',ICON.book],hadith:['حديث شريف',ICON.quote],poem:['شعر',ICON.feather],wisdom:['حكمة',ICON.spark],mine:['من عباراتك',ICON.spark]};
@@ -837,12 +848,19 @@ const ui={view:'today',wtab:'projects',projectId:null,f:{status:'open',area:'',p
 
 const DEFAULT_AREAS=()=>[{id:'din',name:'الديني',c:0},{id:'ilm',name:'العلمي',c:1},{id:'mal',name:'المادي',c:2},{id:'ijt',name:'الاجتماعي',c:3},{id:'jsd',name:'الجسدي',c:4}];
 const REMIND=()=>({on:false,voice:false,evening:true,eveAt:'21:00'});
-const defaults=()=>({v:6,created:Date.now(),lastBackup:null,settings:{weekStart:6,theme:'auto',sound:true,remind:REMIND()},tasks:[],projects:[],goals:[],notes:[],quotes:[],areas:DEFAULT_AREAS(),reviews:{},plans:[],planLog:{},dayPlan:{}});
+const defaults=()=>({v:6,created:Date.now(),lastBackup:null,settings:{weekStart:0,ws1:1,theme:'auto',sound:true,remind:REMIND()},tasks:[],projects:[],goals:[],notes:[],quotes:[],areas:DEFAULT_AREAS(),reviews:{},plans:[],planLog:{},dayPlan:{}});
 const OLD_AREAS={work:'mal',money:'mal',health:'jsd',family:'ijt',learn:'ilm',self:''};
 function migrate(d){
   const b=Object.assign(defaults(),d||{});
   ['tasks','projects','goals','notes','areas','quotes'].forEach(k=>{if(!Array.isArray(b[k]))b[k]=[]});
-  b.settings=Object.assign({weekStart:6,theme:'auto',sound:true},b.settings||{});
+  b.settings=Object.assign({weekStart:0,theme:'auto',sound:true},b.settings||{});
+  /* weeks run Sunday to Saturday, the first one from 26 Jumada II (6 Dec 2026); week goals and ratings move with them */
+  if(!b.settings.ws1){
+    b.settings.ws1=1;b.settings.weekStart=0;
+    const sun=k=>{const x=parse(addDays(k,3));x.setDate(x.getDate()-x.getDay());return ymd(x)};
+    b.goals.forEach(g=>{if(g.period==='week'&&/^\d{4}-\d\d-\d\d$/.test(g.key||''))g.key=sun(g.key)});
+    const rv=b.reviews||{};Object.keys(rv).forEach(k=>{if(!/^week:\d{4}-\d\d-\d\d$/.test(k))return;const nk='week:'+sun(k.slice(5));if(nk===k)return;const r=rv[k];delete rv[k];if(!rv[nk]||!(rv[nk].score||rv[nk].text))rv[nk]=r});
+  }
   b.settings.remind=Object.assign(REMIND(),b.settings.remind||{});
   if(!d||!d.v||d.v<2){
     if(b.areas.length&&b.areas.every(a=>a.id in OLD_AREAS)){
@@ -855,7 +873,7 @@ function migrate(d){
     if(!['month','quarter','half','year'].includes(g.period)||/^H/.test(g.key||''))return;
     const k=String(g.key||''),y=k.slice(0,4),n=+k.slice(6)||1;
     let st=g.period==='month'?k+'-01':g.period==='quarter'?y+'-'+pad((n-1)*3+1)+'-01':g.period==='half'?y+'-'+pad((n-1)*6+1)+'-01':y+'-01-01';
-    const s0=b.settings.start||'2026-12-10';if(!/^\d{4}-\d\d-\d\d$/.test(st)||st<s0)st=s0;
+    const s0=FYS;if(!/^\d{4}-\d\d-\d\d$/.test(st)||st<s0)st=s0;
     const [hy,hm]=(()=>{const ps=HPF.formatToParts(new Date(st+'T00:00:00')),gp=t=>parseInt(ps.find(x=>x.type===t).value,10);return [gp('year'),gp('month')]})();
     g.key=g.period==='month'?'H'+hy+'-'+pad(hm):g.period==='quarter'?'H'+hy+'-Q'+(Math.floor((hm-1)/3)+1):g.period==='half'?'H'+hy+'-H'+(hm<=6?1:2):'H'+hy;
   });
@@ -969,6 +987,11 @@ const HMON=['محرم','صفر','ربيع الأول','ربيع الآخر','ج�
 /* «مسعى» counts its years from Rajab: the year H1448 runs from Rajab 1448 to the end of Jumada II 1449,
    its first half to the end of Dhu al-Hijja, its first quarter to the end of Ramadan. */
 const FY0=7;
+/* 1 Rajab 1448: months, quarters, halves and the year count from here; days and weeks from START (26 Jumada II) */
+const FYS='2026-12-10';
+const big=p=>!['day','week'].includes(p);
+const nowFor=p=>{const d=nowOrStart();return big(p)&&d<FYS?FYS:d};
+const weekMonth=w=>{const a=addDays(w,3);return keyFor('month',a<FYS?FYS:a)};
 const fyOf=(y,m)=>{const i=y*12+m-FY0;return [Math.floor(i/12),i%12+1]};
 const fyStart=(fy,fm)=>{const i=fy*12+FY0-1+fm-1;return hstart(Math.floor(i/12),i%12+1)};
 function fyKey(p,y,m){
@@ -983,7 +1006,7 @@ function keyFor(p,ds){
   return fyKey(p,y,m);
 }
 function startOf(p,k){
-  if(p==='day'||p==='week')return k<START()&&p==='week'&&addDays(k,6)>=START()?START():k;
+  if(p==='day'||p==='week')return k;
   const y=+k.slice(1,5);
   switch(p){
     case 'month':return hstart(y,+k.slice(6,8));
@@ -996,10 +1019,10 @@ const STEP={day:[1,0],week:[7,0],month:[0,1],quarter:[0,3],half:[0,6],year:[0,12
 const hAddMonths=(ds,n)=>{const [y,m]=hparts(ds);const i=y*12+m-1+n;return hstart(Math.floor(i/12),i%12+1)};
 const shiftKey=(p,k,n)=>{const s=startOf(p,k),[d,m]=STEP[p];return keyFor(p,d?addDays(s,d*n):hAddMonths(s,m*n))};
 /* «مسعى» starts on 1 Rajab 1448: nothing is scheduled, reminded or counted before it. */
-const START=()=>state.settings.start||'2026-12-10';
+const START=()=>state.settings.start||'2026-12-06';
 const endOf=(p,k)=>addDays(startOf(p,shiftKey(p,k,1)),-1);
 const anchorOf=(p,k)=>p==='week'?addDays(k,3):startOf(p,k);
-const isNow=(p,k)=>keyFor(p,nowOrStart())===k;
+const isNow=(p,k)=>keyFor(p,nowFor(p))===k;
 const nowOrStart=()=>today()<START()?START():today();
 function plabel(p,k){
   const y=ar(k.slice(1,5))+'هـ';
@@ -1029,7 +1052,7 @@ function shortLabel(p,k){
 function children(p,k){
   const s=startOf(p,k);
   if(p==='year'||p==='half'||p==='quarter'){const n={year:12,half:6,quarter:3}[p],i0=hidx(keyFor('month',s));return Array.from({length:n},(_,i)=>['month',hmk(i0+i)])}
-  if(p==='month'){const out=[],e=endOf(p,k);let w=weekKey(s);while(w<=e){if(keyFor('month',addDays(w,3))===k)out.push(['week',w]);w=addDays(w,7)}return out}
+  if(p==='month'){const out=[],e=endOf(p,k);let w=weekKey(s<FYS?START():s);while(w<=e){if(weekMonth(w)===k)out.push(['week',w]);w=addDays(w,7)}return out}
   if(p==='week')return Array.from({length:7},(_,i)=>['day',addDays(k,i)]).filter(x=>x[1]>=START());
   return [];
 }
@@ -1368,14 +1391,14 @@ function weekDates(wk){
   wk=wk||weekKey(today());
   return weekOrder().map((wd,i)=>({wd,ds:addDays(wk,i)}));
 }
-function weekGrid(wk,head){
+function weekGrid(wk,head,tail=''){
   const t=today(),days=weekDates(wk),rows=[],idx={};
   days.forEach((d,i)=>dayItems(planOn(d.ds)).forEach(x=>{
     const k=norm(x.title.trim());
     if(!(k in idx)){idx[k]=rows.length;rows.push({title:x.title,areaId:x.areaId,first:x.start?toMin(x.start):1e4,cells:days.map(()=>[])})}
     const r=rows[idx[k]];r.cells[i].push(x.id);if(x.start)r.first=Math.min(r.first,toMin(x.start));
   }));
-  if(!rows.length)return '';
+  if(!rows.length)return tail?'<div class="panel wgrid-box">'+tail+'</div>':'';
   rows.sort((a,b)=>a.first-b.first);
   const cell=(ids,d)=>{
     if(!ids.length||d.ds<START())return '<td class="c off" title="'+(ids.length?'قبل بداية «مسعى»':'ليست في هذا اليوم')+'"><i></i></td>';
@@ -1387,7 +1410,7 @@ function weekGrid(wk,head){
   return (head===''?'':'<h2 class="sec">'+(head||'أسبوعك')+'</h2>')+'<div class="panel wgrid-box"><div class="wgrid-wrap"><table class="wgrid"><thead><tr><th></th>'+
     days.map(d=>'<th class="'+(d.ds===t?'now':'')+'"><b>'+DSHORT[d.wd]+'</b><small>'+ar(hparts(d.ds)[2])+'</small></th>').join('')+'</tr></thead><tbody>'+
     rows.map(r=>'<tr><th scope="row" title="'+esc(r.title)+'" style="--c:'+colA(r.areaId)+'"><span>'+esc(r.title)+'</span></th>'+r.cells.map((ids,i)=>cell(ids,days[i])).join('')+'</tr>').join('')+
-    '</tbody></table></div><div class="wlegend"><span><i class="c ok"></i>أُنجزت</span><span><i class="c miss"></i>لم تُنجز</span><span><i class="c off"></i>ليست في ذلك اليوم</span></div></div>';
+    '</tbody></table></div><div class="wlegend"><span><i class="c ok"></i>أُنجزت</span><span><i class="c miss"></i>لم تُنجز</span><span><i class="c off"></i>ليست في ذلك اليوم</span></div>'+tail+'</div>';
 }
 function toggleWeekCell(ds,ids){
   const l=dayLog(ds),all=ids.every(id=>l.done[id]);
@@ -1419,7 +1442,7 @@ function viewProject(){
 }
 
 function viewGoals(){
-  const p=ui.gp;if(!ui.gk)ui.gk=keyFor(p,nowOrStart());
+  const p=ui.gp;if(!ui.gk)ui.gk=keyFor(p,nowFor(p));
   const k=ui.gk,gs=goalsOf(p,k),anchor=anchorOf(p,k);
   const parents=PERIODS.slice(PERIODS.indexOf(p)+1).map(pp=>[pp,keyFor(pp,anchor)]).map(([pp,kk])=>[pp,kk,goalsOf(pp,kk)]).filter(x=>x[2].length);
   const kids=p==='week'?[]:children(p,k);
@@ -1936,6 +1959,7 @@ function weekStats(wk){
 }
 function historyWeeks(){
   const cur=weekKey(today()),set=new Set([cur]);
+  for(let w=weekKey(START());w<cur;w=addDays(w,7))set.add(w);
   historyDays().forEach(d=>set.add(weekKey(d)));
   Object.keys(state.reviews).forEach(k=>{if(k.startsWith('week:'))set.add(k.slice(5))});
   state.goals.forEach(g=>{if(g.period==='week')set.add(g.key)});
@@ -1951,8 +1975,7 @@ function weekCard(wk){
   let body='';
   if(open){
     const days=weekDates(wk).filter(d=>d.ds<=today()).map(d=>d.ds).reverse();
-    body='<div class="hbody">'+weekGrid(wk,'')+
-      (gs.length?'<div class="hsec"><h4>أهداف الأسبوع</h4><ul class="hl">'+gs.map(g=>hItem(g.done,esc(g.title))).join('')+'</ul></div>':'')+
+    body='<div class="hbody">'+weekGrid(wk,'',goalSec('week',gs))+
       '<div class="hsec"><h4>الأيام</h4>'+days.map(dayCard).join('')+'</div>'+
       reviewBlock('week',wk)+'</div>';
   }
@@ -1962,7 +1985,63 @@ function weekCard(wk){
     '<div class="hpills">'+(pills.join('')||'<span class="muted">لا شيء مسجّل</span>')+'</div></div>'+body+'</div>';
 }
 const HIST_WEEKS=8;
+/* a goal in the history, with how far it got: 300 of 600 pages, 1 of 3 steps */
+function gprog(g){
+  if(g.target)return ar(Math.min(g.progress||0,g.target))+' من '+ar(g.target)+(g.unit?' '+esc(g.unit):'');
+  if(g.steps&&g.steps.length)return ar(g.steps.filter(x=>x.done).length)+' من '+ar(g.steps.length)+' خطوات';
+  return '';
+}
+function gItem(g){
+  const pr=gprog(g),part=!g.done&&((g.progress||0)>0||(g.steps||[]).some(x=>x.done)),st=g.done?'ok':part?'gpart':'no';
+  return '<li class="'+st+'">'+ico(g.done?ICK:part?'<circle cx="12" cy="12" r="3.5"/>':'<path d="M7 12h10"/>')+'<div><span>'+esc(g.title)+'</span>'+(pr?'<small>'+pr+'</small>':'')+'</div></li>';
+}
+const goalSec=(p,gs)=>'<div class="hsec hgoals"><h4>'+ico(ICON.goals)+'أهداف '+PNOUN[p]+(gs.length?'<span class="n">'+ar(gs.filter(g=>g.done).length)+' من '+ar(gs.length)+'</span>':'')+'</h4>'+
+  (gs.length?'<ul class="hl">'+gs.map(gItem).join('')+'</ul>':'<p class="muted hnone">لا أهداف مسجّلة.</p>')+'</div>';
+function rangeStats(s,e){
+  const t=today();let all=0,dn=0;
+  for(let d=s<START()?START():s;d<=e&&d<=t;d=addDays(d,1)){const done=(state.planLog[d]||{}).done||{},it=dayItems(planOn(d));all+=it.length;dn+=it.filter(x=>done[x.id]).length}
+  return {all,dn};
+}
+const schedPill=st=>st&&st.all?'<span class="hp'+(st.dn>=st.all?' full':'')+'">الجدول: '+ar(Math.round(st.dn/st.all*100))+'٪</span>':'';
+/* a month, quarter, half or year: its own goals, then its parts (the weeks of a month, the months of the rest), each with what was done in it */
+function partCard(cp,ck,i){
+  const s=startOf(cp,ck),e=endOf(cp,ck),fut=s>today(),gs=goalsOf(cp,ck),rev=state.reviews[cp+':'+ck]||{};
+  const name=cp==='week'?'الأسبوع '+ORD[i]:'الشهر '+ORD[i]+': '+HMON[+ck.slice(6,8)-1];
+  const pills=fut?['<span class="muted">لم يأتِ بعد</span>']:[schedPill(rangeStats(s,e)),gs.length?hPill('الأهداف',gs.filter(g=>g.done).length,gs.length):''].filter(Boolean);
+  return '<div class="hpart'+(fut?' fut':'')+'"><div class="hhead" role="button" tabindex="0" data-act="h-jump" data-p="'+cp+'" data-v="'+ck+'">'+
+    '<div class="hdt"><b>'+name+'</b><span class="muted">'+fmtDate(s,{day:'numeric',month:'long'})+' – '+fmtDate(e,{day:'numeric',month:'long'})+'</span></div>'+
+    stars5(rev.score)+'<span class="hchev">'+ico(ICON.next)+'</span><div class="hpills">'+(pills.join('')||'<span class="muted">لا شيء مسجّل</span>')+'</div></div>'+
+    (gs.length?'<ul class="hl">'+gs.map(gItem).join('')+'</ul>':'')+'</div>';
+}
+function periodCard(p,k){
+  const id=p+':'+k,open=ui.hOpenP===id,s=startOf(p,k),e=endOf(p,k),gs=goalsOf(p,k),rev=state.reviews[id]||{},cur=isNow(p,k);
+  const pills=[schedPill(rangeStats(s,e)),gs.length?hPill('الأهداف',gs.filter(g=>g.done).length,gs.length):''].filter(Boolean);
+  let body='';
+  if(open){
+    const parts=children(p,k);
+    body='<div class="hbody">'+goalSec(p,gs)+
+      '<div class="hsec"><h4>'+(p==='month'?'أسابيع الشهر':'أشهر '+PNOUN[p])+'</h4>'+parts.map(([cp,ck],i)=>partCard(cp,ck,i)).join('')+'</div>'+
+      reviewBlock(p,k)+'</div>';
+  }
+  return '<div class="hday'+(open?' open':'')+'"><div class="hhead" role="button" tabindex="0" aria-expanded="'+open+'" data-act="h-openp" data-v="'+id+'">'+
+    '<div class="hdt"><b>'+(cur?'الحالي: ':'')+plabel(p,k)+'</b><span class="muted">'+fmtDate(s,{day:'numeric',month:'long'})+' – '+fmtDate(e,{day:'numeric',month:'long',year:'numeric'})+'</span></div>'+
+    stars5(rev.score)+'<span class="hchev">'+ico(ICON.next)+'</span>'+
+    '<div class="hpills">'+(pills.join('')||'<span class="muted">لا شيء مسجّل</span>')+'</div></div>'+body+'</div>';
+}
+function historyPeriods(p){
+  const out=[],now=keyFor(p,nowFor(p));let k=keyFor(p,FYS);
+  for(let i=0;i<120;i++){out.push(k);if(k===now)break;k=shiftKey(p,k,1)}
+  return out.reverse();
+}
+const HPER=[['week','أسبوعي'],['month','شهري'],['quarter','ربعي'],['half','نصفي'],['year','سنوي']];
 function viewHistory(){
+  const hp=ui.hp||'week';
+  const tabs='<div class="seg full htabs" role="tablist">'+HPER.map(([k,l])=>'<button data-act="h-per" data-v="'+k+'" aria-pressed="'+(k===hp)+'">'+l+'</button>').join('')+'</div>';
+  if(hp!=='week'){
+    const ks=historyPeriods(hp);if(!ui.hSeenP)ui.hSeenP={};
+    if(!ui.hSeenP[hp]){ui.hSeenP[hp]=1;ui.hOpenP=hp+':'+ks[0]}
+    return '<div class="top"><div><h1>السجل</h1><div class="sub">ما أنجزته في كل '+PNOUN[hp].replace(/^ال/,'')+'، مقسّمًا إلى '+(hp==='month'?'أسابيعه':'أشهره')+'</div></div></div>'+tabs+ks.map(k=>periodCard(hp,k)).join('');
+  }
   if(ui.hOpen===null&&!ui.hSeen){ui.hOpen=weekKey(today());ui.hSeen=true}
   const weeks=historyWeeks(),shown=weeks.slice(0,ui.hLimit||HIST_WEEKS);
   const last=historyDays(true).filter(d=>d>addDays(today(),-30)),pre=today()<START();
@@ -1970,9 +2049,9 @@ function viewHistory(){
   const sc=last.map(d=>(state.reviews['day:'+d]||{}).score).filter(Boolean);
   const avg=sc.length?Math.round(sc.reduce((a,b)=>a+b,0)/sc.length*10)/10:0;
   let out='',month='';
-  shown.forEach(w=>{const m=keyFor('month',addDays(w,3));if(m!==month){month=m;out+='<h2 class="sec">'+plabel('month',m)+'</h2>'}out+=weekCard(w)});
-  return '<div class="top"><div><h1>السجل</h1><div class="sub">ما عملته أسبوعًا بأسبوع</div></div></div>'+
-    '<div class="stats"><div class="stat"><span class="sl">'+ico(ICON.history)+'أيام فيها إنجاز</span><b>'+(last.length?ar(last.length):'—')+'</b><span class="muted">'+(pre?'يبدأ العدّ من ١ رجب':last.length?'آخر ٣٠ يومًا':'لا شيء بعد')+'</span></div>'+
+  shown.forEach(w=>{const m=weekMonth(w);if(m!==month){month=m;out+='<h2 class="sec">'+plabel('month',m)+'</h2>'}out+=weekCard(w)});
+  return '<div class="top"><div><h1>السجل</h1><div class="sub">ما عملته أسبوعًا بأسبوع</div></div></div>'+tabs+
+    '<div class="stats"><div class="stat"><span class="sl">'+ico(ICON.history)+'أيام فيها إنجاز</span><b>'+(last.length?ar(last.length):'—')+'</b><span class="muted">'+(pre?'يبدأ العدّ من '+fmtDate(START(),{day:'numeric',month:'long'}):last.length?'آخر ٣٠ يومًا':'لا شيء بعد')+'</span></div>'+
     '<div class="stat"><span class="sl">'+ico(ICON.goals)+'أهداف منجزة</span><b>'+ar(wg.filter(g=>g.done).length)+'<small> من '+ar(wg.length)+'</small></b><span class="muted">آخر ٤ أسابيع</span></div>'+
     '<div class="stat"><span class="sl">'+ico(ICON.star)+'متوسط تقييم الأيام</span><b>'+(avg?ar(String(avg).replace('.','٫')):'—')+'</b><span class="muted">من ٥</span></div></div>'+
     out+(weeks.length>shown.length?'<div class="nextstep" style="justify-content:center"><button class="btn" data-act="h-more">أسابيع أقدم</button></div>':'');
@@ -2769,6 +2848,10 @@ document.addEventListener('click',e=>{
   switch(act){
     case 'quick':quickAdd(el.closest('[data-quick]'));break;
     case 'h-open':{const was=ui.hOpen===v;ui.hOpen=was?null:v;render();if(!was){const c=$('.hhead[data-v="'+v+'"]');if(c&&c.getBoundingClientRect().top<0)c.scrollIntoView({block:'start'})}break}
+    case 'h-per':ui.hp=v;render();scrollTo(0,0);break;
+    case 'h-openp':ui.hOpenP=ui.hOpenP===v?null:v;render();{const c=$('.hhead[data-v="'+v+'"]');if(c&&c.getBoundingClientRect().top<0)c.scrollIntoView({block:'start'})}break;
+    case 'h-jump':{const cp=el.dataset.p;ui.hp=cp;if(cp==='week'){ui.hOpen=v;ui.hSeen=true;const all=historyWeeks(),i=all.indexOf(v);if(i>=(ui.hLimit||HIST_WEEKS))ui.hLimit=i+1}else{ui.hOpenP=cp+':'+v;(ui.hSeenP=ui.hSeenP||{})[cp]=1}
+      render();const c=$('.hhead[data-v="'+(cp==='week'?v:cp+':'+v)+'"]');if(c)c.scrollIntoView({block:'start'});else scrollTo(0,0);break}
     case 'h-more':ui.hLimit=(ui.hLimit||HIST_WEEKS)+HIST_WEEKS;render();break;
     case 'h-day':{const was=ui.hDay===v;ui.hDay=was?null:v;render();if(!was){const c=$('.hhead[data-v="'+v+'"]');if(c&&c.getBoundingClientRect().top<0)c.scrollIntoView({block:'start'})}break}
     case 'h-note':stash();ui.view='notes';ui.noteId=id;render(true);scrollTo(0,0);break;
@@ -2834,9 +2917,9 @@ document.addEventListener('click',e=>{
       document.querySelectorAll('.gadd .gsbox').forEach(b=>{b.innerHTML='';b.previousElementSibling.setAttribute('aria-expanded','false')});
       if(on){const pt=parseTarget(f.querySelector('[name=t]').value);bx.innerHTML=splitBox({target:pt.target,unit:pt.unit},'amount');el.setAttribute('aria-expanded','true');wireSplit(bx);const i=bx.querySelector('[name=target]');if(i&&!i.value)i.focus()}}break;
     case 'g-dec':stepGoal(id,-1);break;
-    case 'gperiod':{let anchor=ui.gk?anchorOf(ui.gp,ui.gk):nowOrStart();if(anchor<START())anchor=START();ui.gp=v;ui.gk=keyFor(v,anchor);render();break}
-    case 'gshift':{const nk=shiftKey(ui.gp,ui.gk,+v);if(endOf(ui.gp,nk)<START()){toast('يبدأ «مسعى» من '+fmtDate(START(),{day:'numeric',month:'long',year:'numeric'}));break}ui.gk=nk;render();break}
-    case 'gnow':ui.gk=keyFor(ui.gp,nowOrStart());render();break;
+    case 'gperiod':{let anchor=ui.gk?anchorOf(ui.gp,ui.gk):nowOrStart();if(anchor<START())anchor=START();if(big(v)&&anchor<FYS)anchor=FYS;ui.gp=v;ui.gk=keyFor(v,anchor);render();break}
+    case 'gshift':{const nk=shiftKey(ui.gp,ui.gk,+v),s0=big(ui.gp)?FYS:START();if(endOf(ui.gp,nk)<s0){toast('يبدأ «مسعى» من '+fmtDate(s0,{day:'numeric',month:'long',year:'numeric'}));break}ui.gk=nk;render();break}
+    case 'gnow':ui.gk=keyFor(ui.gp,nowFor(ui.gp));render();break;
     case 'goto-period':if(el.dataset.p==='day')break;SFX.nav();{const same=ui.view==='goals';if(!same)stash();ui.view='goals';ui.gp=el.dataset.p;ui.gk=el.dataset.k;render(!same);scrollTo(0,0)}break;
     case 'next-quote':nextQuote(el);break;
     case 'theme':SFX.tap();setTheme(isDark()?'light':'dark');break;
