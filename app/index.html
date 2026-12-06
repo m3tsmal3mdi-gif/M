@@ -288,7 +288,8 @@ label.f>span{display:block;margin-bottom:5px;font-size:13.5px;color:var(--mute)}
 .gsp{display:none}.gsplit[data-m=amount] .gsp-amount,.gsplit[data-m=steps] .gsp-steps{display:block}
 .gsplit[data-m=none] .seg{margin-bottom:0}
 .glabel{font-size:13.5px;color:var(--mute);margin:0 0 6px}
-.gparts{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+.gparts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+.gownf{display:none;margin-top:10px}.gsplit.own .gownf{display:block}.gownf label.f{margin-bottom:0}
 .gparts label{position:relative;cursor:pointer}
 .gparts span{display:flex;align-items:center;justify-content:center;min-height:36px;border:1px solid var(--frame);border-radius:10px;color:var(--mute);font-size:14px;transition:background .2s,color .2s}
 .gparts input:checked+span{background:var(--navy);border-color:var(--navy);color:var(--on-navy);font-weight:500}
@@ -1203,38 +1204,47 @@ const partsOf=g=>{const t=g.target||0;if(g.parts!=null)return t>=g.parts?g.parts
 const marksOf=g=>{const n=partsOf(g);return n<2?[]:[...Array(n)].map((_,i)=>Math.round(g.target*(i+1)/n))};
 function goalMarks(g){
   const ms=marksOf(g),pr=g.progress||0;
-  return '<div class="gmarks" style="--n:'+ms.length+'">'+ms.map((v,i)=>'<button data-act="g-mark" data-id="'+g.id+'" data-v="'+v+'" aria-pressed="'+(pr>=v)+'"'+(pr>=v&&(i===ms.length-1||pr<ms[i+1])?' class="last"':'')+'>'+ar(v)+'</button>').join('')+'</div><div class="gcount">'+ar(Math.min(pr,g.target))+' من '+ar(g.target)+(g.unit?' '+esc(g.unit):'')+'</div>';
+  const L=ms.length,cols=L<=6?L:L%4===0&&L<=12?4:5;
+  return '<div class="gmarks" style="--n:'+cols+'">'+ms.map((v,i)=>'<button data-act="g-mark" data-id="'+g.id+'" data-v="'+v+'" aria-pressed="'+(pr>=v)+'"'+(pr>=v&&(i===ms.length-1||pr<ms[i+1])?' class="last"':'')+'>'+ar(v)+'</button>').join('')+'</div><div class="gcount">'+ar(Math.min(pr,g.target))+' من '+ar(g.target)+(g.unit?' '+esc(g.unit):'')+'</div>';
 }
 /* How a goal is split: by an amount (600 pages → 150, 300, 450, 600) or into steps that lead to it.
    The same box sits under «إضافة» and in the goal's own split and edit windows. */
 const PARTS=[0,2,3,4,5,6,10];
 function splitBox(g={},m){
   m=m||(g.steps&&g.steps.length?'steps':g.target?'amount':'none');
-  const n=g.target?partsOf(g):4,o=(v,l)=>'<label><input type="radio" name="gmode" value="'+v+'"'+(m===v?' checked':'')+'><span>'+l+'</span></label>';
+  const n=g.target?partsOf(g):4,own=!PARTS.includes(n),o=(v,l)=>'<label><input type="radio" name="gmode" value="'+v+'"'+(m===v?' checked':'')+'><span>'+l+'</span></label>';
   return '<div class="gsplit" data-m="'+m+'"><div class="seg" role="radiogroup" aria-label="تقسيم الهدف">'+o('none','بلا تقسيم')+o('amount','بالمقدار')+o('steps','بخطوات')+'</div>'+
     '<div class="gsp gsp-amount"><div class="two">'+field('المقدار كاملًا','<input name="target" inputmode="numeric" placeholder="مثال: ٦٠٠" value="'+(g.target?ar(g.target):'')+'" autocomplete="off">')+
       field('الوحدة','<input name="unit" placeholder="صفحة، وجه، مرة…" value="'+esc(g.unit||'')+'" autocomplete="off">')+'</div>'+
-      '<div class="glabel">عدد الأقسام</div><div class="gparts" role="radiogroup" aria-label="عدد الأقسام">'+PARTS.map(v=>'<label><input type="radio" name="parts" value="'+v+'"'+(n===v?' checked':'')+'><span>'+(v?ar(v):'بلا')+'</span></label>').join('')+'</div>'+
+      '<div class="glabel">عدد الأقسام</div><div class="gparts" role="radiogroup" aria-label="عدد الأقسام">'+PARTS.map(v=>'<label><input type="radio" name="parts" value="'+v+'"'+(n===v?' checked':'')+'><span>'+(v?ar(v):'بلا')+'</span></label>').join('')+
+        '<label class="gown"><input type="radio" name="parts" value="own"'+(own?' checked':'')+'><span>عدد آخر</span></label></div>'+
+      '<div class="gownf">'+field('كم قسمًا تريد؟','<input name="partsN" inputmode="numeric" placeholder="مثال: ٨" value="'+(own?ar(n):'')+'" autocomplete="off">')+'</div>'+
       '<div class="gprev" aria-live="polite"></div></div>'+
     '<div class="gsp gsp-steps">'+field('خطوات تقرّبك منه (خطوة في كل سطر)','<textarea name="steps" rows="4" placeholder="مثال:\nأتكلّم دقيقتين أمام المرآة كل يوم\nأشارك في نقاش الحلقة\nألقي كلمة قصيرة أمام العائلة">'+esc((g.steps||[]).map(x=>x.t).join('\n'))+'</textarea>')+'</div></div>';
 }
+/* the number of parts picked: one of the chips, or the number typed under «عدد آخر» */
+function partsPicked(box){
+  const v=(box.querySelector('[name=parts]:checked')||{}).value||'0';
+  return v==='own'?Math.max(0,Math.min(100,parseInt(toLatin(box.querySelector('[name=partsN]').value),10)||0)):+v;
+}
 function syncSplit(box){
   const m=(box.querySelector('[name=gmode]:checked')||{}).value||'none';box.dataset.m=m;
-  const t=parseInt(toLatin(box.querySelector('[name=target]').value),10)||0,n=+((box.querySelector('[name=parts]:checked')||{}).value||0),u=box.querySelector('[name=unit]').value.trim();
+  const ownOn=((box.querySelector('[name=parts]:checked')||{}).value==='own');box.classList.toggle('own',ownOn);
+  const t=parseInt(toLatin(box.querySelector('[name=target]').value),10)||0,n=partsPicked(box),u=box.querySelector('[name=unit]').value.trim();
   const pv=box.querySelector('.gprev');
-  pv.innerHTML=!t?'اكتب المقدار لترى أقسامه.':!n?'بلا أقسام: تسجّل ما أنجزت بزرّي الزيادة والنقص.':n>t?'المقدار أصغر من عدد الأقسام.':
+  pv.innerHTML=!t?'اكتب المقدار لترى أقسامه.':ownOn&&n<2?'اكتب عدد الأقسام (٢ أو أكثر).':!n?'بلا أقسام: تسجّل ما أنجزت بزرّي الزيادة والنقص.':n>t?'المقدار أصغر من عدد الأقسام.':
     [...Array(n)].map((_,i)=>'<b>'+ar(Math.round(t*(i+1)/n))+(i===n-1&&u?' '+esc(u):'')+'</b>').join('');
 }
 function wireSplit(root){
   const box=root.querySelector('.gsplit');if(!box)return;
-  const go=()=>syncSplit(box);box.addEventListener('input',go);box.addEventListener('change',go);go();
+  const go=e=>{syncSplit(box);if(e&&e.target.value==='own'){const i=box.querySelector('[name=partsN]');if(i)i.focus()}};box.addEventListener('input',go);box.addEventListener('change',go);go();
 }
 /* what the box says: {target,unit,parts,steps}; null when it is left «بلا تقسيم» */
 function readSplit(root,old){
   const box=root.querySelector('.gsplit');if(!box)return null;
   const m=(box.querySelector('[name=gmode]:checked')||{}).value||'none';
   if(m==='amount'){const target=parseInt(toLatin(box.querySelector('[name=target]').value),10)||null;if(!target)return null;
-    return {target,unit:ar(box.querySelector('[name=unit]').value.trim()),parts:+((box.querySelector('[name=parts]:checked')||{}).value||0),steps:[]}}
+    const n=partsPicked(box);return {target,unit:ar(box.querySelector('[name=unit]').value.trim()),parts:n>=2?n:0,steps:[]}}
   if(m==='steps'){const was=(old&&old.steps)||[];
     const steps=box.querySelector('[name=steps]').value.split('\n').map(x=>ar(x.trim())).filter(Boolean).map(t=>{const o=was.find(x=>x.t===t);return {id:o?o.id:uid(),t,done:!!(o&&o.done)}});
     return steps.length?{target:null,unit:'',steps}:null}
@@ -2405,11 +2415,14 @@ const VSLUG=[[/تسميع/,'tasmee'],[/تجهيز الخاطره/,'prepkh'],[/خ
 function vslug(t){const n=norm(t);for(const [re,k] of VSLUG)if(re.test(n))return k;return 'gen'}
 const rn=n=>1+Math.floor(Math.random()*n);
 let vAudio=null,vTok=0;
+const CLIPS=new Set(Array.isArray(window.MASAA_VOICE)?window.MASAA_VOICE:[]);
+const clipOr=k=>CLIPS.has(k)?k:/^s-/.test(k)?'s-gen-'+rn(5):/^p-/.test(k)?'p-gen':k;
 function playClips(keys,text){
-  if(!window.MASAA_VOICE||!keys||!keys.length){speak(text);return}
+  if(!CLIPS.size||!keys||!keys.length)return;
   try{speechSynthesis.cancel()}catch(e){}
+  keys=keys.map(clipOr).filter(k=>CLIPS.has(k));if(!keys.length)return;
   const tok=++vTok,a=vAudio||(vAudio=new Audio());let i=0;
-  const fail=()=>{if(tok!==vTok)return;vTok++;speak(text)};
+  const fail=()=>{if(tok===vTok)vTok++};
   const next=()=>{if(tok!==vTok||i>=keys.length)return;a.src='voice/'+keys[i++]+'.mp3';a.play().catch(fail)};
   a.onended=next;a.onerror=fail;next();
 }
@@ -2440,7 +2453,7 @@ const idb=(store,fn)=>new Promise((ok,no)=>{const q=indexedDB.open('masaa-push',
   q.onsuccess=()=>{const d=q.result,t=d.transaction(store,'readwrite'),r=fn(t.objectStore(store));t.oncomplete=()=>{d.close();ok(r&&r.result)};t.onerror=()=>no(t.error)}});
 const keyBytes=k=>Uint8Array.from(atob(k.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
 const sameKey=(a,b)=>{if(!a)return false;const x=new Uint8Array(a);return x.length===b.length&&x.every((v,i)=>v===b[i])};
-let pushBusy=false,pushSig='',pushAt=0;
+let pushBusy=0,pushSig='',pushAt=0,pushRetry=0;
 function setPStat(ok,msg){try{localStorage.setItem(PSTAT,JSON.stringify({ok,t:Date.now(),msg:msg||''}))}catch(e){}}
 function pStat(){try{return JSON.parse(localStorage.getItem(PSTAT)||'null')}catch(e){return null}}
 async function mergeShown(){
@@ -2449,11 +2462,13 @@ async function mergeShown(){
     sh.forEach(x=>{if(!seen.l.includes(x.tag)){seen.l.push(x.tag);ch=true}});if(ch)localStorage.setItem(NKEY,JSON.stringify(seen))}catch(e){}
 }
 async function pushSync(extra,force){
-  if(!PUSH||!state||!('PushManager' in window)||!navigator.serviceWorker||pushBusy)return;
-  pushBusy=true;
+  if(!PUSH||!state||!('PushManager' in window)||!navigator.serviceWorker||(pushBusy&&Date.now()-pushBusy<9e4))return;
+  pushBusy=Date.now();clearTimeout(pushRetry);
   try{
     const reg=await Promise.race([navigator.serviceWorker.ready,new Promise(r=>setTimeout(()=>r(null),4000))]);if(!reg)return;
-    const post=(path,b)=>fetch(PUSH.url+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)}).then(r=>{if(!r.ok)throw new Error('http '+r.status);return r.json()});
+    /* a request that hangs (a weak connection) gives up after 20 seconds and is tried again shortly */
+    const post=(path,b)=>{const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),2e4);
+      return fetch(PUSH.url+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b),signal:ac.signal}).then(r=>{if(!r.ok)throw new Error('http '+r.status);return r.json()}).finally(()=>clearTimeout(tm))};
     let sub=await reg.pushManager.getSubscription();
     if(!(rset().on&&Notification.permission==='granted')){
       if(sub){await post('/unsync',{endpoint:sub.endpoint}).catch(()=>{});await sub.unsubscribe().catch(()=>{})}
@@ -2475,8 +2490,8 @@ async function pushSync(extra,force){
     await idb('shown',s=>{const q=s.openCursor();q.onsuccess=()=>{const c=q.result;if(c){if(c.value.t<now-2*864e5)c.delete();c.continue()}}});
     const r=await post('/sync',{endpoint:sub.endpoint,items:items.map(n=>[n.at,n.tag])});
     pushSig=sig;pushAt=now;setPStat(true,String(r.n));
-  }catch(e){setPStat(false,String(e&&e.message||e))}
-  finally{pushBusy=false;if(ui.view==='settings'&&!$('dialog[open]'))refreshSoon()}
+  }catch(e){setPStat(false,String(e&&e.message||e));pushRetry=setTimeout(()=>pushSync(null,true),12e4)}
+  finally{pushBusy=0;if(ui.view==='settings'&&!$('dialog[open]'))refreshSoon()}
 }
 async function scheduleAhead(){
   pushSync();
@@ -2540,16 +2555,16 @@ function remindPanel(){
     (r.on?remindList()+
       '<div class="setrow"><div><b>حصاد اليوم</b><div class="muted">ما بقي من أهداف يومك.</div></div><select data-rem-eve aria-label="وقت حصاد اليوم">'+[['','لا'],['20:00','٨ مساءً'],['21:00','٩ مساءً'],['21:30','٩:٣٠ مساءً'],['22:00','١٠ مساءً'],['23:00','١١ مساءً']].map(([k,l])=>'<option value="'+k+'"'+((r.evening?r.eveAt:'')===k?' selected':'')+'>'+l+'</option>').join('')+'</select></div>'+
       sw('rm-pray',r.prayer!==false,'تذكير بأوقات الصلاة','عند الأذان، إلا ما كان وقت المدرسة.')+
-      sw('rm-voice',r.voice,'قراءة التذكير بصوت',window.MASAA_VOICE?'يقرؤه مذيع رزين والتطبيق مفتوح.':'يقرؤه صوت الجهاز بالعربية والتطبيق مفتوح.')+
-      (r.voice?(()=>{if(window.MASAA_VOICE)return '<div class="row" style="margin-top:8px"><button class="btn sm" data-act="rm-say">جرّب الصوت</button></div>';const vs=arVoices();return (vs.length>1?'<div class="setrow"><div><b>الصوت</b><div class="muted">الأصوات العربية في جهازك.</div></div><select data-rem-voice aria-label="الصوت">'+vs.map((v,i)=>'<option value="'+esc(v.name)+'"'+(v.name===r.voiceName||(!r.voiceName&&!i)?' selected':'')+'>'+esc(v.name)+'</option>').join('')+'</select></div>':'')+
-        sw('rm-deep',!!r.deep,'نبرة أعمق','تخفض طبقة الصوت ليكون أقرب إلى صوت رجل.')+
-        '<div class="row" style="margin-top:8px"><button class="btn sm" data-act="rm-say">جرّب الصوت</button></div>'})():'')+
+      sw('rm-voice',r.voice,'قراءة التذكير بصوت','يقرؤه المذيع الرزين والتطبيق مفتوح، ولا يُستعمل صوت الجهاز أبدًا.')+
+      (r.voice?'<div class="row" style="margin-top:8px"><button class="btn sm" data-act="rm-say">جرّب الصوت</button></div>':'')+
       '<p class="muted" style="margin:12px 0 0">'+(PUSH?pushNote():canSchedule()?'التذكير والتطبيق مغلق: مدعوم في هذا الجهاز.':'التذكير والتطبيق مغلق: غير مدعوم في هذا المتصفح بعد؛ يصلك ما دام التطبيق مفتوحًا أو في الخلفية.')+'</p>'+
       '<div class="row" style="margin-top:12px"><button class="btn" data-act="rm-test">'+ico(ICON.spark)+'جرّب تذكيرًا</button></div>':'')+
   '</div>';
 }
 setInterval(remindTick,20000);
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(remindTick,800)});
+/* the relay is told again whenever the app is opened or put away, and every quarter hour while it is open */
+setInterval(()=>pushSync(),15*6e4);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){setTimeout(remindTick,800);setTimeout(()=>pushSync(),1500)}else pushSync(null,true)});
 
 /* ===================== render ===================== */
 const SIDEKEY='masaa.side';
@@ -2893,7 +2908,7 @@ document.addEventListener('click',e=>{
     case 'note-close':ui.noteOpen=null;render();break;
     case 'side':toggleSide();break;
     case 'rm-on':remindOn();break;
-    case 'rm-voice':rset().voice=!rset().voice;save();render();if(rset().voice)speak('سأقرأ لك التذكيرات بهذا الصوت.');break;
+    case 'rm-voice':rset().voice=!rset().voice;save();render();if(rset().voice)playClips(['s-gen-'+rn(5)]);break;
     case 'rm-test':remindTest();break;
     case 'rm-deep':rset().deep=!rset().deep;save();render();speak(pick(MOTIV));break;
     case 'rm-pray':rset().prayer=rset().prayer===false;save();render();break;

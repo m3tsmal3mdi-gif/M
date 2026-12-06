@@ -92,7 +92,7 @@ def build_app(html: str) -> None:
         page = page.replace('<div id="toast"', "<script>window.MASAA_PUSH=" + json.dumps(pushcfg) + "</script>" + '<div id="toast"', 1)
     clips = sorted(VOICE.glob("*.mp3")) if VOICE.is_dir() else []
     if clips:
-        page = page.replace('<div id="toast"', "<script>window.MASAA_VOICE=1</script>" + '<div id="toast"', 1)
+        page = page.replace('<div id="toast"', "<script>window.MASAA_VOICE=" + json.dumps([c.stem for c in clips]) + "</script>" + '<div id="toast"', 1)
     page = page.replace("</title>", "</title>" + head, 1).replace("</body>", reg + "</body>", 1)
     if APP.exists():
         shutil.rmtree(APP)
