@@ -1,0 +1,9 @@
+{
+  "name": "masaa-sync",
+  "private": true,
+  "description": "Bundles the Firebase pieces the installed app uses for Google sign-in and syncing.",
+  "dependencies": {
+    "esbuild": "0.24.2",
+    "firebase": "11.10.0"
+  }
+}

@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<style>
+@font-face{font-family:"TS";font-weight:400;src:url("../app/fonts/sans-400.woff2")}
+@font-face{font-family:"TS";font-weight:500;src:url("../app/fonts/sans-500.woff2")}
+@font-face{font-family:"TS";font-weight:700;src:url("../app/fonts/sans-700.woff2")}
+@font-face{font-family:"TD";font-weight:700;src:url("../app/fonts/display-700.woff2")}
+@font-face{font-family:"TT";font-weight:400;src:url("../app/fonts/serif-400.woff2")}
+@font-face{font-family:"EG";font-weight:700;src:url("../app/fonts/brand-700.woff2")}
+:root{--ink:#0b1428;--ink2:#14234a;--gold:#d6ad5e;--gold2:#f0d79b;--cream:#f5eedf;--mute:#a9b3cc}
+*{margin:0;box-sizing:border-box}
+html,body{width:1200px;height:1500px}
+html{overflow:hidden}
+body{position:relative;overflow:hidden;color:var(--cream);font-family:"TS";
+  background:
+   radial-gradient(70% 55% at 80% 8%,rgb(214 173 94/.16),transparent 70%),
+   radial-gradient(60% 50% at 10% 100%,rgb(70 100 200/.22),transparent 70%),
+   linear-gradient(165deg,var(--ink2),var(--ink) 60%)}
+/* geometric pattern */
+.pat{position:absolute;inset:0;opacity:.07;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cg fill='none' stroke='%23f0d79b' stroke-width='1.2'%3E%3Crect x='40' y='40' width='40' height='40'/%3E%3Crect x='40' y='40' width='40' height='40' transform='rotate(45 60 60)'/%3E%3Ccircle cx='60' cy='60' r='9'/%3E%3Cpath d='M0 0L40 40M120 0L80 40M0 120L40 80M120 120L80 80M60 0v31.7M60 120V88.3M0 60h31.7M120 60H88.3'/%3E%3C/g%3E%3C/svg%3E");
+  -webkit-mask:radial-gradient(80% 70% at 50% 50%,transparent 35%,#000 100%);mask:radial-gradient(80% 70% at 50% 50%,transparent 35%,#000 100%)}
+.frame{position:absolute;inset:44px;border:1.5px solid rgb(214 173 94/.38);border-radius:28px}
+.frame::before{content:"";position:absolute;inset:12px;border:1px solid rgb(214 173 94/.14);border-radius:20px}
+.bigstar{position:absolute;width:760px;height:760px;left:-330px;bottom:-300px;color:rgb(214 173 94/.07)}
+.wrap{position:absolute;inset:44px;padding:70px 90px;display:flex;flex-direction:column}
+.brand{display:flex;align-items:center;gap:16px}
+.brand svg{width:46px;height:46px;color:var(--gold)}
+.brand b{font:700 44px/1 "TD";color:var(--gold2)}
+.brand i{flex:1;height:1px;background:linear-gradient(to left,rgb(214 173 94/.5),transparent)}
+.mid{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center}
+.kicker{font:500 28px "TS";color:var(--gold);padding:8px 26px;border:1.5px solid rgb(214 173 94/.45);border-radius:99px;margin-bottom:34px}
+h1{font:700 190px/1.1 "EG";color:var(--gold2);text-shadow:0 10px 40px rgb(0 0 0/.35)}
+.orn{display:flex;align-items:center;gap:22px;margin:40px 0 46px;color:var(--gold)}
+.orn i{width:150px;height:1.5px;background:linear-gradient(to left,transparent,var(--gold))}
+.orn i:last-child{background:linear-gradient(to right,transparent,var(--gold))}
+.orn svg{width:30px;height:30px}
+p{font:500 52px/1.75 "TS";max-width:880px;color:var(--cream)}
+p em{font-style:normal;color:var(--gold2);font-weight:700}
+.foot{display:flex;align-items:center;justify-content:space-between;gap:20px}
+.foot .tag{font:500 32px "TS";color:var(--gold2)}
+.swipe{display:flex;align-items:center;gap:14px;font:500 26px "TS";color:var(--mute)}
+.swipe span{width:74px;height:74px;border-radius:50%;border:1.5px solid rgb(214 173 94/.6);display:grid;place-items:center;color:var(--gold)}
+.swipe svg{width:34px;height:34px}
+</style>
+</head>
+<body>
+<div class="pat"></div>
+<svg class="bigstar" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width=".25"><rect x="5.5" y="5.5" width="13" height="13"/><rect x="5.5" y="5.5" width="13" height="13" transform="rotate(45 12 12)"/><circle cx="12" cy="12" r="3"/></g></svg>
+<div class="frame"></div>
+<div class="wrap">
+  <div class="brand">
+    <svg viewBox="0 0 24 24"><g fill="currentColor"><rect x="5.5" y="5.5" width="13" height="13" rx="1"/><rect x="5.5" y="5.5" width="13" height="13" rx="1" transform="rotate(45 12 12)"/></g><circle cx="12" cy="12" r="2.6" fill="#101d3d"/></svg>
+    <b>صُنّاع الأثر</b><i></i>
+  </div>
+  <div class="mid">
+    <div class="kicker">تعريف بالمجتمع</div>
+    <h1>من نحن؟</h1>
+    <div class="orn"><i></i><svg viewBox="0 0 24 24"><g fill="currentColor"><rect x="6" y="6" width="12" height="12"/><rect x="6" y="6" width="12" height="12" transform="rotate(45 12 12)"/></g></svg><i></i></div>
+    <p>نحن مجتمع يجمع <em>صُنّاع المحتوى الهادف</em>، لنحوّل الجهود الفردية إلى عمل جماعي يسهم في <em>نشر الخير وبناء الوعي</em>.</p>
+  </div>
+  <div class="foot">
+    <div class="tag">مجتمع صُنّاع المحتوى الهادف</div>
+    <div class="swipe">اسحب<span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div>
+  </div>
+</div>
+</body>
+</html>
