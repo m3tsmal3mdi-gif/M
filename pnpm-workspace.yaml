@@ -3,3 +3,10 @@ packages:
   - packages/*
 
 engineStrict: true
+
+# Dependency build scripts, decided per package (pnpm fails the install on unlisted ones).
+# Rule: `false` whenever the dependency works without its script. Each entry is justified in
+# the pull request that added it.
+allowBuilds:
+  # apps/client (via jest-haste-map): ships prebuilt binaries; its script is only a fallback.
+  "@parcel/watcher": false
