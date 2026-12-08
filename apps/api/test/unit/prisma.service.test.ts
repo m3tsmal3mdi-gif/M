@@ -13,6 +13,7 @@ describe("PrismaService", () => {
       databaseUrl: "postgresql://user:pass@127.0.0.1:1/db",
       corsOrigins: ["http://localhost:8081"],
       logLevel: "error",
+      googleClientIds: [],
     });
     // PrismaClient exposes its methods through a proxy, so the method is replaced directly.
     let disconnects = 0;

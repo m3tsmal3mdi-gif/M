@@ -49,6 +49,7 @@ export function loadConfig(env: Environment): AppConfig {
   const databaseUrl = parseDatabaseUrl(required("DATABASE_URL"), problems);
   const corsOrigins = parseCorsOrigins(required("CORS_ORIGINS"), problems);
   const logLevel = parseLogLevel(read("LOG_LEVEL"), problems);
+  const googleClientIds = parseGoogleClientIds(read("GOOGLE_CLIENT_IDS"), problems);
 
   if (
     problems.length > 0 ||
@@ -59,7 +60,7 @@ export function loadConfig(env: Environment): AppConfig {
     throw new ConfigValidationError(problems);
   }
 
-  return { nodeEnv, port, databaseUrl, corsOrigins, logLevel };
+  return { nodeEnv, port, databaseUrl, corsOrigins, logLevel, googleClientIds };
 }
 
 function parseNodeEnv(value: string | undefined, problems: string[]): NodeEnvironment | undefined {
@@ -127,6 +128,26 @@ function parseLogLevel(value: string | undefined, problems: string[]): LogLevel 
     return DEFAULT_LOG_LEVEL;
   }
   return value;
+}
+
+/** Google OAuth client ids look like `<project number>-<id>.apps.googleusercontent.com`. */
+const GOOGLE_CLIENT_ID = /^\d+-[a-z0-9]+\.apps\.googleusercontent\.com$/;
+
+function parseGoogleClientIds(value: string | undefined, problems: string[]): readonly string[] {
+  if (value === undefined) {
+    return [];
+  }
+  const ids = value
+    .split(",")
+    .map((id) => id.trim())
+    .filter((id) => id !== "");
+  if (ids.length === 0 || ids.some((id) => !GOOGLE_CLIENT_ID.test(id))) {
+    problems.push(
+      "GOOGLE_CLIENT_IDS: معرّفات عملاء Google مفصولة بفواصل، كل منها بالصيغة <رقم>-<معرّف>.apps.googleusercontent.com.",
+    );
+    return [];
+  }
+  return [...new Set(ids)];
 }
 
 /** An origin is a scheme, host and optional port, exactly as browsers send it. */

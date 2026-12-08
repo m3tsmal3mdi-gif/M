@@ -13,10 +13,21 @@ export interface AppConfig {
   readonly databaseUrl: string;
   readonly corsOrigins: readonly string[];
   readonly logLevel: LogLevel;
+  /**
+   * OAuth client ids of the institute's Google clients (web, iOS, Android). Google ID tokens must
+   * be issued for one of them. Empty until the owner creates the clients (Q-15): sign-in then
+   * answers that it is not configured yet.
+   */
+  readonly googleClientIds: readonly string[];
 }
 
 /** Injection token for {@link AppConfig}. */
 export const APP_CONFIG = Symbol("APP_CONFIG");
+
+/** True only in production: session cookies then require HTTPS and may be sent cross-site. */
+export function isProduction(config: AppConfig): boolean {
+  return config.nodeEnv === "production";
+}
 
 /** True only in local development: enables the OpenAPI documentation. */
 export function isDevelopment(config: AppConfig): boolean {
