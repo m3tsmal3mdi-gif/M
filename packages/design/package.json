@@ -1,0 +1,21 @@
+{
+  "name": "@almanarah/design",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Design tokens: the single source of the visual identity values (constitution, articles 17-23 and 30).",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "default": "./src/index.ts"
+    }
+  },
+  "scripts": {
+    "typecheck": "tsc --project tsconfig.json",
+    "test": "node --test \"test/**/*.test.ts\""
+  },
+  "devDependencies": {
+    "@types/node": "26.6.11",
+    "typescript": "6.0.3"
+  }
+}

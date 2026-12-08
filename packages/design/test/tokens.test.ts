@@ -1,0 +1,203 @@
+import assert from "node:assert/strict";
+import { describe, it } from "node:test";
+
+import * as design from "../src/index.ts";
+import {
+  breakpoints,
+  colors,
+  fontFamily,
+  fontSize,
+  lineHeight,
+  radius,
+  shadow,
+  space,
+} from "../src/index.ts";
+import type { DesignTokens } from "../src/index.ts";
+import { contrastRatio, hexToHsl, hslToHex, mix } from "./color.ts";
+
+/** «عقد الرموز» in the T01-03 task card, copied literally. */
+const contract = {
+  colors: [
+    "primary",
+    "onPrimary",
+    "accent",
+    "onAccent",
+    "background",
+    "surface",
+    "text",
+    "textMuted",
+    "border",
+    "focus",
+    "success",
+    "successSurface",
+    "warning",
+    "warningSurface",
+    "danger",
+    "dangerSurface",
+    "info",
+    "infoSurface",
+  ],
+  fontFamily: ["regular", "medium", "bold"],
+  fontSize: ["xs", "sm", "md", "lg", "xl", "xxl"],
+  lineHeight: ["xs", "sm", "md", "lg", "xl", "xxl"],
+  space: ["xs", "sm", "md", "lg", "xl", "xxl"],
+  radius: ["sm", "md", "lg", "full"],
+  shadow: ["none", "sm", "md"],
+  breakpoints: ["tablet", "desktop"],
+} as const;
+
+// Compile-time check: the exported values together have the DesignTokens shape.
+const all: DesignTokens = {
+  colors,
+  fontFamily,
+  fontSize,
+  lineHeight,
+  space,
+  radius,
+  shadow,
+  breakpoints,
+};
+
+const sorted = (values: readonly string[]): string[] => [...values].sort();
+
+describe("token contract", () => {
+  it("exports exactly the contract groups at runtime", () => {
+    assert.deepEqual(sorted(Object.keys(design)), sorted(Object.keys(contract)));
+  });
+
+  for (const [group, names] of Object.entries(contract)) {
+    it(`${group} has exactly the contract names`, () => {
+      assert.deepEqual(sorted(Object.keys(all[group as keyof DesignTokens])), sorted(names));
+    });
+  }
+
+  it("fontFamily maps to the Tajawal family names", () => {
+    assert.deepEqual(
+      { ...fontFamily },
+      { regular: "Tajawal-Regular", medium: "Tajawal-Medium", bold: "Tajawal-Bold" },
+    );
+  });
+
+  it("every colour is an uppercase #RRGGBB value", () => {
+    for (const [name, value] of Object.entries(colors)) {
+      assert.match(value, /^#[0-9A-F]{6}$/, name);
+    }
+  });
+
+  for (const group of ["fontSize", "lineHeight", "space", "radius", "breakpoints"] as const) {
+    it(`${group} values are positive integers in ascending order`, () => {
+      const values: number[] = Object.values<number>(all[group]);
+      for (const value of values) {
+        assert.ok(Number.isInteger(value) && value > 0, `${group}: ${String(value)}`);
+      }
+      assert.deepEqual(
+        values,
+        [...values].sort((a, b) => a - b),
+      );
+    });
+  }
+
+  it("every line height is at least 1.5 times its font size", () => {
+    for (const name of contract.fontSize) {
+      assert.ok(lineHeight[name] >= fontSize[name] * 1.5, name);
+    }
+  });
+
+  it("shadow values are boxShadow strings", () => {
+    assert.equal(shadow.none, "none");
+    for (const value of [shadow.sm, shadow.md]) {
+      assert.match(value, /^0px \d+px \d+px 0px rgba\(\d+, \d+, \d+, 0\.\d+\)$/);
+    }
+  });
+
+  it("token groups are frozen", () => {
+    for (const group of Object.values(all)) {
+      assert.ok(Object.isFrozen(group));
+    }
+  });
+});
+
+describe("identity colours (constitution, article 17; D-009)", () => {
+  it("keeps the three approved values unchanged", () => {
+    assert.equal(colors.primary, "#4F5D2F");
+    assert.equal(colors.accent, "#C49A2C");
+    assert.equal(colors.background, "#F7F3E8");
+  });
+});
+
+describe("derived colours follow their documented rule", () => {
+  const olive = hexToHsl(colors.primary);
+  const mustard = hexToHsl(colors.accent);
+  const rules: Record<string, string> = {
+    onPrimary: colors.background,
+    onAccent: colors.text,
+    surface: mix(colors.background, "#FFFFFF", 0.5),
+    text: mix(colors.primary, "#000000", 0.5),
+    textMuted: mix(colors.text, colors.background, 0.3),
+    border: mix(colors.primary, colors.background, 0.75),
+    focus: colors.primary,
+    success: hslToHex(130, olive.s, olive.l),
+    warning: hslToHex(mustard.h, mustard.s, olive.l),
+    danger: hslToHex(5, olive.s, olive.l),
+    info: hslToHex(210, olive.s, olive.l),
+    successSurface: mix(colors.success, colors.background, 0.88),
+    warningSurface: mix(colors.warning, colors.background, 0.88),
+    dangerSurface: mix(colors.danger, colors.background, 0.88),
+    infoSurface: mix(colors.info, colors.background, 0.88),
+  };
+
+  for (const [name, expected] of Object.entries(rules)) {
+    it(name, () => {
+      assert.equal(colors[name as keyof typeof colors], expected);
+    });
+  }
+});
+
+describe("contrast (constitution, article 23)", () => {
+  // Every text colour paired with each background it is meant to be used on. WCAG AA: 4.5:1.
+  const textPairs: readonly (readonly [keyof typeof colors, keyof typeof colors])[] = [
+    ["text", "background"],
+    ["text", "surface"],
+    ["textMuted", "background"],
+    ["textMuted", "surface"],
+    ["primary", "background"],
+    ["primary", "surface"],
+    ["onPrimary", "primary"],
+    ["onAccent", "accent"],
+    ["success", "successSurface"],
+    ["success", "background"],
+    ["success", "surface"],
+    ["warning", "warningSurface"],
+    ["warning", "background"],
+    ["warning", "surface"],
+    ["danger", "dangerSurface"],
+    ["danger", "background"],
+    ["danger", "surface"],
+    ["info", "infoSurface"],
+    ["info", "background"],
+    ["info", "surface"],
+    ["text", "successSurface"],
+    ["text", "warningSurface"],
+    ["text", "dangerSurface"],
+    ["text", "infoSurface"],
+  ];
+
+  for (const [foreground, background] of textPairs) {
+    it(`${foreground} on ${background} is at least 4.5:1`, () => {
+      const ratio = contrastRatio(colors[foreground], colors[background]);
+      assert.ok(ratio >= 4.5, `${ratio.toFixed(2)}:1`);
+    });
+  }
+
+  // Focus ring is a non-text indicator (WCAG 1.4.11): 3:1 against the surfaces it sits on.
+  for (const background of ["background", "surface"] as const) {
+    it(`focus on ${background} is at least 3:1`, () => {
+      const ratio = contrastRatio(colors.focus, colors[background]);
+      assert.ok(ratio >= 3, `${ratio.toFixed(2)}:1`);
+    });
+  }
+
+  it("accent is not a text colour on the background (below 4.5:1)", () => {
+    assert.ok(contrastRatio(colors.accent, colors.background) < 4.5);
+  });
+});
