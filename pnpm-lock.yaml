@@ -269,6 +269,15 @@ importers:
         specifier: 6.0.3
         version: 6.0.3
 
+  packages/design:
+    devDependencies:
+      '@types/node':
+        specifier: 26.6.11
+        version: 26.6.11
+      typescript:
+        specifier: 6.0.3
+        version: 6.0.3
+
 packages:
 
   '@angular-devkit/core@22.2.7':

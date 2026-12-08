@@ -1,9 +1,17 @@
 import { createConfig } from "@almanarah/config/eslint";
+import { defineConfig } from "eslint/config";
 
-export default [
-  ...createConfig({ tsconfigRootDir: import.meta.dirname }),
+export default defineConfig(
+  createConfig({ tsconfigRootDir: import.meta.dirname }),
   {
-    // apps/api (NestJS): T01-02.
+    // packages/design: node:test's describe() and it() return promises that the runner itself awaits.
+    files: ["packages/design/test/**/*.ts"],
+    rules: {
+      "@typescript-eslint/no-floating-promises": "off",
+    },
+  },
+  {
+    // apps/api (NestJS).
     files: ["apps/api/**/*.ts"],
     rules: {
       // Nest modules are decorated classes with no members by design.
@@ -14,10 +22,10 @@ export default [
     },
   },
   {
+    // apps/api tests: node:test registers suites and tests synchronously; their returned
+    // promises are awaited by the runner itself.
     files: ["apps/api/test/**/*.ts"],
     rules: {
-      // node:test registers suites and tests synchronously; their returned promises are
-      // awaited by the runner itself.
       "@typescript-eslint/no-floating-promises": [
         "error",
         {
@@ -28,4 +36,4 @@ export default [
       ],
     },
   },
-];
+);
