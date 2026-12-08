@@ -13,6 +13,7 @@ import {
 } from "../components";
 import { useDeviceClass, type DeviceClass } from "../theme/layout";
 import { colors, radius, space } from "../theme/tokens";
+import { borderWidth } from "../theme/interim";
 
 /**
  * Development-only page that shows every base component and its states (T01-04, item 8).
@@ -169,7 +170,7 @@ const styles = StyleSheet.create({
     gap: space.md,
     padding: space.lg,
     borderRadius: radius.lg,
-    borderWidth: 1,
+    borderWidth: borderWidth.thin,
     borderColor: colors.border,
     backgroundColor: colors.surface,
   },

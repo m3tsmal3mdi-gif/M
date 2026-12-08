@@ -4,6 +4,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useDeviceClass } from "../theme/layout";
 import { breakpoints, colors, radius, shadow, space } from "../theme/tokens";
+import { opacity } from "../theme/interim";
 import { AppText } from "./AppText";
 import { Button } from "./Button";
 
@@ -78,7 +79,7 @@ const styles = StyleSheet.create({
   root: { flex: 1 },
   rootPhone: { justifyContent: "flex-end" },
   rootWide: { justifyContent: "center", alignItems: "center", padding: space.xl },
-  backdrop: { ...StyleSheet.absoluteFill, backgroundColor: colors.text, opacity: 0.4 },
+  backdrop: { ...StyleSheet.absoluteFill, backgroundColor: colors.text, opacity: opacity.backdrop },
   sheet: {
     backgroundColor: colors.surface,
     padding: space.lg,

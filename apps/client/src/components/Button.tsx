@@ -2,6 +2,7 @@ import { useState } from "react";
 import { ActivityIndicator, Pressable, StyleSheet, View } from "react-native";
 
 import { colors, fontFamily, fontSize, lineHeight, radius, space } from "../theme/tokens";
+import { borderWidth, focusRing, opacity } from "../theme/interim";
 import { AppText } from "./AppText";
 
 export type ButtonVariant = "primary" | "secondary";
@@ -82,15 +83,20 @@ const styles = StyleSheet.create({
     paddingHorizontal: space.lg,
     paddingVertical: space.sm,
     borderRadius: radius.md,
-    borderWidth: 1,
+    borderWidth: borderWidth.thin,
     justifyContent: "center",
     alignItems: "center",
   },
   primary: { backgroundColor: colors.primary, borderColor: colors.primary },
   secondary: { backgroundColor: colors.surface, borderColor: colors.borderStrong },
-  pressed: { opacity: 0.85 },
-  focused: { outlineColor: colors.focus, outlineStyle: "solid", outlineWidth: 2, outlineOffset: 2 },
-  inactive: { opacity: 0.5 },
+  pressed: { opacity: opacity.pressed },
+  focused: {
+    outlineColor: colors.focus,
+    outlineStyle: "solid",
+    outlineWidth: focusRing.width,
+    outlineOffset: focusRing.offset,
+  },
+  inactive: { opacity: opacity.disabled },
   content: { flexDirection: "row", alignItems: "center", gap: space.sm },
   label: { fontFamily: fontFamily.medium, fontSize: fontSize.md, lineHeight: lineHeight.md },
   primaryLabel: { color: colors.onPrimary },

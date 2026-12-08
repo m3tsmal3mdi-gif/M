@@ -2,6 +2,7 @@ import { useId, useState } from "react";
 import { StyleSheet, TextInput, View, type TextInputProps } from "react-native";
 
 import { colors, fontFamily, fontSize, lineHeight, radius, space } from "../theme/tokens";
+import { borderWidth, focusRing, opacity } from "../theme/interim";
 import { AppText } from "./AppText";
 
 type PassThroughProps = Pick<
@@ -96,7 +97,7 @@ const styles = StyleSheet.create({
     minHeight: space.xxl,
     paddingHorizontal: space.md,
     paddingVertical: space.sm,
-    borderWidth: 1,
+    borderWidth: borderWidth.thin,
     borderColor: colors.borderStrong,
     borderRadius: radius.md,
     backgroundColor: colors.surface,
@@ -110,9 +111,9 @@ const styles = StyleSheet.create({
     borderColor: colors.focus,
     outlineColor: colors.focus,
     outlineStyle: "solid",
-    outlineWidth: 2,
+    outlineWidth: focusRing.width,
     outlineOffset: 0,
   },
   invalid: { borderColor: colors.danger },
-  disabled: { opacity: 0.5 },
+  disabled: { opacity: opacity.disabled },
 });
