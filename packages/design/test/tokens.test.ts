@@ -27,6 +27,7 @@ const contract = {
     "text",
     "textMuted",
     "border",
+    "borderStrong",
     "focus",
     "success",
     "successSurface",
@@ -135,6 +136,7 @@ describe("derived colours follow their documented rule", () => {
     text: mix(colors.primary, "#000000", 0.5),
     textMuted: mix(colors.text, colors.background, 0.3),
     border: mix(colors.primary, colors.background, 0.75),
+    borderStrong: mix(colors.primary, colors.background, 0.3),
     focus: colors.primary,
     success: hslToHex(130, olive.s, olive.l),
     warning: hslToHex(mustard.h, mustard.s, olive.l),
@@ -189,12 +191,15 @@ describe("contrast (constitution, article 23)", () => {
     });
   }
 
-  // Focus ring is a non-text indicator (WCAG 1.4.11): 3:1 against the surfaces it sits on.
-  for (const background of ["background", "surface"] as const) {
-    it(`focus on ${background} is at least 3:1`, () => {
-      const ratio = contrastRatio(colors.focus, colors[background]);
-      assert.ok(ratio >= 3, `${ratio.toFixed(2)}:1`);
-    });
+  // Focus ring and input borders are non-text indicators (WCAG 1.4.11): 3:1 against the
+  // surfaces they sit on.
+  for (const indicator of ["focus", "borderStrong"] as const) {
+    for (const background of ["background", "surface"] as const) {
+      it(`${indicator} on ${background} is at least 3:1`, () => {
+        const ratio = contrastRatio(colors[indicator], colors[background]);
+        assert.ok(ratio >= 3, `${ratio.toFixed(2)}:1`);
+      });
+    }
   }
 
   it("accent is not a text colour on the background (below 4.5:1)", () => {

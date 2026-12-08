@@ -27,6 +27,7 @@ export interface DesignTokens {
     readonly text: string;
     readonly textMuted: string;
     readonly border: string;
+    readonly borderStrong: string;
     readonly focus: string;
     readonly success: string;
     readonly successSurface: string;
@@ -95,8 +96,13 @@ export const colors = Object.freeze({
   text: "#282F18",
   /** mix(النص، العاجي، 30%): نص ثانوي. تباين 5.04:1 على الخلفية. */
   textMuted: "#666A56",
-  /** mix(الزيتوني، العاجي، 75%): حد فاصل هادئ للتقسيم، لا لنقل معلومة وحده. */
+  /** mix(الزيتوني، العاجي، 75%): حد فاصل هادئ للتقسيم (1.44:1)، لا لتمييز عنصر تفاعلي. */
   border: "#CDCEBA",
+  /**
+   * mix(الزيتوني، العاجي، 30%): حدود حقول الإدخال والعناصر التفاعلية.
+   * تباين 3.29:1 على الخلفية و3.46:1 على السطح (المطلوب للعناصر غير النصية 3:1).
+   */
+  borderStrong: "#818A67",
   /** الزيتوني: حلقة التركيز. تباين 6.44:1 على الخلفية (المطلوب للعناصر غير النصية 3:1). */
   focus: identity.olive,
   /** HSL(130°، تشبع الزيتوني، إضاءة الزيتوني): أخضر النجاح. */

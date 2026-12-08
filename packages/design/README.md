@@ -25,7 +25,7 @@ const title = {
 
 | المجموعة | الأسماء | القيمة |
 |---|---|---|
-| `colors` | `primary`، `onPrimary`، `accent`، `onAccent`، `background`، `surface`، `text`، `textMuted`، `border`، `focus`، `success`، `successSurface`، `warning`، `warningSurface`، `danger`، `dangerSurface`، `info`، `infoSurface` | `#RRGGBB` |
+| `colors` | `primary`، `onPrimary`، `accent`، `onAccent`، `background`، `surface`، `text`، `textMuted`، `border`، `borderStrong`، `focus`، `success`، `successSurface`، `warning`، `warningSurface`، `danger`، `dangerSurface`، `info`، `infoSurface` | `#RRGGBB` |
 | `fontFamily` | `regular`، `medium`، `bold` | `'Tajawal-Regular'`، `'Tajawal-Medium'`، `'Tajawal-Bold'` |
 | `fontSize` و`lineHeight` | `xs`، `sm`، `md`، `lg`، `xl`، `xxl` | بكسل. `lineHeight.md` لـ `fontSize.md` وهكذا |
 | `space` | `xs`، `sm`، `md`، `lg`، `xl`، `xxl` | بكسل |
@@ -39,7 +39,7 @@ const title = {
 
 - `primary` و`accent` و`background` هي الألوان الثلاثة المعتمدة في المادة 17 بلا تغيير. وكل لون آخر مشتق منها بقاعدة مكتوبة بجانبه في [`src/index.ts`](src/index.ts)، ويعيد الاختبار حسابها.
 - **قاعدة الاستخدام:** النص على `background` أو `surface` يكون `text` أو `textMuted` أو `primary` أو لون حالة. على `primary` يُكتب بـ `onPrimary`، وعلى `accent` بـ `onAccent`. ولون الحالة يُكتب على سطحه (`danger` على `dangerSurface` مثلاً). `accent` لا يُستخدم لوناً لنص على الخلفية.
-- `border` للفصل الهادئ فقط، ولا يكفي وحده لتمييز عنصر تفاعلي.
+- `border` للفواصل الهادئة فقط. وحدود حقول الإدخال والعناصر التفاعلية بـ `borderStrong` (3:1 على الأقل على `background` و`surface`).
 - لا تُبيَّن الحالة باللون وحده (المادة 23): يرافق لونَ الحالة نصٌّ أو رمز.
 
 ### الخط
