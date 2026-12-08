@@ -11,6 +11,19 @@ export default defineConfig(
     },
   },
   {
+    // preview/functions: Cloudflare Pages Functions run on the Workers runtime (web globals).
+    files: ["preview/functions/**/*.js"],
+    languageOptions: {
+      globals: {
+        fetch: "readonly",
+        Headers: "readonly",
+        Request: "readonly",
+        Response: "readonly",
+        URL: "readonly",
+      },
+    },
+  },
+  {
     // apps/api (NestJS).
     files: ["apps/api/**/*.ts"],
     rules: {

@@ -1,0 +1,36 @@
+# Render Blueprint for the preview API (D-015): free web service, redeployed on every push to
+# main once GitHub checks pass. This is a preview, not production (constitution, article 15).
+# Secrets are never written here: DATABASE_URL (Neon) is entered in the Render dashboard.
+# Setup steps: README.md, section «المعاينة».
+services:
+  - type: web
+    name: almanarah-api
+    runtime: node
+    plan: free
+    region: frankfurt
+    branch: main
+    autoDeployTrigger: checksPass
+    # Node comes from .nvmrc. pnpm is pinned to the version in package.json ("packageManager");
+    # Node 26 no longer ships corepack, so it is fetched with npx. NODE_ENV=development during
+    # install keeps the devDependencies the build needs (Nest CLI, TypeScript, Prisma CLI).
+    buildCommand: >-
+      NODE_ENV=development npx --yes pnpm@12.26.0 install --frozen-lockfile &&
+      npx --yes pnpm@12.26.0 --filter @almanarah/api run build
+    # Pre-deploy commands need a paid plan, so migrations run before the server starts.
+    startCommand: >-
+      npx --yes pnpm@12.26.0 --filter @almanarah/api run db:migrate:deploy &&
+      npx --yes pnpm@12.26.0 --filter @almanarah/api run start
+    healthCheckPath: /v1/health
+    envVars:
+      # production mode: no OpenAPI docs on the public URL.
+      - key: NODE_ENV
+        value: production
+      - key: LOG_LEVEL
+        value: log
+      # The web preview on Cloudflare Pages. Its /v1/* requests reach this service through the
+      # Pages Function (preview/functions), so browsers see a single site.
+      - key: CORS_ORIGINS
+        value: https://almanarah-preview.pages.dev
+      # Neon connection string; asked for when the Blueprint is created, stored only in Render.
+      - key: DATABASE_URL
+        sync: false
