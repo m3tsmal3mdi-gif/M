@@ -74,4 +74,9 @@ describe("BottomSheet", () => {
     expect(dialog).toHaveProp("aria-modal", true);
     expect(dialog).toHaveProp("aria-label", "نافذة");
   });
+
+  it("passes its title to the Modal, which react-native-web renders as the dialog", async () => {
+    await render(<BottomSheet visible title="نافذة" onClose={jest.fn()} />);
+    expect(screen.getByTestId("bottom-sheet-modal")).toHaveProp("aria-label", "نافذة");
+  });
 });

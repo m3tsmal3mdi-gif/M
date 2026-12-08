@@ -64,7 +64,7 @@ export function ComponentsPreview() {
           <Button label="إجراء رئيسي" onPress={noop} />
           <Button label="إجراء ثانوي" variant="secondary" onPress={noop} />
           <Button label="زر معطّل" onPress={noop} disabled />
-          <Button label="جارٍ التنفيذ" onPress={noop} busy />
+          <Button label="زر منشغل" onPress={noop} busy />
         </Section>
 
         <Section title="حقل الإدخال" deviceClass={deviceClass}>

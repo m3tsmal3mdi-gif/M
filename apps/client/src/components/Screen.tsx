@@ -115,6 +115,8 @@ function StatePanel({ status, title, message, action }: StatePanelProps) {
         <ActivityIndicator
           size="large"
           color={colors.primary}
+          // Decorative: the state heading already says it is loading.
+          aria-hidden
           accessibilityElementsHidden
           importantForAccessibility="no-hide-descendants"
         />

@@ -63,6 +63,9 @@ describe("Screen", () => {
   it("marks the loading state as busy", async () => {
     await render(<Screen title="عنوان" status="loading" />);
     expect(screen.getByTestId("screen-state-loading")).toHaveProp("aria-busy", true);
+    // Announced once by the state heading; the spinner is hidden from screen readers.
+    expect(screen.getByText(defaultStateTitles.loading)).toBeOnTheScreen();
+    expect(screen.queryByRole("progressbar")).not.toBeOnTheScreen();
   });
 
   it("offers the next step and runs it", async () => {

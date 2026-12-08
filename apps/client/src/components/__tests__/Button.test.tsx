@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from "@testing-library/react-native";
 
-import { Button } from "../Button";
+import { Button, busyAnnouncement } from "../Button";
 
 describe("Button", () => {
   it("is a button named by its label and runs its action", async () => {
@@ -21,11 +21,13 @@ describe("Button", () => {
     expect(onPress).not.toHaveBeenCalled();
   });
 
-  it("announces the busy state and ignores presses", async () => {
+  it("announces the busy state once, in words, and ignores presses", async () => {
     const onPress = jest.fn();
     await render(<Button label="حفظ" onPress={onPress} busy />);
-    const button = screen.getByRole("button", { name: "حفظ" });
+    const button = screen.getByRole("button", { name: `حفظ، ${busyAnnouncement}` });
     expect(button).toBeBusy();
+    // The spinner is decorative and hidden from screen readers.
+    expect(screen.queryByRole("progressbar")).not.toBeOnTheScreen();
     expect(button).toBeDisabled();
     await fireEvent.press(button);
     expect(onPress).not.toHaveBeenCalled();

@@ -7,6 +7,9 @@ import { AppText } from "./AppText";
 
 export type ButtonVariant = "primary" | "secondary";
 
+/** Added to the accessible name of a busy button, so the state is announced once in words. */
+export const busyAnnouncement = "جارٍ التحميل";
+
 export interface ButtonProps {
   label: string;
   onPress: () => void;
@@ -38,7 +41,7 @@ export function Button({
   return (
     <Pressable
       role="button"
-      accessibilityLabel={label}
+      accessibilityLabel={busy ? `${label}، ${busyAnnouncement}` : label}
       accessibilityHint={accessibilityHint}
       accessibilityState={{ disabled: inactive, busy }}
       aria-disabled={inactive}
@@ -65,6 +68,8 @@ export function Button({
           <ActivityIndicator
             size="small"
             color={isPrimary ? colors.onPrimary : colors.primary}
+            // Decorative: the busy state is announced once, in the button's name.
+            aria-hidden
             accessibilityElementsHidden
             importantForAccessibility="no-hide-descendants"
           />

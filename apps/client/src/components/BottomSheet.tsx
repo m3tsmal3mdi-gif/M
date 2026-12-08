@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Modal, Pressable, StyleSheet, View } from "react-native";
+import { Modal, Platform, Pressable, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useDeviceClass } from "../theme/layout";
@@ -33,6 +33,7 @@ export function BottomSheet({
   const deviceClass = useDeviceClass();
   const insets = useSafeAreaInsets();
   const isPhone = deviceClass === "phone";
+  const isWeb = Platform.OS === "web";
 
   return (
     <Modal
@@ -42,6 +43,9 @@ export function BottomSheet({
       onRequestClose={onClose}
       statusBarTranslucent
       testID="bottom-sheet-modal"
+      // On the web, react-native-web renders Modal itself as the dialog element (role="dialog",
+      // aria-modal) and passes this name to it.
+      aria-label={title}
     >
       <View style={[styles.root, isPhone ? styles.rootPhone : styles.rootWide]}>
         <Pressable
@@ -54,9 +58,11 @@ export function BottomSheet({
           testID="bottom-sheet-backdrop"
         />
         <View
-          role="dialog"
-          aria-modal
-          aria-label={title}
+          // Native platforms have no dialog element of their own, so the sheet is the dialog
+          // there. On the web the Modal above already is, and a second one would be nested.
+          role={isWeb ? undefined : "dialog"}
+          aria-modal={isWeb ? undefined : true}
+          aria-label={isWeb ? undefined : title}
           accessibilityViewIsModal
           testID="bottom-sheet"
           style={[
