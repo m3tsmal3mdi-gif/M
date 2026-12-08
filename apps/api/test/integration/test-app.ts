@@ -10,13 +10,17 @@ import {
   Post,
   Query,
 } from "@nestjs/common";
-import { NestFactory } from "@nestjs/core";
+import { Test } from "@nestjs/testing";
 import { Type } from "class-transformer";
 import { IsInt, IsOptional, IsString, Max, Min, MinLength, ValidateNested } from "class-validator";
+import { createLocalJWKSet, type JWTVerifyGetKey } from "jose";
 
 import { AppModule } from "../../src/app.module";
 import { configureApp } from "../../src/app.setup";
 import type { AppConfig } from "../../src/config/app-config";
+import { GOOGLE_SIGNING_KEYS } from "../../src/identity/google-id-token.verifier";
+import { Public } from "../../src/identity/public.decorator";
+import { TEST_CLIENT_ID } from "../support/google-fake";
 
 export const ALLOWED_ORIGIN = "http://localhost:8081";
 
@@ -64,6 +68,7 @@ class ProbeQuery {
 }
 
 /** Test-only routes, registered only in the integration tests' application. */
+@Public()
 @Controller({ path: "test-probe", version: "1" })
 class ProbeController {
   @Post()
@@ -100,17 +105,29 @@ export interface TestApp {
   close(): Promise<void>;
 }
 
-/** Starts the real application (same setup as main.ts) on a random local port. */
-export async function startTestApp(overrides: Partial<AppConfig> = {}): Promise<TestApp> {
+/**
+ * Starts the real application (same setup as main.ts) on a random local port. Google's signing
+ * keys are always replaced, so tests never contact Google: by default with an empty key set that
+ * rejects every token, or with the keys of a {@link FakeGoogle}.
+ */
+export async function startTestApp(
+  overrides: Partial<AppConfig> = {},
+  googleKeys: JWTVerifyGetKey = createLocalJWKSet({ keys: [] }),
+): Promise<TestApp> {
   const config: AppConfig = {
     nodeEnv: "test",
     port: 0,
     databaseUrl: overrides.databaseUrl ?? databaseUrl(),
     corsOrigins: [ALLOWED_ORIGIN],
     logLevel: "error",
+    googleClientIds: [TEST_CLIENT_ID],
     ...overrides,
   };
-  const app = await NestFactory.create(TestModule.forRoot(config), { logger: false });
+  const moduleRef = await Test.createTestingModule({ imports: [TestModule.forRoot(config)] })
+    .overrideProvider(GOOGLE_SIGNING_KEYS)
+    .useValue(googleKeys)
+    .compile();
+  const app = moduleRef.createNestApplication({ logger: false });
   configureApp(app, config);
   await app.listen(0, "127.0.0.1");
   return {
