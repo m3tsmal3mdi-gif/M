@@ -86,7 +86,7 @@ describe("token contract", () => {
 
   for (const group of ["fontSize", "lineHeight", "space", "radius", "breakpoints"] as const) {
     it(`${group} values are positive integers in ascending order`, () => {
-      const values: number[] = Object.values<number>(all[group]);
+      const values = Object.values(all[group] as Readonly<Record<string, number>>);
       for (const value of values) {
         assert.ok(Number.isInteger(value) && value > 0, `${group}: ${String(value)}`);
       }
