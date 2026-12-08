@@ -20,7 +20,12 @@
 ### المتطلبات
 
 - **Node.js** بالإصدار المثبّت في [`.nvmrc`](.nvmrc) (الفرع 26 LTS). مع nvm: `nvm use`.
-- **pnpm** بالإصدار المثبّت في حقل `packageManager` في [`package.json`](package.json). أسهل طريقة: `corepack enable` فيُستخدم الإصدار الصحيح تلقائياً.
+- **pnpm** بالإصدار المثبّت في حقل `packageManager` في [`package.json`](package.json). يُثبَّت عبر corepack، فيُستخدم الإصدار الصحيح تلقائياً. لا يأتي corepack مع Node 26، فيُثبَّت أولاً:
+
+  ```sh
+  npm install --global corepack@latest
+  corepack enable
+  ```
 
 يرفض التثبيت العمل بإصدار Node مختلف (`engineStrict` في `pnpm-workspace.yaml`).
 
