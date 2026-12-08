@@ -87,7 +87,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   primary: { backgroundColor: colors.primary, borderColor: colors.primary },
-  secondary: { backgroundColor: colors.surface, borderColor: colors.border },
+  secondary: { backgroundColor: colors.surface, borderColor: colors.borderStrong },
   pressed: { opacity: 0.85 },
   focused: { outlineColor: colors.focus, outlineStyle: "solid", outlineWidth: 2, outlineOffset: 2 },
   inactive: { opacity: 0.5 },

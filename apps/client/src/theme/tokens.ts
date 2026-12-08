@@ -21,6 +21,7 @@ export const colors = {
   text: "#23271A",
   textMuted: "#5A5E4E",
   border: "#D9D3C2",
+  borderStrong: "#8A8471",
   focus: "#4F5D2F",
   success: "#2F6B3A",
   successSurface: "#E6F0E3",
