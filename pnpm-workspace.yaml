@@ -3,3 +3,8 @@ packages:
   - packages/*
 
 engineStrict: true
+
+allowBuilds:
+  "@prisma/engines": false
+  "@scarf/scarf": false
+  prisma: false
