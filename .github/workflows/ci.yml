@@ -18,6 +18,24 @@ jobs:
     name: Lint, typecheck, test, format
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    # PostgreSQL 16 for the apps/api integration tests (T01-02). Throwaway credentials,
+    # used only inside this job.
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: almanarah
+          POSTGRES_PASSWORD: almanarah_ci
+          POSTGRES_DB: almanarah_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U almanarah -d almanarah_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgresql://almanarah:almanarah_ci@localhost:5432/almanarah_test
     steps:
       # Actions are pinned to full commit SHAs; the release tag is in the comment.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

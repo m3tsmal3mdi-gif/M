@@ -10,3 +10,6 @@ engineStrict: true
 allowBuilds:
   # apps/client (via jest-haste-map): ships prebuilt binaries; its script is only a fallback.
   "@parcel/watcher": false
+  "@prisma/engines": false
+  "@scarf/scarf": false
+  prisma: false
