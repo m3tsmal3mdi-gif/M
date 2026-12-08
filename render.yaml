@@ -27,7 +27,8 @@ services:
         value: production
       - key: LOG_LEVEL
         value: log
-      # The web preview on Cloudflare Pages (.github/workflows/preview.yml).
+      # The web preview on Cloudflare Pages. Its /v1/* requests reach this service through the
+      # Pages Function (preview/functions), so browsers see a single site.
       - key: CORS_ORIGINS
         value: https://almanarah-preview.pages.dev
       # Neon connection string; asked for when the Blueprint is created, stored only in Render.
