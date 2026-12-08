@@ -20,8 +20,15 @@ export interface RoleChange {
   readonly requestId: string;
 }
 
+export interface RoleGrant {
+  readonly actorUserId: string;
+  readonly email: string;
+  readonly role: Role;
+  readonly requestId: string;
+}
+
 type Outcome =
-  | { readonly kind: "done"; readonly changed: boolean; readonly roles: Role[] }
+  | { readonly kind: "done"; readonly roles: Role[] }
   | { readonly kind: "user-not-found" }
   | { readonly kind: "last-owner" };
 
@@ -33,27 +40,33 @@ export class AccessService {
     private readonly audit: AuditService,
   ) {}
 
-  /** Grants a role. Granting a role the user already holds changes nothing (safe to repeat). */
-  async grant(change: RoleChange): Promise<Role[]> {
-    const outcome = await this.prisma.$transaction(async (tx): Promise<Outcome> => {
+  /**
+   * Grants a role to the person with this email, registering them first if the institute has
+   * no user with it. Their Google account is linked when they first sign in themselves.
+   * Granting a role the user already holds changes nothing (safe to repeat).
+   */
+  async grant(grant: RoleGrant): Promise<{ userId: string; roles: Role[] }> {
+    const email = grant.email.trim().toLowerCase();
+    return this.prisma.$transaction(async (tx) => {
       await lockRoleChanges(tx);
-      if (!(await userExists(tx, change.userId))) {
-        return { kind: "user-not-found" };
-      }
+      const user = await tx.user.upsert({
+        where: { email },
+        create: { email },
+        update: {},
+        select: { id: true },
+      });
       const created = await tx.userRole.createMany({
-        data: [{ userId: change.userId, role: change.role, grantedById: change.actorUserId }],
+        data: [{ userId: user.id, role: grant.role, grantedById: grant.actorUserId }],
         skipDuplicates: true,
       });
-      const changed = created.count > 0;
-      if (changed) {
+      if (created.count > 0) {
         await this.audit.record(
-          auditOf(AuditAction.role_granted, change, AuditOutcome.success),
+          auditOf(AuditAction.role_granted, { ...grant, userId: user.id }, AuditOutcome.success),
           tx,
         );
       }
-      return { kind: "done", changed, roles: await rolesOf(tx, change.userId) };
+      return { userId: user.id, roles: await rolesOf(tx, user.id) };
     });
-    return this.settle(AuditAction.role_granted, change, outcome);
   }
 
   /**
@@ -79,15 +92,14 @@ export class AccessService {
       const deleted = await tx.userRole.deleteMany({
         where: { userId: change.userId, role: change.role },
       });
-      const changed = deleted.count > 0;
-      if (changed) {
+      if (deleted.count > 0) {
         await tx.session.deleteMany({ where: { userId: change.userId, role: change.role } });
         await this.audit.record(
           auditOf(AuditAction.role_revoked, change, AuditOutcome.success),
           tx,
         );
       }
-      return { kind: "done", changed, roles: await rolesOf(tx, change.userId) };
+      return { kind: "done", roles: await rolesOf(tx, change.userId) };
     });
     return this.settle(AuditAction.role_revoked, change, outcome);
   }
