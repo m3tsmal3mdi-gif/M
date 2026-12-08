@@ -197,6 +197,9 @@ importers:
 
   apps/client:
     dependencies:
+      '@almanarah/design':
+        specifier: workspace:*
+        version: link:../../packages/design
       '@expo-google-fonts/tajawal':
         specifier: 0.4.1
         version: 0.4.1
@@ -286,6 +289,15 @@ importers:
         specifier: 8.74.0
         version: 8.74.0(eslint@10.16.0(supports-color@8.1.1))(supports-color@8.1.1)(typescript@6.0.3)
     devDependencies:
+      typescript:
+        specifier: 6.0.3
+        version: 6.0.3
+
+  packages/design:
+    devDependencies:
+      '@types/node':
+        specifier: 26.6.11
+        version: 26.6.11
       typescript:
         specifier: 6.0.3
         version: 6.0.3
