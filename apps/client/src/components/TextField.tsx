@@ -1,0 +1,118 @@
+import { useId, useState } from "react";
+import { StyleSheet, TextInput, View, type TextInputProps } from "react-native";
+
+import { colors, fontFamily, fontSize, lineHeight, radius, space } from "../theme/tokens";
+import { AppText } from "./AppText";
+
+type PassThroughProps = Pick<
+  TextInputProps,
+  "autoComplete" | "inputMode" | "secureTextEntry" | "maxLength" | "autoCapitalize" | "onBlur"
+>;
+
+export interface TextFieldProps extends PassThroughProps {
+  label: string;
+  value: string;
+  onChangeText: (value: string) => void;
+  /** Guidance shown under the field while there is no error. */
+  hint?: string;
+  /** Error message. It is shown as text, so the error is never signalled by colour alone. */
+  error?: string;
+  placeholder?: string;
+  disabled?: boolean;
+  testID?: string;
+}
+
+/** The only text input of the client: a visible label, an optional hint, and an error message. */
+export function TextField({
+  label,
+  value,
+  onChangeText,
+  hint,
+  error,
+  placeholder,
+  disabled = false,
+  testID,
+  onBlur,
+  ...inputProps
+}: TextFieldProps) {
+  const id = useId();
+  const labelId = `${id}-label`;
+  const messageId = `${id}-message`;
+  const [focused, setFocused] = useState(false);
+  const message = error ?? hint;
+  const invalid = error !== undefined;
+
+  return (
+    <View style={styles.container}>
+      <AppText variant="label" nativeID={labelId}>
+        {label}
+      </AppText>
+      <TextInput
+        {...inputProps}
+        value={value}
+        onChangeText={onChangeText}
+        placeholder={placeholder}
+        placeholderTextColor={colors.textMuted}
+        editable={!disabled}
+        accessibilityLabel={label}
+        accessibilityHint={message}
+        accessibilityState={{ disabled }}
+        aria-labelledby={labelId}
+        aria-describedby={message === undefined ? undefined : messageId}
+        aria-invalid={invalid}
+        aria-disabled={disabled}
+        testID={testID}
+        onFocus={() => {
+          setFocused(true);
+        }}
+        onBlur={(event) => {
+          setFocused(false);
+          onBlur?.(event);
+        }}
+        style={[
+          styles.input,
+          focused && styles.focused,
+          invalid && styles.invalid,
+          disabled && styles.disabled,
+        ]}
+      />
+      {message === undefined ? null : (
+        <AppText
+          variant="caption"
+          tone={invalid ? "danger" : "muted"}
+          nativeID={messageId}
+          role={invalid ? "alert" : undefined}
+        >
+          {message}
+        </AppText>
+      )}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: { gap: space.xs },
+  input: {
+    minHeight: space.xxl,
+    paddingHorizontal: space.md,
+    paddingVertical: space.sm,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: radius.md,
+    backgroundColor: colors.surface,
+    color: colors.text,
+    fontFamily: fontFamily.regular,
+    fontSize: fontSize.md,
+    lineHeight: lineHeight.md,
+    writingDirection: "rtl",
+  },
+  focused: {
+    borderColor: colors.focus,
+    outlineColor: colors.focus,
+    outlineStyle: "solid",
+    outlineWidth: 2,
+    outlineOffset: 0,
+  },
+  invalid: { borderColor: colors.danger },
+  disabled: { opacity: 0.5 },
+});

@@ -1,0 +1,164 @@
+import type { ReactNode } from "react";
+import { ActivityIndicator, ScrollView, StyleSheet, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+
+import { useDeviceClass, type DeviceClass } from "../theme/layout";
+import { breakpoints, colors, radius, space } from "../theme/tokens";
+import { AppText, type AppTextTone } from "./AppText";
+import { Button } from "./Button";
+
+/** The seven screen states of article 29. */
+export const screenStatuses = [
+  "ready",
+  "loading",
+  "empty",
+  "error",
+  "success",
+  "offline",
+  "forbidden",
+] as const;
+export type ScreenStatus = (typeof screenStatuses)[number];
+
+/**
+ * Default headings, worded after the state names of article 29. Each screen should pass its own
+ * `stateMessage` telling the user what to do next (article 24).
+ */
+export const defaultStateTitles: Record<Exclude<ScreenStatus, "ready">, string> = {
+  loading: "جارٍ التحميل",
+  empty: "لا توجد بيانات",
+  error: "حدث خطأ",
+  success: "تمت العملية بنجاح",
+  offline: "لا يوجد اتصال",
+  forbidden: "لا تملك صلاحية الوصول",
+};
+
+const stateTones: Record<Exclude<ScreenStatus, "ready">, AppTextTone> = {
+  loading: "default",
+  empty: "muted",
+  error: "danger",
+  success: "success",
+  offline: "warning",
+  forbidden: "danger",
+};
+
+export interface ScreenAction {
+  label: string;
+  onPress: () => void;
+}
+
+export interface ScreenProps {
+  /** Screen title: tells the user where they are (article 24). */
+  title: string;
+  status?: ScreenStatus;
+  /** Overrides the default heading of a non-ready state. */
+  stateTitle?: string;
+  /** Short guidance for a non-ready state. */
+  stateMessage?: string;
+  /** Next step offered in a non-ready state, such as retrying. */
+  stateAction?: ScreenAction;
+  /** Content of the ready state. */
+  children?: ReactNode;
+}
+
+/**
+ * The only screen wrapper. It owns the title, the adaptive page width (article 30) and the seven
+ * states (article 29), so every screen handles them the same way.
+ */
+export function Screen({
+  title,
+  status = "ready",
+  stateTitle,
+  stateMessage,
+  stateAction,
+  children,
+}: ScreenProps) {
+  const deviceClass = useDeviceClass();
+  return (
+    <SafeAreaView style={styles.safeArea} edges={["top", "bottom", "left", "right"]}>
+      <ScrollView contentContainerStyle={[styles.scroll, scrollByDevice[deviceClass]]}>
+        <View style={[styles.page, pageByDevice[deviceClass]]}>
+          <AppText variant="title">{title}</AppText>
+          {status === "ready" ? (
+            children
+          ) : (
+            <StatePanel
+              status={status}
+              title={stateTitle ?? defaultStateTitles[status]}
+              message={stateMessage}
+              action={stateAction}
+            />
+          )}
+        </View>
+      </ScrollView>
+    </SafeAreaView>
+  );
+}
+
+interface StatePanelProps {
+  status: Exclude<ScreenStatus, "ready">;
+  title: string;
+  message: string | undefined;
+  action: ScreenAction | undefined;
+}
+
+function StatePanel({ status, title, message, action }: StatePanelProps) {
+  const urgent = status === "error" || status === "offline" || status === "forbidden";
+  return (
+    <View
+      testID={`screen-state-${status}`}
+      role={urgent ? "alert" : "status"}
+      aria-live={urgent ? "assertive" : "polite"}
+      aria-busy={status === "loading"}
+      style={styles.panel}
+    >
+      {status === "loading" ? (
+        <ActivityIndicator
+          size="large"
+          color={colors.primary}
+          accessibilityElementsHidden
+          importantForAccessibility="no-hide-descendants"
+        />
+      ) : null}
+      <AppText variant="heading" tone={stateTones[status]} style={styles.center}>
+        {title}
+      </AppText>
+      {message === undefined ? null : (
+        <AppText tone="muted" style={styles.center}>
+          {message}
+        </AppText>
+      )}
+      {action === undefined || status === "loading" ? null : (
+        <Button label={action.label} onPress={action.onPress} variant="secondary" />
+      )}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  safeArea: { flex: 1, backgroundColor: colors.background },
+  scroll: { flexGrow: 1 },
+  page: { width: "100%", alignSelf: "center", gap: space.lg },
+  panel: {
+    alignItems: "center",
+    gap: space.md,
+    paddingVertical: space.xxl,
+    paddingHorizontal: space.lg,
+    borderRadius: radius.lg,
+    backgroundColor: colors.surface,
+  },
+  center: { textAlign: "center" },
+});
+
+// Phones use the full width with compact margins; tablets get wider margins; desktops keep the
+// content in a centred column so lines stay readable instead of stretching (article 30).
+const scrollByDevice = StyleSheet.create<Record<DeviceClass, object>>({
+  phone: { paddingHorizontal: space.md, paddingVertical: space.lg },
+  tablet: { paddingHorizontal: space.xl, paddingVertical: space.xl },
+  desktop: { paddingHorizontal: space.xxl, paddingVertical: space.xxl },
+});
+
+const pageByDevice = StyleSheet.create<Record<DeviceClass, object>>({
+  phone: {},
+  tablet: {},
+  desktop: { maxWidth: breakpoints.desktop },
+});
