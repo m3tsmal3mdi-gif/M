@@ -61,7 +61,7 @@ pnpm install --frozen-lockfile
 
 يفتح التطبيق رابط الواجهة وحده، وطلباته إلى `/v1/...` تمرّ عبر الرابط نفسه إلى خادم Render (`preview/functions/`). فالواجهة والخادم يظهران للمتصفح موقعاً واحداً، فلا يحجب Safari على الآيباد ملفات تعريف الدخول.
 
-الخادم المجاني يتوقف بعد 15 دقيقة دون استخدام، وأول فتح بعدها ينتظر نحو دقيقة.
+الخادم المجاني يتوقف بعد 15 دقيقة دون استخدام، وأول فتح بعدها ينتظر نحو دقيقة أو أكثر قليلاً. فعند كل استيقاظ يُجلب pnpm ويُفحص مخطط قاعدة البيانات قبل أن يبدأ الخادم.
 
 ### خطوات المالك (مرة واحدة)
 
@@ -71,7 +71,7 @@ pnpm install --frozen-lockfile
 
 1. افتح <https://neon.com> واضغط **Sign up**، ثم **Continue with Google**.
 2. في نموذج المشروع الأول: الاسم `almanarah`، و**Postgres version** هو 16، و**Region** هو **AWS Europe Central 1 (Frankfurt)**. ثم **Create project**.
-3. اضغط **Connect**، وأطفئ **Connection pooling**، ثم اضغط **Copy snippet** لنسخ الرابط الذي يبدأ بـ `postgresql://`.
+3. اضغط **Connect**، وأطفئ **Connection pooling**. تأكد أن القائمة على **Connection string**، ثم اضغط **Copy snippet**. يجب أن يبدأ ما نسخته بـ `postgresql://`. وإن بدأ بغيره (مثل `psql`) فغيّر القائمة وانسخ مرة أخرى. وجزء `sslmode=require&channel_binding=require` في آخره يبقى كما هو.
 
 **2. الخادم (Render)**
 
@@ -79,14 +79,14 @@ pnpm install --frozen-lockfile
 2. اضغط **New** ثم **Blueprint**، ثم **GitHub** لربط حسابك. اختر **Only select repositories**، وحدد هذا المستودع، ثم **Install**.
 3. اضغط **Connect** بجانب المستودع. اكتب في **Blueprint Name** الاسم `almanarah`.
 4. في خانة `DATABASE_URL` الصق رابط Neon، ثم اضغط **Deploy Blueprint**.
-5. انتظر حتى تظهر **Live** بجانب `almanarah-api`. افتحها وانسخ رابطها الظاهر تحت الاسم.
+5. انتظر حتى تظهر **Live** بجانب `almanarah-api`. البناء الأول قد يأخذ عدة دقائق. افتحها وانسخ رابطها الظاهر تحت الاسم.
 6. للتحقق افتح الرابط مضافاً إليه `/v1/health`. النجاح يظهر فيه `"status":"ok"`.
 
 بعدها يُحدَّث الخادم وحده بعد كل دمج في `main` ونجاح الفحص الآلي، ويُرحَّل مخطط قاعدة البيانات عند كل تشغيل.
 
 **3. التحديث التلقائي للواجهة (Cloudflare وGitHub)**
 
-1. افتح <https://dash.cloudflare.com>. انسخ رقم الحساب من شريط العنوان: الرمز الطويل بعد `dash.cloudflare.com/`.
+1. افتح <https://dash.cloudflare.com> وادخل بالحساب الذي فيه مشروع `almanarah-preview`، وإلا فشل النشر. افتح **Workers & Pages** من القائمة الجانبية. في جانب الصفحة قسم **Account details**، وفيه **Account ID** رمز من 32 حرفاً ورقماً. اضغط **Click to copy** بجانبه.
 2. اضغط أيقونة الحساب ثم **Profile**، ثم **API Tokens**، ثم **Create Token**. عند **Create Custom Token** اضغط **Get started**.
 3. اكتب في **Token name** الاسم `almanarah-preview`. في **Permissions** اختر **Account** ثم **Cloudflare Pages** ثم **Edit**. ثم **Continue to summary** ثم **Create Token**، وانسخ الرمز (يظهر مرة واحدة).
 4. في GitHub افتح المستودع، ثم **Settings**، ثم **Secrets and variables**، ثم **Actions**.

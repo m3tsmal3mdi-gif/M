@@ -2,13 +2,14 @@
 // Render, so the browser talks to one site only. Safari (iPad) blocks cookies set by a second
 // site, which would drop the login session if the app called onrender.com directly.
 //
-// API_ORIGIN is a Pages environment variable (for example https://almanarah-api.onrender.com),
+// API_ORIGIN is a Pages environment variable, an https origin (https://almanarah-api.onrender.com),
 // set by .github/workflows/preview.yml from the PREVIEW_API_URL repository variable.
 
 /** @param {{ request: Request, env: { API_ORIGIN?: string } }} context */
 export async function onRequest({ request, env }) {
   const origin = (env.API_ORIGIN ?? "").trim().replace(/\/+$/, "");
-  if (!/^https?:\/\/[^/?#]+$/.test(origin)) {
+  // https only, so cookies and tokens between Cloudflare and Render are always encrypted.
+  if (!/^https:\/\/[^/?#@]+$/.test(origin)) {
     return Response.json(
       { error: { code: "PREVIEW_PROXY_NOT_CONFIGURED", message: "الخادم غير مضبوط في المعاينة." } },
       { status: 502 },
