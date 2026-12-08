@@ -15,6 +15,35 @@
 | [`CLAUDE.md`](CLAUDE.md) | التعليمات الملزمة لكل وكيل | المدير بموافقة المالك |
 | [`docs/archive/`](docs/archive/) | المسودات الأصلية (Word وHTML) والشعار، للرجوع التاريخي فقط | لا تُعدَّل |
 
+## التشغيل
+
+### المتطلبات
+
+- **Node.js** بالإصدار المثبّت في [`.nvmrc`](.nvmrc) (الفرع 26 LTS). مع nvm: `nvm use`.
+- **pnpm** بالإصدار المثبّت في حقل `packageManager` في [`package.json`](package.json). أسهل طريقة: `corepack enable` فيُستخدم الإصدار الصحيح تلقائياً.
+
+يرفض التثبيت العمل بإصدار Node مختلف (`engineStrict` في `pnpm-workspace.yaml`).
+
+### التثبيت
+
+```sh
+pnpm install --frozen-lockfile
+```
+
+### الأوامر
+
+تُشغَّل من جذر المستودع، وتشمل كل المساحات (`apps/*` و`packages/*`):
+
+| الأمر | الوظيفة |
+|---|---|
+| `pnpm lint` | فحص الكود بـ ESLint |
+| `pnpm typecheck` | فحص الأنواع بـ TypeScript في كل مساحة فيها أمر `typecheck` |
+| `pnpm test` | الاختبارات في كل مساحة فيها أمر `test` |
+| `pnpm format` | تنسيق الملفات بـ Prettier |
+| `pnpm format:check` | التحقق من التنسيق دون تعديل |
+
+الإعدادات المشتركة: إعدادات TypeScript الصارمة في [`tsconfig.base.json`](tsconfig.base.json)، وإعدادات ESLint وPrettier في [`packages/config/`](packages/config/). ويشغّل الفحص الآلي (GitHub Actions) الأوامر نفسها على كل طلب دمج وكل دفع إلى `main`.
+
 ## التقنيات المعتمدة
 
 TypeScript في كل الأجزاء: تطبيق واحد بتقنية Expo تُبنى منه نسخة الويب وتطبيقا iOS وAndroid (التطبيقات انعكاس للموقع)، وNestJS للخادم الخلفي، وPostgreSQL لقاعدة البيانات، وREST للواجهات البرمجية. الخط Tajawal. المصدر: الدستور، الباب الثالث والملحق الثاني.
