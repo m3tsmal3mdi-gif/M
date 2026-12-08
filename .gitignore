@@ -9,6 +9,7 @@ build/
 out/
 .expo/
 .turbo/
+.wrangler/
 coverage/
 *.tsbuildinfo
 
