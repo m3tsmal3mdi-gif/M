@@ -13,7 +13,7 @@ import {
   space,
 } from "../src/index.ts";
 import type { DesignTokens } from "../src/index.ts";
-import { contrastRatio, hexToHsl, hslToHex, mix } from "./color.ts";
+import { contrastRatio, deltaE, hexToHsl, hexToLab, hslToHex, mix } from "./color.ts";
 
 /** «عقد الرموز» in the T01-03 task card, copied literally. */
 const contract = {
@@ -129,6 +129,8 @@ describe("identity colours (constitution, article 17; D-009)", () => {
 describe("derived colours follow their documented rule", () => {
   const olive = hexToHsl(colors.primary);
   const mustard = hexToHsl(colors.accent);
+  const ivory = hexToHsl(colors.background);
+  const statusSurface = (status: string): string => hslToHex(hexToHsl(status).h, ivory.s, 0.88);
   const rules: Record<string, string> = {
     onPrimary: colors.background,
     onAccent: colors.text,
@@ -140,12 +142,12 @@ describe("derived colours follow their documented rule", () => {
     focus: colors.primary,
     success: hslToHex(130, olive.s, olive.l),
     warning: hslToHex(mustard.h, mustard.s, olive.l),
-    danger: hslToHex(5, olive.s, olive.l),
+    danger: hslToHex(5, mustard.s, 0.35),
     info: hslToHex(210, olive.s, olive.l),
-    successSurface: mix(colors.success, colors.background, 0.88),
-    warningSurface: mix(colors.warning, colors.background, 0.88),
-    dangerSurface: mix(colors.danger, colors.background, 0.88),
-    infoSurface: mix(colors.info, colors.background, 0.88),
+    successSurface: statusSurface(colors.success),
+    warningSurface: statusSurface(colors.warning),
+    dangerSurface: statusSurface(colors.danger),
+    infoSurface: statusSurface(colors.info),
   };
 
   for (const [name, expected] of Object.entries(rules)) {
@@ -205,4 +207,31 @@ describe("contrast (constitution, article 23)", () => {
   it("accent is not a text colour on the background (below 4.5:1)", () => {
     assert.ok(contrastRatio(colors.accent, colors.background) < 4.5);
   });
+});
+
+describe("status colours are recognisable (constitution, article 17)", () => {
+  it("danger reads as red and stands apart from text", () => {
+    const [, redness] = hexToLab(colors.danger);
+    assert.ok(redness >= 30, `CIELAB a* = ${redness.toFixed(1)}`);
+    const difference = deltaE(colors.danger, colors.text);
+    assert.ok(difference >= 20, `ΔE = ${difference.toFixed(1)}`);
+  });
+
+  const surfaces = ["successSurface", "warningSurface", "dangerSurface", "infoSurface"] as const;
+
+  for (const surface of surfaces) {
+    it(`${surface} is visibly distinct from background (ΔE ≥ 5)`, () => {
+      const difference = deltaE(colors[surface], colors.background);
+      assert.ok(difference >= 5, `ΔE = ${difference.toFixed(1)}`);
+    });
+  }
+
+  for (const [index, first] of surfaces.entries()) {
+    for (const second of surfaces.slice(index + 1)) {
+      it(`${first} and ${second} are visibly distinct (ΔE ≥ 5)`, () => {
+        const difference = deltaE(colors[first], colors[second]);
+        assert.ok(difference >= 5, `ΔE = ${difference.toFixed(1)}`);
+      });
+    }
+  }
 });
