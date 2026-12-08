@@ -1,0 +1,31 @@
+{
+  "expo": {
+    "name": "معهد المنارة",
+    "slug": "almanarah",
+    "version": "0.0.0",
+    "orientation": "default",
+    "userInterfaceStyle": "light",
+    "scheme": "almanarah",
+    "ios": {
+      "supportsTablet": true
+    },
+    "android": {},
+    "web": {
+      "output": "single",
+      "lang": "ar",
+      "bundler": "metro"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-font",
+      [
+        "expo-localization",
+        {
+          "supportsRTL": true,
+          "forcesRTL": true,
+          "supportedLocales": ["ar"]
+        }
+      ]
+    ]
+  }
+}
