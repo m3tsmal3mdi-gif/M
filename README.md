@@ -49,6 +49,55 @@ pnpm install --frozen-lockfile
 
 الإعدادات المشتركة: إعدادات TypeScript الصارمة في [`tsconfig.base.json`](tsconfig.base.json)، وإعدادات ESLint وPrettier في [`packages/config/`](packages/config/). ويشغّل الفحص الآلي (GitHub Actions) الأوامر نفسها على كل طلب دمج وكل دفع إلى `main`.
 
+## المعاينة
+
+نسخة تجريبية تُفتح من متصفح الآيباد، وتتحدث وحدها بعد كل دمج في `main` (القرار D-015). هي معاينة وليست الإنتاج، وكل خدماتها بالخطط المجانية.
+
+| الجزء | الخدمة | الرابط |
+|---|---|---|
+| الواجهة | Cloudflare Pages | <https://almanarah-preview.pages.dev> (وصفحة المكونات: `/dev/components`) |
+| الخادم | Render | يظهر بعد الخطوة 2، مثل `https://almanarah-api.onrender.com` |
+| قاعدة البيانات | Neon | لا رابط عاماً لها |
+
+يفتح التطبيق رابط الواجهة وحده، وطلباته إلى `/v1/...` تمرّ عبر الرابط نفسه إلى خادم Render (`preview/functions/`). فالواجهة والخادم يظهران للمتصفح موقعاً واحداً، فلا يحجب Safari على الآيباد ملفات تعريف الدخول.
+
+الخادم المجاني يتوقف بعد 15 دقيقة دون استخدام، وأول فتح بعدها ينتظر نحو دقيقة أو أكثر قليلاً. فعند كل استيقاظ يُجلب pnpm ويُفحص مخطط قاعدة البيانات قبل أن يبدأ الخادم.
+
+### خطوات المالك (مرة واحدة)
+
+أسماء الأزرار كما تظهر في المواقع بالإنجليزية. رابط قاعدة البيانات ورمز Cloudflare سرّيان: يُلصقان في الأماكن المذكورة فقط، ولا يُرسلان في محادثة ولا يُكتبان في المستودع.
+
+**1. قاعدة البيانات (Neon)**
+
+1. افتح <https://neon.com> واضغط **Sign up**، ثم **Continue with Google**.
+2. في نموذج المشروع الأول: الاسم `almanarah`، و**Postgres version** هو 16، و**Region** هو **AWS Europe Central 1 (Frankfurt)**. ثم **Create project**.
+3. اضغط **Connect**، وأطفئ **Connection pooling**. تأكد أن القائمة على **Connection string**، ثم اضغط **Copy snippet**. يجب أن يبدأ ما نسخته بـ `postgresql://`. وإن بدأ بغيره (مثل `psql`) فغيّر القائمة وانسخ مرة أخرى. وجزء `sslmode=require&channel_binding=require` في آخره يبقى كما هو.
+
+**2. الخادم (Render)**
+
+1. افتح <https://render.com> واضغط **Get Started**، ثم **Google**.
+2. اضغط **New** ثم **Blueprint**، ثم **GitHub** لربط حسابك. اختر **Only select repositories**، وحدد هذا المستودع، ثم **Install**.
+3. اضغط **Connect** بجانب المستودع. اكتب في **Blueprint Name** الاسم `almanarah`.
+4. في خانة `DATABASE_URL` الصق رابط Neon، ثم اضغط **Deploy Blueprint**.
+5. انتظر حتى تظهر **Live** بجانب `almanarah-api`. البناء الأول قد يأخذ عدة دقائق. افتحها وانسخ رابطها الظاهر تحت الاسم.
+6. للتحقق افتح الرابط مضافاً إليه `/v1/health`. النجاح يظهر فيه `"status":"ok"`.
+
+بعدها يُحدَّث الخادم وحده بعد كل دمج في `main` ونجاح الفحص الآلي، ويُرحَّل مخطط قاعدة البيانات عند كل تشغيل.
+
+**3. التحديث التلقائي للواجهة (Cloudflare وGitHub)**
+
+1. افتح <https://dash.cloudflare.com> وادخل بالحساب الذي فيه مشروع `almanarah-preview`، وإلا فشل النشر. افتح **Workers & Pages** من القائمة الجانبية. في جانب الصفحة قسم **Account details**، وفيه **Account ID** رمز من 32 حرفاً ورقماً. اضغط **Click to copy** بجانبه.
+2. اضغط أيقونة الحساب ثم **Profile**، ثم **API Tokens**، ثم **Create Token**. عند **Create Custom Token** اضغط **Get started**.
+3. اكتب في **Token name** الاسم `almanarah-preview`. في **Permissions** اختر **Account** ثم **Cloudflare Pages** ثم **Edit**. ثم **Continue to summary** ثم **Create Token**، وانسخ الرمز (يظهر مرة واحدة).
+4. في GitHub افتح المستودع، ثم **Settings**، ثم **Secrets and variables**، ثم **Actions**.
+5. اضغط **New repository secret**: الاسم `CLOUDFLARE_API_TOKEN` والقيمة رمز Cloudflare، ثم **Add secret**.
+6. افتح تبويب **Variables** واضغط **New repository variable** مرتين، ثم **Add variable** في كل مرة:
+   - `CLOUDFLARE_ACCOUNT_ID`: رقم الحساب من الخطوة 1.
+   - `PREVIEW_API_URL`: رابط الخادم من Render، دون `/` في آخره.
+7. للتجربة: افتح **Actions** ثم **Preview** ثم **Run workflow** ثم **Run workflow**. حين تظهر العلامة الخضراء افتح رابط الواجهة.
+
+بعدها تُنشر الواجهة وحدها بعد كل دمج في `main` ونجاح الفحص الآلي (`.github/workflows/preview.yml`). وللتحقق من وصولها إلى الخادم افتح رابط الواجهة مضافاً إليه `/v1/health`.
+
 ## التقنيات المعتمدة
 
 TypeScript في كل الأجزاء: تطبيق واحد بتقنية Expo تُبنى منه نسخة الويب وتطبيقا iOS وAndroid (التطبيقات انعكاس للموقع)، وNestJS للخادم الخلفي، وPostgreSQL لقاعدة البيانات، وREST للواجهات البرمجية. الخط Tajawal. المصدر: الدستور، الباب الثالث والملحق الثاني.
