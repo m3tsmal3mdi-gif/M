@@ -21,6 +21,8 @@ export function configureApp(app: INestApplication, config: AppConfig): void {
   app.use(helmet());
   app.enableCors({
     origin: [...config.corsOrigins],
+    // The web client sends its HttpOnly session cookie with each request (T01-05).
+    credentials: true,
     exposedHeaders: [REQUEST_ID_HEADER],
   });
 

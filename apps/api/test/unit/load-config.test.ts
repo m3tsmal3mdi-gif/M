@@ -29,6 +29,7 @@ describe("loadConfig", () => {
       databaseUrl: valid.DATABASE_URL,
       corsOrigins: ["http://localhost:8081", "https://app.example.org"],
       logLevel: "debug",
+      googleClientIds: [],
     });
   });
 
@@ -81,6 +82,30 @@ describe("loadConfig", () => {
     } catch (error) {
       assert.ok(error instanceof ConfigValidationError);
       assert.ok(!error.message.includes(secret));
+    }
+  });
+
+  it("reads GOOGLE_CLIENT_IDS as an optional, de-duplicated list", () => {
+    const web = "123-webclient.apps.googleusercontent.com";
+    const ios = "123-iosclient.apps.googleusercontent.com";
+    assert.deepEqual(
+      loadConfig({ ...valid, GOOGLE_CLIENT_IDS: ` ${web}, ${ios},${web} ` }).googleClientIds,
+      [web, ios],
+    );
+    assert.deepEqual(loadConfig({ ...valid, GOOGLE_CLIENT_IDS: undefined }).googleClientIds, []);
+  });
+
+  it("rejects malformed Google client ids", () => {
+    for (const ids of [
+      "not-a-client-id",
+      "123-ok.apps.googleusercontent.com, evil.example.org",
+      ",",
+    ]) {
+      assert.deepEqual(
+        problemsOf({ ...valid, GOOGLE_CLIENT_IDS: ids }).map((problem) => problem.split(":")[0]),
+        ["GOOGLE_CLIENT_IDS"],
+        ids,
+      );
     }
   });
 });

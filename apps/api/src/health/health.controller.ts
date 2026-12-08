@@ -8,6 +8,7 @@ import {
 } from "@nestjs/swagger";
 
 import { ApiErrorResponse } from "../common/errors/api-error";
+import { Public } from "../identity/public.decorator";
 import { type HealthStatus, HealthService } from "./health.service";
 
 class HealthResponse implements HealthStatus {
@@ -24,6 +25,7 @@ export class HealthController {
   constructor(private readonly health: HealthService) {}
 
   @Get()
+  @Public()
   @ApiOperation({ summary: "حالة الخادم والاتصال بقاعدة البيانات" })
   @ApiOkResponse({ type: HealthResponse })
   @ApiServiceUnavailableResponse({
