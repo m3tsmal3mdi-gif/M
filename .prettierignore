@@ -1,0 +1,8 @@
+# Generated and managed by pnpm.
+pnpm-lock.yaml
+
+# Reference documents are maintained by hand and edited only by their owners
+# (see the table in README.md); Prettier would also misalign their Arabic tables.
+docs/
+README.md
+CLAUDE.md
