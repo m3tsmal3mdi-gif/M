@@ -5,3 +5,110 @@ generator client {
 datasource db {
   provider = "postgresql"
 }
+
+/// The four roles of the constitution (article 3). No other role may be added (articles 3 and 40).
+enum Role {
+  owner
+  supervisor
+  teacher
+  student
+}
+
+/// Operations recorded in the audit log (article 54).
+enum AuditAction {
+  sign_in
+  sign_out
+  role_granted
+  role_revoked
+  access_denied
+}
+
+enum AuditOutcome {
+  success
+  failure
+}
+
+/// One person, with a single identity on every platform (articles 36 and 41). A user exists only
+/// when the institute registered them; signing in never creates one (article 43).
+model User {
+  id            String         @id @default(uuid()) @db.Uuid
+  /// Lower-cased. Used once, to link the Google account on the first sign-in; afterwards the
+  /// account is matched by its stable Google subject only.
+  email         String         @unique
+  createdAt     DateTime       @default(now()) @map("created_at")
+  updatedAt     DateTime       @updatedAt @map("updated_at")
+  googleAccount GoogleAccount?
+  roles         UserRole[]
+  sessions      Session[]
+
+  @@map("users")
+}
+
+/// Link between a user and their Google account, by the stable `sub` claim, never by email alone.
+model GoogleAccount {
+  id       String   @id @default(uuid()) @db.Uuid
+  subject  String   @unique
+  userId   String   @unique @map("user_id") @db.Uuid
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  linkedAt DateTime @default(now()) @map("linked_at")
+
+  @@map("google_accounts")
+}
+
+/// A role held by a user. A person may hold several roles (D-013); none is ever granted
+/// automatically.
+model UserRole {
+  userId      String   @map("user_id") @db.Uuid
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  role        Role
+  /// The owner who granted it. Kept as a plain id so the record survives that user's removal.
+  grantedById String?  @map("granted_by_id") @db.Uuid
+  grantedAt   DateTime @default(now()) @map("granted_at")
+
+  @@id([userId, role])
+  @@index([role])
+  @@map("user_roles")
+}
+
+/// A signed-in session, opened for one of the user's roles (the interface chosen at sign-in).
+/// Only a SHA-256 hash of the session token is stored; the token itself never reaches the database.
+model Session {
+  id         String   @id @default(uuid()) @db.Uuid
+  tokenHash  String   @unique @map("token_hash")
+  userId     String   @map("user_id") @db.Uuid
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  role       Role
+  createdAt  DateTime @default(now()) @map("created_at")
+  lastUsedAt DateTime @default(now()) @map("last_used_at")
+  /// Slides forward while the session is used (D-018).
+  expiresAt  DateTime @map("expires_at")
+
+  @@index([userId])
+  @@index([expiresAt])
+  @@map("sessions")
+}
+
+/// Central log of important operations (article 54): who, what, when and the outcome. It never
+/// holds tokens, emails or other personal data beyond user ids. User ids are plain columns, not
+/// foreign keys, so entries outlive the users they mention.
+model AuditEvent {
+  id           String       @id @default(uuid()) @db.Uuid
+  occurredAt   DateTime     @default(now()) @map("occurred_at")
+  action       AuditAction
+  outcome      AuditOutcome
+  /// Who performed the operation; null when the caller could not be identified.
+  actorUserId  String?      @map("actor_user_id") @db.Uuid
+  /// The user the operation applied to (role grants and revocations).
+  targetUserId String?      @map("target_user_id") @db.Uuid
+  /// The role concerned: chosen at sign-in, granted, revoked, or held when access was denied.
+  role         Role?
+  /// Stable reason code of a failure, such as ROLE_NOT_HELD.
+  reason       String?
+  /// Route pattern of a denied request, such as "DELETE /v1/access/users/:userId/roles/:role".
+  route        String?
+  requestId    String?      @map("request_id")
+
+  @@index([occurredAt])
+  @@index([actorUserId])
+  @@map("audit_events")
+}
