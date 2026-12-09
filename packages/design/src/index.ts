@@ -3,6 +3,9 @@
  *
  * الأسماء المصدَّرة ملزمة بـ«عقد الرموز» في بطاقة المهمة T01-03، ولا تتغير إلا عبر المدير.
  * وأضافت المهمة T01-07 المجموعات `borderWidth` و`focusRing` و`opacity` بقيمها المؤقتة السابقة نفسها.
+ * وأضافت المهمة T01-10 (تصميم الدخول المعتمد، D-024) رموزاً جديدة دون تغيير أي قيمة موجودة:
+ * الألوان `primarySurface` و`ornament`، و`radius.xl`، و`shadow.lg`، و`opacity.ornament`،
+ * والمجموعتين `size` و`motion`.
  * الألوان الثلاثة المعتمدة من المادة 17 (D-009)، وكل لون آخر مشتق منها بقاعدة مذكورة بجانبه.
  * قواعد الاشتقاق يعيد حسابها الاختبار `test/tokens.test.ts`، فلا تُغيَّر قيمة هنا دون قاعدتها.
  */
@@ -21,6 +24,7 @@ export interface DesignTokens {
   readonly colors: {
     readonly primary: string;
     readonly onPrimary: string;
+    readonly primarySurface: string;
     readonly accent: string;
     readonly onAccent: string;
     readonly background: string;
@@ -38,6 +42,7 @@ export interface DesignTokens {
     readonly dangerSurface: string;
     readonly info: string;
     readonly infoSurface: string;
+    readonly ornament: string;
   };
   readonly fontFamily: {
     readonly regular: "Tajawal-Regular";
@@ -51,12 +56,14 @@ export interface DesignTokens {
     readonly sm: number;
     readonly md: number;
     readonly lg: number;
+    readonly xl: number;
     readonly full: number;
   };
   readonly shadow: {
     readonly none: string;
     readonly sm: string;
     readonly md: string;
+    readonly lg: string;
   };
   readonly breakpoints: {
     readonly tablet: number;
@@ -73,6 +80,16 @@ export interface DesignTokens {
     readonly pressed: number;
     readonly disabled: number;
     readonly backdrop: number;
+    readonly ornament: number;
+  };
+  readonly size: {
+    readonly icon: number;
+    readonly logo: number;
+    readonly brandPanel: number;
+    readonly form: number;
+  };
+  readonly motion: {
+    readonly enterDuration: number;
   };
 }
 
@@ -99,6 +116,11 @@ export const colors = Object.freeze({
   primary: identity.olive,
   /** العاجي المعتمد على الزيتوني: تباين 6.44:1. */
   onPrimary: identity.ivory,
+  /**
+   * mix(الزيتوني، الأبيض، 88%): سطح فاتح من عائلة الزيتوني للعنصر المختار، كبطاقة الواجهة
+   * المختارة في شاشة الدخول. يكتب عليه `text` (11.68:1) و`textMuted` (4.69:1) و`primary` (6.00:1).
+   */
+  primarySurface: "#EAECE6",
   /** الخردلي المعتمد (المادة 17). لا يُستخدم لوناً لنص على الخلفية (تباينه 2.37:1). */
   accent: identity.mustard,
   /** لون النص على الخردلي: تباين 5.30:1 (الأبيض لا يبلغ 4.5:1 عليه). */
@@ -136,6 +158,12 @@ export const colors = Object.freeze({
   info: "#2F465D",
   /** HSL(تدرج المعلومات، تشبع العاجي، 88%). */
   infoSurface: "#D2E0EF",
+  /**
+   * mix(الخردلي، العاجي، 50%): لون الزخرفة الكوفية على الزيتوني في لوحة الهوية (D-024).
+   * زخرفي لا يُكتب به نص، ويُرسم بشفافية `opacity.ornament`. والنص فوق الزخرفة يكون `onPrimary`:
+   * تباينه 5.14:1 على الزيتوني المغطى بالزخرفة.
+   */
+  ornament: "#DEC78A",
 } as const satisfies DesignTokens["colors"]);
 
 /** خط Tajawal (المادة 18) بثلاثة أوزان. الأسماء فقط؛ تحميل ملفات الخط مسؤولية التطبيق. */
@@ -183,6 +211,8 @@ export const radius = Object.freeze({
   sm: 4,
   md: 8,
   lg: 12,
+  /** البطاقات الكبيرة، كبطاقة الدخول، والحافة السفلية للوحة الهوية في الهاتف. */
+  xl: 24,
   full: 9999,
 } as const satisfies DesignTokens["radius"]);
 
@@ -194,6 +224,8 @@ export const shadow = Object.freeze({
   none: "none",
   sm: "0px 1px 2px 0px rgba(40, 47, 24, 0.08)",
   md: "0px 2px 8px 0px rgba(40, 47, 24, 0.10)",
+  /** ظل البطاقة البارزة الوحيدة في الشاشة، كبطاقة الدخول. */
+  lg: "0px 16px 40px 0px rgba(40, 47, 24, 0.14)",
 } as const satisfies DesignTokens["shadow"]);
 
 /**
@@ -227,4 +259,27 @@ export const opacity = Object.freeze({
   disabled: 0.5,
   /** الغطاء المعتم خلف النافذة السفلية، ولونه `colors.text`. */
   backdrop: 0.4,
+  /** الزخرفة الكوفية فوق الزيتوني: حاضرة دون أن تنافس النص (المادة 20). */
+  ornament: 0.13,
 } as const satisfies DesignTokens["opacity"]);
+
+/** أحجام العناصر بالبكسل، بترتيب تصاعدي. */
+export const size = Object.freeze({
+  /** الأيقونة داخل زر أو خيار. */
+  icon: 20,
+  /** قطر الشعار في لوحة الهوية. */
+  logo: 72,
+  /** أقل عرض للوحة الهوية حين تكون بجانب لوحة الدخول في الكمبيوتر. */
+  brandPanel: 360,
+  /** أقصى عرض لبطاقة النموذج، لتبقى الأسطر مقروءة. */
+  form: 480,
+} as const satisfies DesignTokens["size"]);
+
+/**
+ * الحركة بالمللي ثانية. قليلة وهادفة (المادة 25)، وتُلغى حين يطلب المستخدم تقليل الحركة
+ * من إعدادات جهازه.
+ */
+export const motion = Object.freeze({
+  /** ظهور البطاقة عند فتح الشاشة. */
+  enterDuration: 600,
+} as const satisfies DesignTokens["motion"]);

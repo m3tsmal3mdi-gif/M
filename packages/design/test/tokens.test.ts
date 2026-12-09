@@ -11,8 +11,10 @@ import {
   radius,
   borderWidth,
   focusRing,
+  motion,
   opacity,
   shadow,
+  size,
   space,
 } from "../src/index.ts";
 import type { DesignTokens } from "../src/index.ts";
@@ -23,6 +25,7 @@ const contract = {
   colors: [
     "primary",
     "onPrimary",
+    "primarySurface",
     "accent",
     "onAccent",
     "background",
@@ -40,18 +43,22 @@ const contract = {
     "dangerSurface",
     "info",
     "infoSurface",
+    "ornament",
   ],
   fontFamily: ["regular", "medium", "bold"],
   fontSize: ["xs", "sm", "md", "lg", "xl", "xxl"],
   lineHeight: ["xs", "sm", "md", "lg", "xl", "xxl"],
   space: ["xs", "sm", "md", "lg", "xl", "xxl"],
-  radius: ["sm", "md", "lg", "full"],
-  shadow: ["none", "sm", "md"],
+  radius: ["sm", "md", "lg", "xl", "full"],
+  shadow: ["none", "sm", "md", "lg"],
   breakpoints: ["tablet", "desktop"],
   // Added by T01-07: the interim values formerly in apps/client/src/theme/interim.ts.
   borderWidth: ["thin"],
   focusRing: ["width", "offset"],
-  opacity: ["pressed", "disabled", "backdrop"],
+  opacity: ["pressed", "disabled", "backdrop", "ornament"],
+  // Added by T01-10: the approved sign-in design (D-024).
+  size: ["icon", "logo", "brandPanel", "form"],
+  motion: ["enterDuration"],
 } as const;
 
 // Compile-time check: the exported values together have the DesignTokens shape.
@@ -67,6 +74,8 @@ const all: DesignTokens = {
   borderWidth,
   focusRing,
   opacity,
+  size,
+  motion,
 };
 
 const sorted = (values: readonly string[]): string[] => [...values].sort();
@@ -102,6 +111,8 @@ describe("token contract", () => {
     "radius",
     "breakpoints",
     "borderWidth",
+    "size",
+    "motion",
   ] as const) {
     it(`${group} values are positive integers in ascending order`, () => {
       const values = Object.values(all[group] as Readonly<Record<string, number>>);
@@ -123,7 +134,7 @@ describe("token contract", () => {
 
   it("shadow values are boxShadow strings", () => {
     assert.equal(shadow.none, "none");
-    for (const value of [shadow.sm, shadow.md]) {
+    for (const value of [shadow.sm, shadow.md, shadow.lg]) {
       assert.match(value, /^0px \d+px \d+px 0px rgba\(\d+, \d+, \d+, 0\.\d+\)$/);
     }
   });
@@ -131,7 +142,10 @@ describe("token contract", () => {
   it("keeps the values that moved from the client's interim file (T01-07)", () => {
     assert.deepEqual({ ...borderWidth }, { thin: 1 });
     assert.deepEqual({ ...focusRing }, { width: 2, offset: 2 });
-    assert.deepEqual({ ...opacity }, { pressed: 0.85, disabled: 0.5, backdrop: 0.4 });
+    assert.deepEqual(
+      { pressed: opacity.pressed, disabled: opacity.disabled, backdrop: opacity.backdrop },
+      { pressed: 0.85, disabled: 0.5, backdrop: 0.4 },
+    );
   });
 
   it("opacity values are between 0 and 1", () => {
@@ -162,6 +176,8 @@ describe("derived colours follow their documented rule", () => {
   const statusSurface = (status: string): string => hslToHex(hexToHsl(status).h, ivory.s, 0.88);
   const rules: Record<string, string> = {
     onPrimary: colors.background,
+    primarySurface: mix(colors.primary, "#FFFFFF", 0.88),
+    ornament: mix(colors.accent, colors.background, 0.5),
     onAccent: colors.text,
     surface: mix(colors.background, "#FFFFFF", 0.5),
     text: mix(colors.primary, "#000000", 0.5),
@@ -196,6 +212,9 @@ describe("contrast (constitution, article 23)", () => {
     ["primary", "background"],
     ["primary", "surface"],
     ["onPrimary", "primary"],
+    ["text", "primarySurface"],
+    ["textMuted", "primarySurface"],
+    ["primary", "primarySurface"],
     ["onAccent", "accent"],
     ["success", "successSurface"],
     ["success", "background"],
@@ -232,6 +251,19 @@ describe("contrast (constitution, article 23)", () => {
       });
     }
   }
+
+  it("onPrimary on primary covered by the ornament is at least 4.5:1", () => {
+    // The Kufic pattern is drawn over the olive at opacity.ornament, so text over the pattern
+    // sits on this blend: the worst case for text on the identity panel.
+    const covered = mix(colors.primary, colors.ornament, opacity.ornament);
+    const ratio = contrastRatio(colors.onPrimary, covered);
+    assert.ok(ratio >= 4.5, `${ratio.toFixed(2)}:1`);
+  });
+
+  it("primarySurface is visibly distinct from surface (ΔE ≥ 5)", () => {
+    const difference = deltaE(colors.primarySurface, colors.surface);
+    assert.ok(difference >= 5, `ΔE = ${difference.toFixed(1)}`);
+  });
 
   it("accent is not a text colour on the background (below 4.5:1)", () => {
     assert.ok(contrastRatio(colors.accent, colors.background) < 4.5);
