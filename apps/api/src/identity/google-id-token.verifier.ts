@@ -12,9 +12,18 @@ export const GOOGLE_ISSUERS = ["https://accounts.google.com", "accounts.google.c
 /** Injection token for the key set used to check signatures. Tests replace it with local keys. */
 export const GOOGLE_SIGNING_KEYS = Symbol("GOOGLE_SIGNING_KEYS");
 
-/** Fetched lazily, on the first sign-in, so the server starts without reaching Google. */
-export function createGoogleSigningKeys(): JWTVerifyGetKey {
-  return createRemoteJWKSet(new URL(GOOGLE_JWKS_URL));
+/** How long a sign-in waits for Google's keys before answering that Google is unavailable. */
+export const GOOGLE_KEYS_TIMEOUT_MS = 5000;
+
+/**
+ * Fetched lazily, on the first sign-in, so the server starts without reaching Google. The URL and
+ * timeout are parameters only so tests can point it at a local server that fails.
+ */
+export function createGoogleSigningKeys(
+  url: string = GOOGLE_JWKS_URL,
+  timeoutDuration: number = GOOGLE_KEYS_TIMEOUT_MS,
+): JWTVerifyGetKey {
+  return createRemoteJWKSet(new URL(url), { timeoutDuration });
 }
 
 /** Small allowance for clock differences between Google and the server. */
@@ -37,6 +46,17 @@ export class InvalidGoogleTokenError extends Error {
 }
 
 /**
+ * Google's keys could not be obtained: the request failed, timed out, or Google answered with
+ * something other than a key set. An outage on Google's side, not a problem with the token.
+ */
+export class GoogleKeysUnavailableError extends Error {
+  constructor(cause: unknown) {
+    super("Google signing keys unavailable", { cause });
+    this.name = "GoogleKeysUnavailableError";
+  }
+}
+
+/**
  * Verifies Google ID tokens on the server (article 42): RS256 signature against Google's keys,
  * issuer, audience (one of GOOGLE_CLIENT_IDS) and expiry.
  */
@@ -52,11 +72,14 @@ export class GoogleIdTokenVerifier {
     return this.config.googleClientIds.length > 0;
   }
 
-  /** Resolves with the identity, or rejects with {@link InvalidGoogleTokenError}. */
+  /**
+   * Resolves with the identity. Rejects with {@link InvalidGoogleTokenError} when the token is
+   * not valid, or with {@link GoogleKeysUnavailableError} when Google's keys cannot be obtained.
+   */
   async verify(idToken: string): Promise<GoogleIdentity> {
     let payload;
     try {
-      ({ payload } = await jwtVerify(idToken, this.keys, {
+      ({ payload } = await jwtVerify(idToken, (header, token) => this.keyOrOutage(header, token), {
         algorithms: ["RS256"],
         issuer: GOOGLE_ISSUERS,
         audience: [...this.config.googleClientIds],
@@ -64,8 +87,7 @@ export class GoogleIdTokenVerifier {
         clockTolerance: CLOCK_TOLERANCE_SECONDS,
       }));
     } catch (error) {
-      // Failing to fetch Google's keys is an outage, not a bad token.
-      if (error instanceof errors.JOSEError && !isKeyFetchFailure(error)) {
+      if (error instanceof errors.JOSEError) {
         throw new InvalidGoogleTokenError(error);
       }
       throw error;
@@ -82,8 +104,30 @@ export class GoogleIdTokenVerifier {
         : null;
     return { subject, verifiedEmail };
   }
+
+  /**
+   * The key lookup, with every failure to obtain the keys turned into
+   * {@link GoogleKeysUnavailableError}. jose reports them in several ways: a network error
+   * (TypeError), JWKSTimeout, JWKSInvalid, or a plain JOSEError for a response other than 200 or
+   * one that is not JSON. Only a token whose key is not in Google's set is the token's fault.
+   */
+  private async keyOrOutage(
+    ...[header, token]: Parameters<JWTVerifyGetKey>
+  ): Promise<Awaited<ReturnType<JWTVerifyGetKey>>> {
+    try {
+      return await this.keys(header, token);
+    } catch (error) {
+      if (isTokenKeyProblem(error)) {
+        throw error;
+      }
+      throw new GoogleKeysUnavailableError(error);
+    }
+  }
 }
 
-function isKeyFetchFailure(error: errors.JOSEError): boolean {
-  return error instanceof errors.JWKSTimeout || error instanceof errors.JWKSInvalid;
+/** The keys were obtained, but none (or more than one) matches the token's header. */
+function isTokenKeyProblem(error: unknown): boolean {
+  return (
+    error instanceof errors.JWKSNoMatchingKey || error instanceof errors.JWKSMultipleMatchingKeys
+  );
 }

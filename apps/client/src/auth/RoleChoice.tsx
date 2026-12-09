@@ -2,8 +2,15 @@ import { useState } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 
 import { AppText } from "../components";
-import { borderWidth, focusRing, opacity } from "../theme/interim";
-import { colors, fontFamily, radius, space } from "../theme/tokens";
+import {
+  borderWidth,
+  colors,
+  focusRing,
+  fontFamily,
+  opacity,
+  radius,
+  space,
+} from "../theme/tokens";
 import { roleNames, roles, type Role } from "./roles";
 
 export interface RoleChoiceProps {

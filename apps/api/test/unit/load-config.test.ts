@@ -30,6 +30,7 @@ describe("loadConfig", () => {
       corsOrigins: ["http://localhost:8081", "https://app.example.org"],
       logLevel: "debug",
       googleClientIds: [],
+      trustProxyHops: 0,
     });
   });
 
@@ -105,6 +106,22 @@ describe("loadConfig", () => {
         problemsOf({ ...valid, GOOGLE_CLIENT_IDS: ids }).map((problem) => problem.split(":")[0]),
         ["GOOGLE_CLIENT_IDS"],
         ids,
+      );
+    }
+  });
+
+  it("trusts no proxy unless TRUST_PROXY_HOPS says how many there are", () => {
+    assert.equal(loadConfig(valid).trustProxyHops, 0);
+    assert.equal(loadConfig({ ...valid, TRUST_PROXY_HOPS: "0" }).trustProxyHops, 0);
+    assert.equal(loadConfig({ ...valid, TRUST_PROXY_HOPS: " 2 " }).trustProxyHops, 2);
+  });
+
+  it("rejects a TRUST_PROXY_HOPS that is not a small whole number", () => {
+    for (const hops of ["-1", "1.5", "true", "loopback", "11"]) {
+      assert.deepEqual(
+        problemsOf({ ...valid, TRUST_PROXY_HOPS: hops }).map((problem) => problem.split(":")[0]),
+        ["TRUST_PROXY_HOPS"],
+        hops,
       );
     }
   });

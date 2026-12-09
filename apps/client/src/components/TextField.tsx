@@ -1,8 +1,17 @@
 import { useId, useState } from "react";
 import { StyleSheet, TextInput, View, type TextInputProps } from "react-native";
 
-import { colors, fontFamily, fontSize, lineHeight, radius, space } from "../theme/tokens";
-import { borderWidth, focusRing, opacity } from "../theme/interim";
+import {
+  borderWidth,
+  colors,
+  focusRing,
+  fontFamily,
+  fontSize,
+  lineHeight,
+  opacity,
+  radius,
+  space,
+} from "../theme/tokens";
 import { AppText } from "./AppText";
 
 type PassThroughProps = Pick<

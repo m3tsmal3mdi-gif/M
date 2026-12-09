@@ -3,8 +3,7 @@ import { Modal, Platform, Pressable, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useDeviceClass } from "../theme/layout";
-import { breakpoints, colors, radius, shadow, space } from "../theme/tokens";
-import { opacity } from "../theme/interim";
+import { breakpoints, colors, opacity, radius, shadow, space } from "../theme/tokens";
 import { AppText } from "./AppText";
 import { Button } from "./Button";
 

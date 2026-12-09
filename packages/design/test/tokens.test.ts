@@ -9,6 +9,9 @@ import {
   fontSize,
   lineHeight,
   radius,
+  borderWidth,
+  focusRing,
+  opacity,
   shadow,
   space,
 } from "../src/index.ts";
@@ -45,6 +48,10 @@ const contract = {
   radius: ["sm", "md", "lg", "full"],
   shadow: ["none", "sm", "md"],
   breakpoints: ["tablet", "desktop"],
+  // Added by T01-07: the interim values formerly in apps/client/src/theme/interim.ts.
+  borderWidth: ["thin"],
+  focusRing: ["width", "offset"],
+  opacity: ["pressed", "disabled", "backdrop"],
 } as const;
 
 // Compile-time check: the exported values together have the DesignTokens shape.
@@ -57,6 +64,9 @@ const all: DesignTokens = {
   radius,
   shadow,
   breakpoints,
+  borderWidth,
+  focusRing,
+  opacity,
 };
 
 const sorted = (values: readonly string[]): string[] => [...values].sort();
@@ -85,7 +95,14 @@ describe("token contract", () => {
     }
   });
 
-  for (const group of ["fontSize", "lineHeight", "space", "radius", "breakpoints"] as const) {
+  for (const group of [
+    "fontSize",
+    "lineHeight",
+    "space",
+    "radius",
+    "breakpoints",
+    "borderWidth",
+  ] as const) {
     it(`${group} values are positive integers in ascending order`, () => {
       const values = Object.values(all[group] as Readonly<Record<string, number>>);
       for (const value of values) {
@@ -108,6 +125,18 @@ describe("token contract", () => {
     assert.equal(shadow.none, "none");
     for (const value of [shadow.sm, shadow.md]) {
       assert.match(value, /^0px \d+px \d+px 0px rgba\(\d+, \d+, \d+, 0\.\d+\)$/);
+    }
+  });
+
+  it("keeps the values that moved from the client's interim file (T01-07)", () => {
+    assert.deepEqual({ ...borderWidth }, { thin: 1 });
+    assert.deepEqual({ ...focusRing }, { width: 2, offset: 2 });
+    assert.deepEqual({ ...opacity }, { pressed: 0.85, disabled: 0.5, backdrop: 0.4 });
+  });
+
+  it("opacity values are between 0 and 1", () => {
+    for (const [name, value] of Object.entries(opacity)) {
+      assert.ok(value > 0 && value < 1, name);
     }
   });
 

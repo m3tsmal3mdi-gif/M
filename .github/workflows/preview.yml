@@ -70,7 +70,11 @@ jobs:
 
       - run: pnpm install --frozen-lockfile
 
+      # The Google web client id is public (not a secret) and is inlined into the bundle at build
+      # time. Without the repository variable it is empty and the sign-in button stays disabled.
       - name: Build web preview
+        env:
+          EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID: ${{ vars.GOOGLE_WEB_CLIENT_ID }}
         run: pnpm --filter @almanarah/client run build:web:dev-preview
 
       # The Function reads API_ORIGIN from the Pages project settings; new deployments pick it up.

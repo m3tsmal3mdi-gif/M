@@ -12,8 +12,7 @@ import {
   type ScreenStatus,
 } from "../components";
 import { useDeviceClass, type DeviceClass } from "../theme/layout";
-import { colors, radius, space } from "../theme/tokens";
-import { borderWidth } from "../theme/interim";
+import { borderWidth, colors, radius, space } from "../theme/tokens";
 
 /**
  * Development-only page that shows every base component and its states (T01-04, item 8).

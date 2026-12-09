@@ -14,6 +14,7 @@ describe("PrismaService", () => {
       corsOrigins: ["http://localhost:8081"],
       logLevel: "error",
       googleClientIds: [],
+      trustProxyHops: 0,
     });
     // PrismaClient exposes its methods through a proxy, so the method is replaced directly.
     let disconnects = 0;

@@ -1,6 +1,13 @@
 import { randomUUID } from "node:crypto";
 
-import { createLocalJWKSet, exportJWK, generateKeyPair, type JWTVerifyGetKey, SignJWT } from "jose";
+import {
+  createLocalJWKSet,
+  exportJWK,
+  generateKeyPair,
+  type JSONWebKeySet,
+  type JWTVerifyGetKey,
+  SignJWT,
+} from "jose";
 
 /** Client id used as the token audience in tests. Not a real Google client (Q-15). */
 export const TEST_CLIENT_ID = "123456789012-testclientid.apps.googleusercontent.com";
@@ -26,6 +33,8 @@ export class FakeGoogle {
     private readonly key: CryptoKey,
     private readonly kid: string,
     private readonly forgerKey: CryptoKey,
+    /** The published key set, as Google serves it at its JWKS address. */
+    readonly jwks: JSONWebKeySet,
     /** The key set the server checks signatures against. */
     readonly keys: JWTVerifyGetKey,
   ) {}
@@ -35,12 +44,8 @@ export class FakeGoogle {
     const pair = await generateKeyPair("RS256");
     const forger = await generateKeyPair("RS256");
     const jwk = { ...(await exportJWK(pair.publicKey)), kid, alg: "RS256", use: "sig" };
-    return new FakeGoogle(
-      pair.privateKey,
-      kid,
-      forger.privateKey,
-      createLocalJWKSet({ keys: [jwk] }),
-    );
+    const jwks = { keys: [jwk] };
+    return new FakeGoogle(pair.privateKey, kid, forger.privateKey, jwks, createLocalJWKSet(jwks));
   }
 
   /** A token signed with the published key. */
