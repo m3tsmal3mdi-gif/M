@@ -1,0 +1,1180 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#4F5D2F">
+<title>تسجيل الدخول | معهد المنارة لتخريج الدعاة</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800&display=swap" rel="stylesheet">
+<style>
+  /* ============================================================
+     الهوية البصرية — معهد المنارة لتخريج الدعاة
+     ============================================================ */
+  :root{
+    --olive-900:#2C351A;
+    --olive-800:#3B4623;
+    --olive:#4F5D2F;
+    --olive-600:#5F6F3A;
+    --olive-100:#E9EDDD;
+    --olive-50:#F3F5EC;
+
+    --gold:#C49A2C;
+    --gold-400:#D3AE4E;
+    --gold-200:#E8D9A8;
+    --gold-100:#F4EBD2;
+
+    --ivory:#F7F3E8;
+    --paper:#FCFAF3;
+    --white:#FFFFFF;
+
+    --line:#E7E1CD;
+    --line-2:#D8D1B8;
+
+    --ink:#222818;
+    --muted:#5E6150;
+    --danger:#AE4E39;
+
+    --shadow-card:0 30px 70px -34px rgba(44,53,26,.45), 0 2px 10px rgba(44,53,26,.05);
+    --ease:cubic-bezier(.22,.61,.36,1);
+  }
+
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+
+  html{-webkit-text-size-adjust:100%;}
+
+  body{
+    font-family:'Tajawal',system-ui,-apple-system,"Segoe UI",sans-serif;
+    background:var(--ivory);
+    color:var(--ink);
+    line-height:1.65;
+    -webkit-font-smoothing:antialiased;
+    -moz-osx-font-smoothing:grayscale;
+    min-height:100vh;
+    min-height:100dvh;
+  }
+
+  ::selection{background:var(--gold-200);color:var(--olive-900);}
+
+  /* ============================ التكوين العام ============================ */
+  .auth{
+    display:grid;
+    grid-template-columns:minmax(370px,43%) 1fr;
+    min-height:100vh;
+    min-height:100dvh;
+  }
+
+  /* ============================ لوحة الهوية ============================ */
+  .brand{
+    position:relative;
+    overflow:hidden;
+    isolation:isolate;
+    background:
+      radial-gradient(120% 80% at 85% -10%, rgba(196,154,44,.30) 0%, rgba(196,154,44,0) 58%),
+      radial-gradient(90% 70% at 0% 110%, rgba(44,53,26,.75) 0%, rgba(44,53,26,0) 60%),
+      linear-gradient(158deg,#5A6A36 0%, #4F5D2F 42%, #3B4623 100%);
+    color:var(--ivory);
+    padding:46px 46px 40px;
+  }
+
+  .brand__pattern{
+    position:absolute;
+    inset:0;
+    width:100%;
+    height:100%;
+    z-index:0;
+    opacity:.13;
+    pointer-events:none;
+    background-image:url("tile.svg");
+    background-repeat:repeat;
+    background-size:210px auto;
+    background-position:center top;
+    -webkit-mask-image:linear-gradient(180deg,#000 0%, #000 55%, rgba(0,0,0,.15) 100%);
+    mask-image:linear-gradient(180deg,#000 0%, #000 55%, rgba(0,0,0,.15) 100%);
+  }
+
+  .brand__inner{
+    position:relative;
+    z-index:2;
+    height:100%;
+    display:flex;
+    flex-direction:column;
+    gap:36px;
+  }
+
+  .brand__logo{
+    display:flex;
+    align-items:center;
+    gap:14px;
+  }
+  .brand__logo svg{
+    width:56px;
+    height:56px;
+    flex:0 0 auto;
+    filter:drop-shadow(0 10px 18px rgba(20,26,10,.35));
+  }
+  .brand__names{
+    display:flex;
+    flex-direction:column;
+    line-height:1.35;
+  }
+  .brand__name{
+    font-size:1.22rem;
+    font-weight:800;
+    letter-spacing:.2px;
+    color:#FBF8EE;
+  }
+  .brand__sub{
+    font-size:.8rem;
+    font-weight:400;
+    color:rgba(247,243,232,.68);
+    letter-spacing:.5px;
+  }
+
+  /* --- قسم الهوية النصّي (محاذاة يمين ثابتة وواضحة) --- */
+  .brand__hero{
+    margin-top:auto;
+    padding-top:20px;
+    text-align:right;
+  }
+  .eyebrow{
+    display:inline-flex;
+    align-items:center;
+    gap:9px;
+    font-size:.74rem;
+    font-weight:500;
+    letter-spacing:1.4px;
+    color:var(--gold-200);
+    padding:6px 14px 6px 10px;
+    border:1px solid rgba(196,154,44,.38);
+    border-radius:999px;
+    background:rgba(196,154,44,.09);
+    margin-bottom:22px;
+  }
+  .eyebrow::before{
+    content:"";
+    width:6px;height:6px;
+    border-radius:50%;
+    background:var(--gold);
+    box-shadow:0 0 0 3px rgba(196,154,44,.22);
+  }
+
+  .brand__hero h1{
+    font-size:clamp(1.65rem, 2.3vw, 2.35rem);
+    font-weight:800;
+    line-height:1.4;
+    color:#FCFAF1;
+    margin-bottom:16px;
+  }
+  .brand__hero h1 em{
+    font-style:normal;
+    color:var(--gold-200);
+    position:relative;
+  }
+  .brand__hero p{
+    font-size:.95rem;
+    font-weight:300;
+    line-height:1.95;
+    color:rgba(247,243,232,.78);
+  }
+
+  /* ============================ منطقة النموذج ============================ */
+  .panel{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    gap:22px;
+    padding:44px 28px;
+    position:relative;
+  }
+
+  .card{
+    width:100%;
+    max-width:500px;
+    background:var(--white);
+    border:1px solid var(--line);
+    border-radius:26px;
+    padding:38px 38px 32px;
+    box-shadow:var(--shadow-card);
+    animation:cardIn .6s var(--ease) both;
+  }
+
+  @keyframes cardIn{
+    from{opacity:0; transform:translateY(18px);}
+    to{opacity:1; transform:none;}
+  }
+
+  .card__head{
+    margin-bottom:26px;
+    text-align:center;
+  }
+  .card__head h2{
+    font-size:1.65rem;
+    font-weight:800;
+    letter-spacing:-.3px;
+    color:var(--olive-900);
+    line-height:1.35;
+  }
+  .card__head .rule{
+    width:44px;
+    height:3px;
+    border-radius:2px;
+    background:linear-gradient(90deg,var(--gold),var(--gold-200));
+    margin:12px auto 12px;
+  }
+  .card__head p{
+    font-size:.92rem;
+    font-weight:400;
+    color:var(--muted);
+    line-height:1.7;
+  }
+
+  /* -------------------- اختيار الدور -------------------- */
+  .roles{
+    border:none;
+    margin-bottom:4px;
+  }
+  .roles__legend{
+    display:block;
+    text-align:center;
+    font-size:.855rem;
+    font-weight:700;
+    color:var(--olive-900);
+    margin-bottom:12px;
+    padding:0;
+  }
+
+  .roles__grid{
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:10px;
+  }
+
+  .role{
+    position:relative;
+    display:block;
+    cursor:pointer;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .role input{
+    position:absolute;
+    width:1px;height:1px;
+    opacity:0;
+    pointer-events:none;
+  }
+
+  .role__box{
+    position:relative;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    gap:8px;
+    padding:15px 6px 12px;
+    border:1.5px solid var(--line);
+    border-radius:15px;
+    background:var(--paper);
+    transition:border-color .22s var(--ease),
+               background .22s var(--ease),
+               box-shadow .22s var(--ease),
+               transform .22s var(--ease);
+  }
+
+  .role__icon{
+    display:grid;
+    place-items:center;
+    width:34px;height:34px;
+    border-radius:10px;
+    background:var(--olive-50);
+    color:var(--olive);
+    transition:background .22s var(--ease), color .22s var(--ease);
+  }
+  .role__icon svg{width:19px;height:19px;display:block;}
+
+  .role__label{
+    font-size:.8rem;
+    font-weight:500;
+    color:var(--muted);
+    transition:color .22s var(--ease);
+  }
+
+  .role__check{
+    position:absolute;
+    top:7px;
+    left:7px;
+    width:17px;height:17px;
+    border-radius:50%;
+    background:var(--olive);
+    color:#fff;
+    display:grid;
+    place-items:center;
+    opacity:0;
+    transform:scale(.4);
+    transition:opacity .22s var(--ease), transform .22s var(--ease);
+  }
+  .role__check svg{width:10px;height:10px;display:block;}
+
+  .role:hover .role__box{
+    border-color:var(--gold-200);
+    background:#FFFDF6;
+    transform:translateY(-1px);
+  }
+  .role:hover .role__icon{background:var(--gold-100); color:var(--olive-800);}
+
+  .role input:checked + .role__box{
+    border-color:var(--olive);
+    background:var(--olive-50);
+    box-shadow:0 8px 20px -12px rgba(79,93,47,.75), inset 0 0 0 1px rgba(79,93,47,.12);
+  }
+  .role input:checked + .role__box .role__icon{
+    background:var(--olive);
+    color:var(--gold-200);
+  }
+  .role input:checked + .role__box .role__label{
+    color:var(--olive-900);
+    font-weight:700;
+  }
+  .role input:checked + .role__box .role__check{
+    opacity:1;
+    transform:scale(1);
+  }
+  .role input:focus-visible + .role__box{
+    outline:2px solid var(--gold);
+    outline-offset:2px;
+  }
+
+  /* -------------------- الحقول -------------------- */
+  .field{margin-top:16px;}
+
+  .field__label{
+    display:block;
+    font-size:.84rem;
+    font-weight:700;
+    color:var(--olive-900);
+    margin-bottom:8px;
+  }
+
+  .field__control{position:relative;}
+
+  .field__icon{
+    position:absolute;
+    inset-inline-start:15px;
+    top:50%;
+    transform:translateY(-50%);
+    display:grid;
+    place-items:center;
+    color:#A7A896;
+    pointer-events:none;
+    transition:color .2s var(--ease);
+  }
+  .field__icon svg{width:19px;height:19px;display:block;}
+
+  .input{
+    width:100%;
+    height:52px;
+    border:1.5px solid var(--line);
+    border-radius:13px;
+    background:var(--paper);
+    padding-inline-start:47px;
+    padding-inline-end:16px;
+    font-family:inherit;
+    font-size:.94rem;
+    font-weight:400;
+    color:var(--ink);
+    transition:border-color .2s var(--ease),
+               background .2s var(--ease),
+               box-shadow .2s var(--ease);
+  }
+  .input::placeholder{color:#868876;font-weight:300;}
+  .input:hover{border-color:var(--line-2);}
+  .input:focus{
+    outline:none;
+    border-color:var(--olive);
+    background:var(--white);
+    box-shadow:0 0 0 4px rgba(79,93,47,.10);
+  }
+  .field__control:focus-within .field__icon{color:var(--olive);}
+
+  #password{padding-inline-end:52px;}
+
+  .toggle-pass{
+    position:absolute;
+    inset-inline-end:7px;
+    top:50%;
+    transform:translateY(-50%);
+    width:38px;height:38px;
+    display:grid;
+    place-items:center;
+    border:none;
+    border-radius:10px;
+    background:transparent;
+    color:#6F7262;
+    cursor:pointer;
+    transition:background .2s var(--ease), color .2s var(--ease);
+  }
+  .toggle-pass svg{width:19px;height:19px;display:block;}
+  .toggle-pass:hover{background:var(--olive-50);color:var(--olive);}
+  .toggle-pass:focus-visible{outline:2px solid var(--gold);outline-offset:1px;}
+
+  .field__error{
+    display:none;
+    font-size:.78rem;
+    font-weight:500;
+    color:var(--danger);
+    margin-top:7px;
+    padding-inline-start:3px;
+    animation:errIn .25s var(--ease);
+  }
+  @keyframes errIn{from{opacity:0;transform:translateY(-3px);}to{opacity:1;transform:none;}}
+
+  .field.has-error .field__error{display:block;}
+  .field.has-error .input{
+    border-color:var(--danger);
+    background:#FEFAF8;
+  }
+  .field.has-error .input:focus{box-shadow:0 0 0 4px rgba(174,78,57,.10);}
+  .field.has-error .field__icon{color:var(--danger);}
+
+  /* -------------------- الصف: تذكرني + نسيت -------------------- */
+  .row{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:14px;
+    flex-wrap:wrap;
+    margin-top:16px;
+  }
+
+  .check{
+    display:inline-flex;
+    align-items:center;
+    gap:9px;
+    cursor:pointer;
+    user-select:none;
+    font-size:.855rem;
+    font-weight:400;
+    color:var(--muted);
+  }
+  .check input{
+    position:absolute;
+    width:1px;height:1px;
+    opacity:0;
+    pointer-events:none;
+  }
+  .check__box{
+    width:19px;height:19px;
+    border-radius:6px;
+    border:1.5px solid var(--line-2);
+    background:var(--white);
+    display:grid;
+    place-items:center;
+    color:#fff;
+    transition:background .2s var(--ease), border-color .2s var(--ease);
+  }
+  .check__box svg{
+    width:12px;height:12px;
+    opacity:0;
+    transform:scale(.5);
+    transition:opacity .2s var(--ease), transform .2s var(--ease);
+  }
+  .check:hover .check__box{border-color:var(--olive-600);}
+  .check input:checked + .check__box{
+    background:var(--olive);
+    border-color:var(--olive);
+  }
+  .check input:checked + .check__box svg{opacity:1;transform:scale(1);}
+  .check input:focus-visible + .check__box{outline:2px solid var(--gold);outline-offset:2px;}
+
+  .link{
+    font-size:.855rem;
+    font-weight:500;
+    color:var(--olive);
+    text-decoration:none;
+    position:relative;
+    transition:color .2s var(--ease);
+  }
+  .link::after{
+    content:"";
+    position:absolute;
+    inset-inline-start:0;
+    bottom:-2px;
+    width:0;
+    height:1.5px;
+    background:var(--gold);
+    transition:width .25s var(--ease);
+  }
+  .link:hover{color:var(--gold);}
+  .link:hover::after{width:100%;}
+  .link:focus-visible{outline:2px solid var(--gold);outline-offset:3px;border-radius:3px;}
+
+  /* -------------------- زر الدخول -------------------- */
+  .btn{
+    position:relative;
+    width:100%;
+    height:54px;
+    margin-top:22px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:10px;
+    border:none;
+    border-radius:13px;
+    overflow:hidden;
+    background:linear-gradient(135deg,#5F6F3A 0%, #4F5D2F 52%, #3F4A26 100%);
+    color:#FBF8EE;
+    font-family:inherit;
+    font-size:.98rem;
+    font-weight:700;
+    letter-spacing:.2px;
+    cursor:pointer;
+    box-shadow:0 16px 30px -16px rgba(79,93,47,.95);
+    transition:transform .2s var(--ease),
+               box-shadow .2s var(--ease),
+               filter .2s var(--ease);
+  }
+  .btn::before{
+    content:"";
+    position:absolute;
+    inset:0;
+    background:linear-gradient(115deg,transparent 30%,rgba(196,154,44,.35) 50%,transparent 70%);
+    transform:translateX(-120%);
+    transition:transform .7s var(--ease);
+  }
+  .btn:hover{
+    transform:translateY(-1.5px);
+    box-shadow:0 22px 36px -16px rgba(79,93,47,1);
+    filter:brightness(1.04);
+  }
+  .btn:hover::before{transform:translateX(120%);}
+  .btn:active{transform:translateY(0) scale(.994);}
+  .btn:focus-visible{outline:2px solid var(--gold);outline-offset:3px;}
+  .btn svg{width:19px;height:19px;display:block;flex:0 0 auto;}
+  .btn:disabled{cursor:progress;filter:saturate(.85);}
+
+  .btn__text{position:relative;z-index:1;}
+
+  .spinner{
+    display:none;
+    width:18px;height:18px;
+    border-radius:50%;
+    border:2px solid rgba(247,243,232,.35);
+    border-top-color:#F7F3E8;
+    animation:spin .7s linear infinite;
+    position:relative;
+    z-index:1;
+  }
+  @keyframes spin{to{transform:rotate(360deg);}}
+
+  .btn.is-loading .spinner{display:block;}
+  .btn.is-loading .btn__arrow{display:none;}
+
+  /* -------------------- التنبيه -------------------- */
+  .alert{
+    display:none;
+    align-items:flex-start;
+    gap:10px;
+    margin-top:16px;
+    padding:13px 15px;
+    border-radius:13px;
+    font-size:.855rem;
+    font-weight:400;
+    line-height:1.7;
+    border:1px solid transparent;
+  }
+  .alert.show{display:flex;animation:alertIn .35s var(--ease);}
+  .alert svg{width:18px;height:18px;flex:0 0 auto;margin-top:2px;display:block;}
+  .alert--ok{
+    background:rgba(79,93,47,.07);
+    border-color:rgba(79,93,47,.22);
+    color:var(--olive-800);
+  }
+  .alert--err{
+    background:rgba(174,78,57,.07);
+    border-color:rgba(174,78,57,.22);
+    color:#8E4030;
+  }
+  .alert.shake{animation:alertIn .35s var(--ease), shake .45s ease .05s;}
+  @keyframes alertIn{from{opacity:0;transform:translateY(-7px);}to{opacity:1;transform:none;}}
+  @keyframes shake{
+    10%,90%{transform:translateX(-2px);}
+    30%,70%{transform:translateX(3px);}
+    50%{transform:translateX(-3px);}
+  }
+
+  /* -------------------- فاصل «أو» -------------------- */
+  .divider{
+    display:flex;
+    align-items:center;
+    gap:14px;
+    margin:20px 0;
+  }
+  .divider::before,
+  .divider::after{
+    content:"";
+    flex:1;
+    height:1px;
+    background:var(--line);
+  }
+  .divider span{
+    font-size:.78rem;
+    font-weight:500;
+    color:var(--muted);
+    letter-spacing:.6px;
+  }
+
+  /* -------------------- زر Google -------------------- */
+  .btn-google{
+    width:100%;
+    height:52px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:11px;
+    border:1.5px solid var(--line);
+    border-radius:13px;
+    background:var(--white);
+    color:var(--ink);
+    font-family:inherit;
+    font-size:.92rem;
+    font-weight:500;
+    cursor:pointer;
+    transition:border-color .2s var(--ease),
+               background .2s var(--ease),
+               box-shadow .2s var(--ease),
+               transform .2s var(--ease);
+  }
+  .btn-google:hover{
+    border-color:var(--line-2);
+    background:var(--paper);
+    transform:translateY(-1px);
+    box-shadow:0 10px 20px -14px rgba(44,53,26,.28);
+  }
+  .btn-google:active{transform:translateY(0);}
+  .btn-google:focus-visible{outline:2px solid var(--gold);outline-offset:3px;}
+  .btn-google svg{
+    width:19px;
+    height:19px;
+    flex:0 0 auto;
+    display:block;
+  }
+
+  /* -------------------- رابط إنشاء حساب -------------------- */
+  .signup{
+    text-align:center;
+    font-size:.87rem;
+    font-weight:400;
+    color:var(--muted);
+    margin-top:22px;
+    padding-top:20px;
+    border-top:1px solid var(--line);
+  }
+  .signup .link{
+    font-weight:700;
+    margin-inline-start:4px;
+  }
+
+  /* -------------------- التذييل -------------------- */
+  .foot{
+    text-align:center;
+    font-size:.775rem;
+    font-weight:400;
+    color:#6A6D5B;
+    line-height:1.9;
+    max-width:500px;
+  }
+  .foot strong{
+    font-weight:700;
+    color:var(--olive-800);
+  }
+  .foot .sep{
+    display:inline-block;
+    width:4px;height:4px;
+    border-radius:50%;
+    background:var(--gold);
+    vertical-align:middle;
+    margin:0 8px;
+    opacity:.7;
+  }
+
+  /* ============================ التجاوب ============================ */
+  @media (max-width:1080px){
+    .auth{grid-template-columns:minmax(330px,40%) 1fr;}
+    .brand{padding:38px 32px 34px;}
+    .card{padding:34px 30px 30px;}
+  }
+
+  @media (max-width:900px){
+    .auth{display:block;min-height:0;}
+
+    .brand{
+      padding:26px 22px 62px;
+      border-radius:0 0 30px 30px;
+    }
+    .brand__inner{gap:16px;}
+    .brand__logo svg{width:46px;height:46px;}
+    .brand__name{font-size:1.05rem;}
+    .brand__sub{font-size:.72rem;}
+    .brand__hero{margin-top:0;padding-top:8px;}
+    .eyebrow{font-size:.68rem;margin-bottom:14px;padding:5px 12px 5px 9px;}
+    .brand__hero h1{font-size:1.45rem;line-height:1.45;margin-bottom:8px;}
+    .brand__hero p{font-size:.85rem;line-height:1.85;}
+
+    .panel{
+      padding:0 16px 34px;
+      margin-top:-38px;
+      position:relative;
+      z-index:5;
+      gap:18px;
+    }
+    .card{
+      padding:28px 22px 26px;
+      border-radius:22px;
+      box-shadow:0 24px 50px -26px rgba(44,53,26,.5);
+    }
+    .card__head h2{font-size:1.4rem;}
+    .card__head p{font-size:.86rem;}
+    .foot{font-size:.72rem;padding:0 8px;}
+  }
+
+  @media (max-width:520px){
+    .roles__grid{grid-template-columns:repeat(2,1fr);gap:9px;}
+    .role__box{padding:13px 6px 11px;}
+    .role__label{font-size:.78rem;}
+    .card__head h2{font-size:1.28rem;}
+    .input{height:51px;font-size:.9rem;}
+    .btn{height:52px;font-size:.93rem;}
+    .btn-google{height:50px;font-size:.88rem;}
+    .row{gap:10px;}
+    .check,.link{font-size:.82rem;}
+    .signup{font-size:.84rem;}
+    .brand{padding:22px 18px 58px;}
+    .brand__hero h1{font-size:1.28rem;}
+  }
+
+  @media (prefers-reduced-motion:reduce){
+    *,*::before,*::after{
+      animation-duration:.001ms !important;
+      animation-iteration-count:1 !important;
+      transition-duration:.001ms !important;
+    }
+  }
+</style>
+</head>
+<body>
+
+<div class="auth">
+
+  <!-- ================= لوحة الهوية المؤسسية ================= -->
+  <aside class="brand">
+    <div class="brand__pattern" aria-hidden="true"></div>
+
+    <div class="brand__inner">
+
+      <div class="brand__logo">
+        <svg viewBox="0 0 64 64" role="img" aria-label="شعار معهد المنارة">
+          <circle cx="32" cy="32" r="30.5" fill="#F7F3E8"/>
+          <circle cx="32" cy="32" r="30.5" fill="none" stroke="#C49A2C" stroke-width="1.4"/>
+          <circle cx="32" cy="32" r="26" fill="none" stroke="#4F5D2F" stroke-width="0.8" opacity="0.28"/>
+          <path d="M25.5 46.5V30.2a6.5 6.5 0 0 1 13 0v16.3"
+                fill="none" stroke="#4F5D2F" stroke-width="2.6" stroke-linecap="round"/>
+          <path d="M21.5 46.5h21" fill="none" stroke="#4F5D2F" stroke-width="2.6" stroke-linecap="round"/>
+          <path d="M21.5 51h21" fill="none" stroke="#4F5D2F" stroke-width="1.6" stroke-linecap="round" opacity="0.55"/>
+          <path d="M32 19.5v4.4" fill="none" stroke="#C49A2C" stroke-width="2.4" stroke-linecap="round"/>
+          <path d="M32 11.4l1.35 2.74 3.02.44-2.19 2.13.52 3.01L32 18.3l-2.7 1.42.52-3.01-2.19-2.13 3.02-.44z"
+                fill="#C49A2C"/>
+        </svg>
+        <div class="brand__names">
+          <span class="brand__name">معهد المنارة</span>
+          <span class="brand__sub">لتخريج الدعاة</span>
+        </div>
+      </div>
+
+      <div class="brand__hero">
+        <span class="eyebrow">منارة العلم والدعوة</span>
+        <h1>علمٌ أصيل، وداعيةٌ <em>مُؤثِّر</em></h1>
+        <p>نُرافقك في رحلتك العلمية والدعوية بمنهجٍ راسخ وإشرافٍ متخصص.</p>
+      </div>
+
+    </div>
+  </aside>
+
+  <!-- ================= نموذج تسجيل الدخول ================= -->
+  <main class="panel">
+
+    <div class="card">
+
+      <header class="card__head">
+        <h2>مرحباً بعودتك</h2>
+        <div class="rule" aria-hidden="true"></div>
+        <p>سجّل دخولك لمتابعة مسيرتك في المعهد.</p>
+      </header>
+
+      <form id="loginForm" novalidate autocomplete="on">
+
+        <!-- اختيار الدور -->
+        <fieldset class="roles">
+          <legend class="roles__legend">اختر صفتك</legend>
+
+          <div class="roles__grid">
+
+            <label class="role">
+              <input type="radio" name="role" value="student" data-label="طالب" checked>
+              <span class="role__box">
+                <span class="role__icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M22 9.5 12 4.5 2 9.5l10 5 10-5z"/>
+                    <path d="M6 11.8V17c0 1.4 2.7 2.6 6 2.6s6-1.2 6-2.6v-5.2"/>
+                  </svg>
+                </span>
+                <span class="role__label">طالب</span>
+                <span class="role__check" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+                </span>
+              </span>
+            </label>
+
+            <label class="role">
+              <input type="radio" name="role" value="teacher" data-label="معلم">
+              <span class="role__box">
+                <span class="role__icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 6.6C10.4 5.1 8 4.2 4 4.2v13.6c4 0 6.4.9 8 2.4 1.6-1.5 4-2.4 8-2.4V4.2c-4 0-6.4.9-8 2.4z"/>
+                    <path d="M12 6.6v13.6"/>
+                  </svg>
+                </span>
+                <span class="role__label">معلم</span>
+                <span class="role__check" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+                </span>
+              </span>
+            </label>
+
+            <label class="role">
+              <input type="radio" name="role" value="supervisor" data-label="مشرف">
+              <span class="role__box">
+                <span class="role__icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 3.2 19 6v5.8c0 4.4-2.9 7.4-7 8.9-4.1-1.5-7-4.5-7-8.9V6l7-2.8z"/>
+                    <path d="M9 11.9l2.1 2.1 4-4"/>
+                  </svg>
+                </span>
+                <span class="role__label">مشرف</span>
+                <span class="role__check" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+                </span>
+              </span>
+            </label>
+
+            <label class="role">
+              <input type="radio" name="role" value="owner" data-label="مالك">
+              <span class="role__box">
+                <span class="role__icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M3 8.4l4.4 3L12 4.6l4.6 6.8 4.4-3-1.6 10.1H4.6L3 8.4z"/>
+                    <path d="M7 20.5h10"/>
+                  </svg>
+                </span>
+                <span class="role__label">مالك</span>
+                <span class="role__check" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+                </span>
+              </span>
+            </label>
+
+          </div>
+        </fieldset>
+
+        <!-- اسم المستخدم -->
+        <div class="field" id="usernameField">
+          <label class="field__label" for="username">البريد الإلكتروني أو اسم المستخدم</label>
+          <div class="field__control">
+            <input class="input" type="text" id="username" name="username"
+                   placeholder="البريد الإلكتروني أو رقم الطالب"
+                   autocomplete="username" spellcheck="false">
+            <span class="field__icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M20 21v-1.8a4.2 4.2 0 0 0-4.2-4.2H8.2A4.2 4.2 0 0 0 4 19.2V21"/>
+                <circle cx="12" cy="7.6" r="4.1"/>
+              </svg>
+            </span>
+          </div>
+          <p class="field__error" id="usernameError" role="alert"></p>
+        </div>
+
+        <!-- كلمة المرور -->
+        <div class="field" id="passwordField">
+          <label class="field__label" for="password">كلمة المرور</label>
+          <div class="field__control">
+            <input class="input" type="password" id="password" name="password"
+                   placeholder="أدخل كلمة المرور"
+                   autocomplete="current-password">
+            <span class="field__icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3.5" y="10.5" width="17" height="10" rx="2.6"/>
+                <path d="M7.5 10.5V7.2a4.5 4.5 0 0 1 9 0v3.3"/>
+              </svg>
+            </span>
+            <button type="button" class="toggle-pass" id="togglePass"
+                    aria-label="إظهار كلمة المرور" aria-pressed="false">
+              <svg id="eyeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M1.8 12S5.6 4.6 12 4.6 22.2 12 22.2 12 18.4 19.4 12 19.4 1.8 12 1.8 12z"/>
+                <circle cx="12" cy="12" r="3.1"/>
+              </svg>
+            </button>
+          </div>
+          <p class="field__error" id="passwordError" role="alert"></p>
+        </div>
+
+        <!-- تذكرني / نسيت كلمة المرور -->
+        <div class="row">
+          <label class="check" for="remember">
+            <input type="checkbox" id="remember" name="remember">
+            <span class="check__box" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+            </span>
+            <span>تذكرني</span>
+          </label>
+
+          <a href="#" class="link" id="forgotLink">نسيت كلمة المرور؟</a>
+        </div>
+
+        <!-- زر الدخول -->
+        <button type="submit" class="btn" id="submitBtn">
+          <span class="spinner" aria-hidden="true"></span>
+          <span class="btn__text">تسجيل الدخول</span>
+          <svg class="btn__arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+               stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M19 12H5"/>
+            <path d="M12 19l-7-7 7-7"/>
+          </svg>
+        </button>
+
+        <!-- التنبيه التجريبي -->
+        <div class="alert" id="alertBox" role="status" aria-live="polite"></div>
+
+        <!-- فاصل أو -->
+        <div class="divider" aria-hidden="true"><span>أو</span></div>
+
+        <!-- المتابعة باستخدام Google -->
+        <button type="button" class="btn-google" id="googleBtn">
+          <svg viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+            <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
+            <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
+            <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
+            <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
+          </svg>
+          <span>المتابعة باستخدام Google</span>
+        </button>
+
+        <!-- إنشاء حساب جديد -->
+        <p class="signup">
+          ليس لديك حساب؟
+          <a href="#" class="link" id="signupLink">إنشاء حساب جديد</a>
+        </p>
+
+      </form>
+    </div>
+
+    <footer class="foot">
+      <strong>معهد المنارة لتخريج الدعاة</strong>
+      <span class="sep" aria-hidden="true"></span>
+      جميع الحقوق محفوظة © <span id="year">2025</span>
+    </footer>
+
+  </main>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ---------------------------------------------------------
+     عناصر الواجهة
+     --------------------------------------------------------- */
+  var form          = document.getElementById('loginForm');
+  var username      = document.getElementById('username');
+  var password      = document.getElementById('password');
+  var usernameField = document.getElementById('usernameField');
+  var passwordField = document.getElementById('passwordField');
+  var usernameError = document.getElementById('usernameError');
+  var passwordError = document.getElementById('passwordError');
+  var togglePass    = document.getElementById('togglePass');
+  var eyeIcon       = document.getElementById('eyeIcon');
+  var submitBtn     = document.getElementById('submitBtn');
+  var alertBox      = document.getElementById('alertBox');
+  var forgotLink    = document.getElementById('forgotLink');
+  var signupLink    = document.getElementById('signupLink');
+  var googleBtn     = document.getElementById('googleBtn');
+  var yearEl        = document.getElementById('year');
+
+  yearEl.textContent = new Date().getFullYear();
+
+  /* ---------------------------------------------------------
+     أيقونات التنبيه
+     --------------------------------------------------------- */
+  var ALERT_ICONS = {
+    ok:  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.2"/><path d="M8.2 12.3l2.6 2.6 5-5.2"/></svg>',
+    err: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.2"/><path d="M12 7.6v5.1"/><path d="M12 16.4h.01"/></svg>'
+  };
+
+  function showAlert(type, message) {
+    alertBox.className = 'alert show alert--' + type;
+    alertBox.innerHTML = ALERT_ICONS[type] + '<span class="alert__text">' + message + '</span>';
+  }
+
+  function hideAlert() {
+    alertBox.className = 'alert';
+    alertBox.innerHTML = '';
+  }
+
+  function shakeAlert() {
+    alertBox.classList.remove('shake');
+    void alertBox.offsetWidth;
+    alertBox.classList.add('shake');
+  }
+
+  /* ---------------------------------------------------------
+     إظهار / إخفاء كلمة المرور
+     --------------------------------------------------------- */
+  var EYE_OPEN =
+    '<path d="M1.8 12S5.6 4.6 12 4.6 22.2 12 22.2 12 18.4 19.4 12 19.4 1.8 12 1.8 12z"/>' +
+    '<circle cx="12" cy="12" r="3.1"/>';
+  var EYE_OFF =
+    '<path d="M17.9 17.9A10 10 0 0 1 12 19.4C5.6 19.4 1.8 12 1.8 12a18.3 18.3 0 0 1 5.1-5.9"/>' +
+    '<path d="M9.9 4.3A9.3 9.3 0 0 1 12 4.6c6.4 0 10.2 7.4 10.2 7.4a18.4 18.4 0 0 1-2.2 3.2"/>' +
+    '<path d="M14.1 14.1a3 3 0 0 1-4.2-4.2"/>' +
+    '<path d="M2 2l20 20"/>';
+
+  togglePass.addEventListener('click', function () {
+    var showing = password.type === 'text';
+    password.type = showing ? 'password' : 'text';
+    eyeIcon.innerHTML = showing ? EYE_OPEN : EYE_OFF;
+    togglePass.setAttribute('aria-label', showing ? 'إظهار كلمة المرور' : 'إخفاء كلمة المرور');
+    togglePass.setAttribute('aria-pressed', showing ? 'false' : 'true');
+    password.focus({ preventScroll: true });
+  });
+
+  /* ---------------------------------------------------------
+     التحقق من الحقول
+     --------------------------------------------------------- */
+  function setError(fieldEl, errorEl, inputEl, message) {
+    fieldEl.classList.add('has-error');
+    errorEl.textContent = message;
+    inputEl.setAttribute('aria-invalid', 'true');
+  }
+
+  function clearError(fieldEl, errorEl, inputEl) {
+    fieldEl.classList.remove('has-error');
+    errorEl.textContent = '';
+    inputEl.removeAttribute('aria-invalid');
+  }
+
+  username.addEventListener('input', function () {
+    clearError(usernameField, usernameError, username);
+  });
+  password.addEventListener('input', function () {
+    clearError(passwordField, passwordError, password);
+  });
+
+  var EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+  function validate() {
+    var valid = true;
+    var userValue = username.value.trim();
+
+    if (!userValue) {
+      setError(usernameField, usernameError, username, 'الرجاء إدخال البريد الإلكتروني أو اسم المستخدم.');
+      valid = false;
+    } else if (userValue.indexOf('@') !== -1 && !EMAIL_RE.test(userValue)) {
+      setError(usernameField, usernameError, username, 'صيغة البريد الإلكتروني غير صحيحة.');
+      valid = false;
+    } else {
+      clearError(usernameField, usernameError, username);
+    }
+
+    if (!password.value) {
+      setError(passwordField, passwordError, password, 'الرجاء إدخال كلمة المرور.');
+      valid = false;
+    } else if (password.value.length < 6) {
+      setError(passwordField, passwordError, password, 'كلمة المرور يجب ألا تقل عن ٦ أحرف.');
+      valid = false;
+    } else {
+      clearError(passwordField, passwordError, password);
+    }
+
+    return valid;
+  }
+
+  /* ---------------------------------------------------------
+     تلميحات الدور المختار
+     --------------------------------------------------------- */
+  var ROLE_PLACEHOLDERS = {
+    student:    'البريد الإلكتروني أو رقم الطالب',
+    teacher:    'البريد الإلكتروني للمعلم',
+    supervisor: 'البريد الإلكتروني للمشرف',
+    owner:      'البريد الإلكتروني للمالك'
+  };
+
+  var roleInputs = form.querySelectorAll('input[name="role"]');
+
+  Array.prototype.forEach.call(roleInputs, function (input) {
+    input.addEventListener('change', function () {
+      if (input.checked) {
+        username.placeholder = ROLE_PLACEHOLDERS[input.value] || 'البريد الإلكتروني أو اسم المستخدم';
+        hideAlert();
+      }
+    });
+  });
+
+  /* ---------------------------------------------------------
+     إرسال النموذج
+     --------------------------------------------------------- */
+  form.addEventListener('submit', function (event) {
+    event.preventDefault();
+    hideAlert();
+
+    if (!validate()) {
+      showAlert('err', 'يرجى تصحيح الحقول المظلّلة للمتابعة.');
+      shakeAlert();
+      var firstInvalid = form.querySelector('.field.has-error .input');
+      if (firstInvalid) firstInvalid.focus({ preventScroll: false });
+      return;
+    }
+
+    var checkedRole = form.querySelector('input[name="role"]:checked');
+    var roleLabel = checkedRole ? checkedRole.dataset.label : 'مستخدم';
+
+    submitBtn.classList.add('is-loading');
+    submitBtn.disabled = true;
+
+    window.setTimeout(function () {
+      submitBtn.classList.remove('is-loading');
+      submitBtn.disabled = false;
+      showAlert('ok', 'تم التحقق من البيانات بنجاح — الصفة: ' + roleLabel + '. (معاينة تجريبية)');
+    }, 1150);
+  });
+
+  /* ---------------------------------------------------------
+     روابط وأزرار تجريبية
+     --------------------------------------------------------- */
+  forgotLink.addEventListener('click', function (event) {
+    event.preventDefault();
+    showAlert('ok', 'سيتم إرسال رابط استعادة كلمة المرور إلى بريدك. (إجراء تجريبي)');
+  });
+
+  signupLink.addEventListener('click', function (event) {
+    event.preventDefault();
+    showAlert('ok', 'سيتم توجيهك إلى صفحة إنشاء حساب جديد. (إجراء تجريبي)');
+  });
+
+  googleBtn.addEventListener('click', function () {
+    showAlert('ok', 'سيتم فتح نافذة الدخول عبر حساب Google. (إجراء تجريبي)');
+  });
+
+})();
+</script>
+
+</body>
+</html>
