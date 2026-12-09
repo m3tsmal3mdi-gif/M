@@ -1,5 +1,12 @@
 import { useState } from "react";
-import { ActivityIndicator, Pressable, StyleSheet, View } from "react-native";
+import {
+  ActivityIndicator,
+  Image,
+  Pressable,
+  StyleSheet,
+  View,
+  type ImageSourcePropType,
+} from "react-native";
 
 import {
   borderWidth,
@@ -10,6 +17,7 @@ import {
   lineHeight,
   opacity,
   radius,
+  size,
   space,
 } from "../theme/tokens";
 import { AppText } from "./AppText";
@@ -26,6 +34,8 @@ export interface ButtonProps {
   disabled?: boolean;
   /** Shows a progress indicator and blocks presses while an operation runs. */
   busy?: boolean;
+  /** A mark shown before the label, such as a provider's logo. Hidden from screen readers. */
+  icon?: ImageSourcePropType;
   /** Extra description read by screen readers after the label. */
   accessibilityHint?: string;
   testID?: string;
@@ -41,6 +51,7 @@ export function Button({
   variant = "primary",
   disabled = false,
   busy = false,
+  icon,
   accessibilityHint,
   testID,
 }: ButtonProps) {
@@ -82,7 +93,16 @@ export function Button({
             accessibilityElementsHidden
             importantForAccessibility="no-hide-descendants"
           />
-        ) : null}
+        ) : icon === undefined ? null : (
+          <Image
+            source={icon}
+            style={styles.icon}
+            aria-hidden
+            accessibilityElementsHidden
+            importantForAccessibility="no-hide-descendants"
+            testID={testID === undefined ? undefined : `${testID}-icon`}
+          />
+        )}
         <AppText style={[styles.label, isPrimary ? styles.primaryLabel : styles.secondaryLabel]}>
           {label}
         </AppText>
@@ -112,6 +132,7 @@ const styles = StyleSheet.create({
   },
   inactive: { opacity: opacity.disabled },
   content: { flexDirection: "row", alignItems: "center", gap: space.sm },
+  icon: { width: size.icon, height: size.icon },
   label: { fontFamily: fontFamily.medium, fontSize: fontSize.md, lineHeight: lineHeight.md },
   primaryLabel: { color: colors.onPrimary },
   secondaryLabel: { color: colors.primary },
