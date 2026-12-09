@@ -3,7 +3,10 @@ import type { AuditAction, AuditOutcome, Prisma, Role } from "@prisma/client";
 
 import { PrismaService } from "../database/prisma.service";
 
-/** Stable reason codes of failed operations, written to the audit log. */
+/**
+ * Stable reason codes written to the audit log: why an operation failed, or why the system
+ * performed one with no actor.
+ */
 export const AuditReason = {
   InvalidGoogleToken: "INVALID_GOOGLE_TOKEN",
   GoogleSignInNotConfigured: "GOOGLE_SIGN_IN_NOT_CONFIGURED",
@@ -12,6 +15,8 @@ export const AuditReason = {
   UntrustedOrigin: "UNTRUSTED_ORIGIN",
   LastOwner: "LAST_OWNER",
   UserNotFound: "USER_NOT_FOUND",
+  /** The owner role granted at startup to INITIAL_OWNER_EMAIL because no owner existed (D-020). */
+  InitialOwner: "INITIAL_OWNER",
 } as const;
 export type AuditReason = (typeof AuditReason)[keyof typeof AuditReason];
 

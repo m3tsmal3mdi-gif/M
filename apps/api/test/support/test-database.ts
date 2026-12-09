@@ -62,8 +62,8 @@ export interface SeededUser {
 }
 
 /**
- * Registers a user directly in the database, as the institute would. There is no seeding
- * mechanism in the application until the owner decides Q-14.
+ * Registers a user directly in the database, as the institute would. The application itself
+ * only seeds the initial owner (INITIAL_OWNER_EMAIL, D-020).
  */
 export async function seedUser(
   prisma: PrismaClient,
