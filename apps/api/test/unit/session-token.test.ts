@@ -21,6 +21,7 @@ const config = (nodeEnv: AppConfig["nodeEnv"]): AppConfig => ({
   logLevel: "error",
   googleClientIds: [],
   trustProxyHops: 0,
+  initialOwnerEmail: null,
 });
 
 const request = (headers: Record<string, string>, method = "GET") =>

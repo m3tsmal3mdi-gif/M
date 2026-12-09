@@ -48,4 +48,17 @@ describe("server startup", () => {
     assert.match(stderr, /DATABASE_URL:/);
     assert.ok(!stderr.includes("TopSecret"));
   });
+
+  it("stops with a clear message when INITIAL_OWNER_EMAIL is not a valid email", async () => {
+    const { code, stderr } = await runMain({
+      NODE_ENV: "production",
+      CORS_ORIGINS: "http://localhost:8081",
+      DATABASE_URL: "postgresql://user:pass@localhost:5432/db",
+      INITIAL_OWNER_EMAIL: "office-at-example.org",
+    });
+    assert.equal(code, 1);
+    assert.match(stderr, /متغيرات البيئة ناقصة أو غير صالحة/);
+    assert.match(stderr, /INITIAL_OWNER_EMAIL: يجب أن يكون بريداً إلكترونياً صحيحاً/);
+    assert.ok(!stderr.includes("office-at-example.org"));
+  });
 });
