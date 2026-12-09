@@ -1,5 +1,14 @@
+import { createRequire } from "node:module";
+import { join } from "node:path";
+
 import { createConfig } from "@almanarah/config/eslint";
 import { defineConfig } from "eslint/config";
+
+// apps/client: eslint-plugin-react-hooks is a dependency of the client workspace, so it is
+// resolved from there rather than added to the root package.json.
+const reactHooks = createRequire(join(import.meta.dirname, "apps/client/package.json"))(
+  "eslint-plugin-react-hooks",
+);
 
 export default defineConfig(
   createConfig({ tsconfigRootDir: import.meta.dirname }),
@@ -32,6 +41,15 @@ export default defineConfig(
       // Nest declares option and DTO shapes as classes (NestApplicationContextOptions,
       // ValidationError, OpenAPI response classes) that are meant to be filled with plain objects.
       "@typescript-eslint/no-unsafe-class-instance-assignment": "off",
+    },
+  },
+  {
+    // apps/client (Expo, React): the rules of hooks (T01-07).
+    files: ["apps/client/**/*.{ts,tsx}"],
+    plugins: { "react-hooks": reactHooks },
+    rules: {
+      "react-hooks/rules-of-hooks": "error",
+      "react-hooks/exhaustive-deps": "error",
     },
   },
   {
