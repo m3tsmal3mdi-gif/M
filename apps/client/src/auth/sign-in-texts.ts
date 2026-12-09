@@ -6,11 +6,13 @@
  */
 export const signInTexts = {
   brand: {
-    /**
-     * Placeholder until the supervisor approves the two headings above the paragraph (D-024).
-     * The manager asked for the institute's name alone in their place for now.
-     */
-    heading: "معهد المنارة لتخريج الدعاة",
+    /** From the approved design file: the institute's name beside the logo, on two lines. */
+    name: "معهد المنارة",
+    nameSub: "لتخريج الدعاة",
+    /** Approved by the supervisor, sent by the manager: the small heading above the main one. */
+    eyebrow: "محضنٌ لإعداد الدعاة",
+    /** Approved by the supervisor, sent by the manager: the main heading. */
+    heading: "نُعِدّ الداعية علماً وعملاً وسلوكاً",
     /** Approved as is (D-024). */
     paragraph: "نُرافقك في رحلتك العلمية والدعوية بمنهجٍ راسخ وإشرافٍ متخصص.",
     logoLabel: "شعار معهد المنارة",

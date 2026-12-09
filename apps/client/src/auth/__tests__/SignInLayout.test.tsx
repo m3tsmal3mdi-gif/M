@@ -41,9 +41,15 @@ describe("SignInLayout", () => {
     reduceMotion(false);
   });
 
-  it("shows the identity panel with the logo, the heading and the approved paragraph", async () => {
+  it("shows the identity panel: logo, name, the approved headings and paragraph", async () => {
     await renderLayout();
-    expect(screen.getByRole("heading", { name: signInTexts.brand.heading })).toBeOnTheScreen();
+    // The two headings approved by the supervisor, sent by the manager.
+    expect(screen.getByText("محضنٌ لإعداد الدعاة")).toBeOnTheScreen();
+    expect(
+      screen.getByRole("heading", { name: "نُعِدّ الداعية علماً وعملاً وسلوكاً" }),
+    ).toBeOnTheScreen();
+    expect(screen.getByText(signInTexts.brand.name)).toBeOnTheScreen();
+    expect(screen.getByText(signInTexts.brand.nameSub)).toBeOnTheScreen();
     expect(
       screen.getByText("نُرافقك في رحلتك العلمية والدعوية بمنهجٍ راسخ وإشرافٍ متخصص."),
     ).toBeOnTheScreen();

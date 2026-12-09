@@ -71,19 +71,33 @@ function BrandPanel({ deviceClass, topInset }: { deviceClass: DeviceClass; topIn
         resizeMode="repeat"
         style={styles.pattern}
         testID="sign-in-pattern"
-        // Decorative: the institute's name is written out in the heading.
+        // Decorative: the institute's name is written out beside the logo.
         aria-hidden
         accessibilityElementsHidden
         importantForAccessibility="no-hide-descendants"
       />
-      <Image
-        source={logo}
-        style={styles.logo}
-        role="img"
-        alt={signInTexts.brand.logoLabel}
-        accessibilityLabel={signInTexts.brand.logoLabel}
-      />
+      <View style={styles.identity}>
+        <Image
+          source={logo}
+          style={styles.logo}
+          role="img"
+          alt={signInTexts.brand.logoLabel}
+          accessibilityLabel={signInTexts.brand.logoLabel}
+        />
+        <View>
+          <AppText style={styles.name}>{signInTexts.brand.name}</AppText>
+          <AppText variant="label" style={styles.nameSub}>
+            {signInTexts.brand.nameSub}
+          </AppText>
+        </View>
+      </View>
       <View style={styles.hero}>
+        <View style={styles.eyebrow} testID="sign-in-eyebrow">
+          <View style={styles.eyebrowDot} aria-hidden />
+          <AppText variant="label" style={styles.eyebrowText}>
+            {signInTexts.brand.eyebrow}
+          </AppText>
+        </View>
         <AppText variant="title" style={[styles.heroHeading, heroHeadingByDevice[deviceClass]]}>
           {signInTexts.brand.heading}
         </AppText>
@@ -176,7 +190,34 @@ const styles = StyleSheet.create({
     borderWidth: borderWidth.thin,
     borderColor: colors.accent,
   },
-  hero: { gap: space.md },
+  identity: { flexDirection: "row", alignItems: "center", gap: space.md },
+  name: {
+    fontFamily: fontFamily.bold,
+    fontSize: fontSize.lg,
+    lineHeight: lineHeight.lg,
+    color: colors.onPrimary,
+  },
+  nameSub: { color: colors.onPrimary },
+  hero: { gap: space.md, alignItems: "flex-start" },
+  // A solid olive pill: the pattern never runs under its small text.
+  eyebrow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: space.sm,
+    paddingVertical: space.xs,
+    paddingHorizontal: space.md,
+    borderRadius: radius.full,
+    borderWidth: borderWidth.thin,
+    borderColor: colors.accent,
+    backgroundColor: colors.primary,
+  },
+  eyebrowDot: {
+    width: space.sm,
+    height: space.sm,
+    borderRadius: radius.full,
+    backgroundColor: colors.accent,
+  },
+  eyebrowText: { color: colors.onPrimary },
   heroHeading: { color: colors.onPrimary },
   heroParagraph: {
     color: colors.onPrimary,
