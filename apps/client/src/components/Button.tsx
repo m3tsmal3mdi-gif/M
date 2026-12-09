@@ -1,8 +1,17 @@
 import { useState } from "react";
 import { ActivityIndicator, Pressable, StyleSheet, View } from "react-native";
 
-import { colors, fontFamily, fontSize, lineHeight, radius, space } from "../theme/tokens";
-import { borderWidth, focusRing, opacity } from "../theme/interim";
+import {
+  borderWidth,
+  colors,
+  focusRing,
+  fontFamily,
+  fontSize,
+  lineHeight,
+  opacity,
+  radius,
+  space,
+} from "../theme/tokens";
 import { AppText } from "./AppText";
 
 export type ButtonVariant = "primary" | "secondary";
