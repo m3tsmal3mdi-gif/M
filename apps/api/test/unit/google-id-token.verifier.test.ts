@@ -1,13 +1,20 @@
 import assert from "node:assert/strict";
 import { before, describe, it } from "node:test";
 
-import { createLocalJWKSet, decodeProtectedHeader, type JWTVerifyGetKey } from "jose";
+import { createLocalJWKSet, decodeProtectedHeader, errors, type JWTVerifyGetKey } from "jose";
 
 import type { AppConfig } from "../../src/config/app-config";
 import {
+  createGoogleSigningKeys,
   GoogleIdTokenVerifier,
+  GoogleKeysUnavailableError,
   InvalidGoogleTokenError,
 } from "../../src/identity/google-id-token.verifier";
+import {
+  KEY_SERVER_FAILURES,
+  startFakeKeyServer,
+  UNREACHABLE_KEYS_URL,
+} from "../support/fake-key-server";
 import { FakeGoogle, OTHER_CLIENT_ID, TEST_CLIENT_ID } from "../support/google-fake";
 
 const config: AppConfig = {
@@ -17,6 +24,7 @@ const config: AppConfig = {
   corsOrigins: ["http://localhost:8081"],
   logLevel: "error",
   googleClientIds: [TEST_CLIENT_ID],
+  trustProxyHops: 0,
 };
 
 describe("GoogleIdTokenVerifier (simulated keys, no connection to Google)", () => {
@@ -86,5 +94,63 @@ describe("GoogleIdTokenVerifier (simulated keys, no connection to Google)", () =
       new GoogleIdTokenVerifier({ ...config, googleClientIds: [] }, google.keys).isConfigured,
       false,
     );
+  });
+
+  describe("when Google's keys cannot be obtained (an outage, not a bad token)", () => {
+    /** The real remote key set, as in production, with a short timeout for the tests. */
+    const remoteVerifier = (url: string) =>
+      new GoogleIdTokenVerifier(config, createGoogleSigningKeys(url, 300));
+
+    for (const [name, handler] of KEY_SERVER_FAILURES) {
+      it(`reports an outage when the key address ${name}`, async () => {
+        const server = await startFakeKeyServer(handler);
+        try {
+          await assert.rejects(
+            remoteVerifier(server.url).verify(await google.sign()),
+            GoogleKeysUnavailableError,
+          );
+        } finally {
+          await server.close();
+        }
+      });
+    }
+
+    it("reports an outage when the key address is unreachable", async () => {
+      await assert.rejects(
+        remoteVerifier(UNREACHABLE_KEYS_URL).verify(await google.sign()),
+        GoogleKeysUnavailableError,
+      );
+    });
+
+    it("reports an outage for any failure of the key lookup itself", async () => {
+      for (const failure of [
+        new TypeError("fetch failed"),
+        new errors.JWKSTimeout(),
+        new errors.JWKSInvalid(),
+        new errors.JOSEError("Expected 200 OK from the JSON Web Key Set HTTP response"),
+      ]) {
+        const failing: JWTVerifyGetKey = () => Promise.reject(failure);
+        await assert.rejects(
+          new GoogleIdTokenVerifier(config, failing).verify(await google.sign()),
+          GoogleKeysUnavailableError,
+          failure.name,
+        );
+      }
+    });
+
+    it("still rejects a forged token as invalid when the keys are served", async () => {
+      const server = await startFakeKeyServer((_request, response) => {
+        response.writeHead(200, { "content-type": "application/json" });
+        response.end(JSON.stringify(google.jwks));
+      });
+      try {
+        const verifier = remoteVerifier(server.url);
+        await assert.rejects(verifier.verify(await google.forge()), InvalidGoogleTokenError);
+        const identity = await verifier.verify(await google.sign({ sub: "42" }));
+        assert.equal(identity.subject, "42");
+      } finally {
+        await server.close();
+      }
+    });
   });
 });

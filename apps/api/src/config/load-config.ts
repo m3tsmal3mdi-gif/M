@@ -50,6 +50,7 @@ export function loadConfig(env: Environment): AppConfig {
   const corsOrigins = parseCorsOrigins(required("CORS_ORIGINS"), problems);
   const logLevel = parseLogLevel(read("LOG_LEVEL"), problems);
   const googleClientIds = parseGoogleClientIds(read("GOOGLE_CLIENT_IDS"), problems);
+  const trustProxyHops = parseTrustProxyHops(read("TRUST_PROXY_HOPS"), problems);
 
   if (
     problems.length > 0 ||
@@ -60,7 +61,15 @@ export function loadConfig(env: Environment): AppConfig {
     throw new ConfigValidationError(problems);
   }
 
-  return { nodeEnv, port, databaseUrl, corsOrigins, logLevel, googleClientIds };
+  return {
+    nodeEnv,
+    port,
+    databaseUrl,
+    corsOrigins,
+    logLevel,
+    googleClientIds,
+    trustProxyHops,
+  };
 }
 
 function parseNodeEnv(value: string | undefined, problems: string[]): NodeEnvironment | undefined {
@@ -117,6 +126,23 @@ function parseCorsOrigins(
     return undefined;
   }
   return origins;
+}
+
+/** More hops than this is surely a mistake: no deployment of the server has that many proxies. */
+const MAX_TRUST_PROXY_HOPS = 10;
+
+function parseTrustProxyHops(value: string | undefined, problems: string[]): number {
+  if (value === undefined) {
+    return 0;
+  }
+  const hops = Number(value);
+  if (!/^\d+$/.test(value) || hops > MAX_TRUST_PROXY_HOPS) {
+    problems.push(
+      `TRUST_PROXY_HOPS: يجب أن يكون عدداً صحيحاً بين 0 و${String(MAX_TRUST_PROXY_HOPS)}.`,
+    );
+    return 0;
+  }
+  return hops;
 }
 
 function parseLogLevel(value: string | undefined, problems: string[]): LogLevel {

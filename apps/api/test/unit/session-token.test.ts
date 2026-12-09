@@ -20,6 +20,7 @@ const config = (nodeEnv: AppConfig["nodeEnv"]): AppConfig => ({
   corsOrigins: ["https://app.example.org"],
   logLevel: "error",
   googleClientIds: [],
+  trustProxyHops: 0,
 });
 
 const request = (headers: Record<string, string>, method = "GET") =>

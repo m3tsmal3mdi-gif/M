@@ -1,5 +1,6 @@
 import { type INestApplication, VersioningType } from "@nestjs/common";
 import { DocumentBuilder, SwaggerModule } from "@nestjs/swagger";
+import type { Application } from "express";
 import helmet from "helmet";
 
 import { AllExceptionsFilter } from "./common/errors/all-exceptions.filter";
@@ -16,6 +17,10 @@ export const DOCS_PATH = `v${API_VERSION}/docs`;
  * exercise exactly what runs in production.
  */
 export function configureApp(app: INestApplication, config: AppConfig): void {
+  // How many proxies stand between the visitor and the server (README, «عنوان الزائر»). With 0,
+  // X-Forwarded-For is ignored and request.ip is the address of the connection itself.
+  (app.getHttpAdapter().getInstance() as Application).set("trust proxy", config.trustProxyHops);
+
   app.use(assignRequestId);
   app.use(logRequests);
   app.use(helmet());

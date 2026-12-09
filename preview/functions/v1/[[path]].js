@@ -23,6 +23,17 @@ export async function onRequest({ request, env }) {
   headers.set("X-Forwarded-Host", incoming.host);
   headers.set("X-Forwarded-Proto", incoming.protocol.replace(":", ""));
 
+  // The visitor's address, for the API's per-address limits (apps/api/README.md, «عنوان الزائر»).
+  // Forwarding headers sent by the visitor are dropped, so no one can claim another address; the
+  // address comes only from CF-Connecting-IP, which Cloudflare sets itself on every request.
+  for (const name of ["X-Forwarded-For", "X-Real-IP", "Forwarded", "True-Client-IP"]) {
+    headers.delete(name);
+  }
+  const visitor = request.headers.get("CF-Connecting-IP");
+  if (visitor !== null && /^[0-9A-Fa-f:.]{2,45}$/.test(visitor)) {
+    headers.set("X-Forwarded-For", visitor);
+  }
+
   // Method, body, cookies and other headers pass through unchanged; redirects are returned to
   // the browser as they are, and Set-Cookie headers come back on the preview domain.
   return fetch(target, {
