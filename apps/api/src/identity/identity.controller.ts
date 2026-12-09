@@ -8,6 +8,7 @@ import {
   Post,
   Req,
   Res,
+  UseGuards,
 } from "@nestjs/common";
 import {
   ApiCookieAuth,
@@ -18,6 +19,7 @@ import {
   ApiOperation,
   ApiServiceUnavailableResponse,
   ApiTags,
+  ApiTooManyRequestsResponse,
   ApiUnauthorizedResponse,
 } from "@nestjs/swagger";
 import type { Request, Response } from "express";
@@ -33,6 +35,7 @@ import { AuditReason, AuditService } from "../audit/audit.service";
 import { SessionView, SignInInput, SignInResult } from "./identity.dto";
 import { IdentityService } from "./identity.service";
 import { Public } from "./public.decorator";
+import { SignInRateLimitGuard } from "./sign-in-rate-limit.guard";
 import { CurrentSession } from "./request-session";
 import {
   isAllowedOrigin,
@@ -53,6 +56,7 @@ export class IdentityController {
 
   @Post("sign-in")
   @Public()
+  @UseGuards(SignInRateLimitGuard)
   @HttpCode(HttpStatus.OK)
   @ApiOperation({
     summary: "الدخول بحساب Google إلى إحدى الواجهات الأربع",
@@ -64,6 +68,10 @@ export class IdentityController {
   @ApiForbiddenResponse({
     type: ApiErrorResponse,
     description: "الحساب غير مسجل في المعهد، أو لا يملك الدور المختار",
+  })
+  @ApiTooManyRequestsResponse({
+    type: ApiErrorResponse,
+    description: "محاولات دخول كثيرة من العنوان نفسه. الترويسة Retry-After تذكر الثواني الباقية",
   })
   @ApiServiceUnavailableResponse({
     type: ApiErrorResponse,

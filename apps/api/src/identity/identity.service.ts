@@ -9,6 +9,7 @@ import { PrismaService } from "../database/prisma.service";
 import {
   type GoogleIdentity,
   GoogleIdTokenVerifier,
+  GoogleKeysUnavailableError,
   InvalidGoogleTokenError,
 } from "./google-id-token.verifier";
 import { type AuthenticatedSession, SessionService } from "./session.service";
@@ -79,10 +80,14 @@ export class IdentityService {
           "تعذر التحقق من حساب Google. أعد المحاولة.",
         );
       }
+      if (!(error instanceof GoogleKeysUnavailableError)) {
+        throw error;
+      }
+      // Google is down or unreachable: the user should retry later, not sign in again (503).
       this.logger.error({
         message: "Google signing keys unavailable",
         requestId,
-        error: error instanceof Error ? error.message : String(error),
+        error: describeCause(error.cause),
       });
       throw new ApiException(
         HttpStatus.SERVICE_UNAVAILABLE,
@@ -191,4 +196,8 @@ export class IdentityService {
       ? null
       : { id: linked.user.id, roles: linked.user.roles.map(({ role }) => role) };
   }
+}
+
+function describeCause(cause: unknown): string {
+  return cause instanceof Error ? `${cause.name}: ${cause.message}` : String(cause);
 }

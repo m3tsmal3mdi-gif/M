@@ -19,6 +19,12 @@ export interface AppConfig {
    * answers that it is not configured yet.
    */
   readonly googleClientIds: readonly string[];
+  /**
+   * Number of reverse proxies in front of the server whose X-Forwarded-For entries are trusted
+   * to find the visitor's address (Express "trust proxy"). 0 trusts none: the address is that of
+   * the connection itself.
+   */
+  readonly trustProxyHops: number;
 }
 
 /** Injection token for {@link AppConfig}. */
