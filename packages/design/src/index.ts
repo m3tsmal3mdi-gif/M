@@ -2,6 +2,7 @@
  * رموز التصميم لمعهد المنارة: المصدر الوحيد لقيم الهوية البصرية (المادة 22 من الدستور).
  *
  * الأسماء المصدَّرة ملزمة بـ«عقد الرموز» في بطاقة المهمة T01-03، ولا تتغير إلا عبر المدير.
+ * وأضافت المهمة T01-07 المجموعات `borderWidth` و`focusRing` و`opacity` بقيمها المؤقتة السابقة نفسها.
  * الألوان الثلاثة المعتمدة من المادة 17 (D-009)، وكل لون آخر مشتق منها بقاعدة مذكورة بجانبه.
  * قواعد الاشتقاق يعيد حسابها الاختبار `test/tokens.test.ts`، فلا تُغيَّر قيمة هنا دون قاعدتها.
  */
@@ -60,6 +61,18 @@ export interface DesignTokens {
   readonly breakpoints: {
     readonly tablet: number;
     readonly desktop: number;
+  };
+  readonly borderWidth: {
+    readonly thin: number;
+  };
+  readonly focusRing: {
+    readonly width: number;
+    readonly offset: number;
+  };
+  readonly opacity: {
+    readonly pressed: number;
+    readonly disabled: number;
+    readonly backdrop: number;
   };
 }
 
@@ -191,3 +204,27 @@ export const breakpoints = Object.freeze({
   tablet: 768,
   desktop: 1024,
 } as const satisfies DesignTokens["breakpoints"]);
+
+/** سُمك الحدود بالبكسل. */
+export const borderWidth = Object.freeze({
+  /** حدود الحقول والأزرار والأقسام. */
+  thin: 1,
+} as const satisfies DesignTokens["borderWidth"]);
+
+/** إطار التركيز بلوحة المفاتيح بالبكسل، ولونه `colors.focus`. */
+export const focusRing = Object.freeze({
+  /** سُمك الإطار. */
+  width: 2,
+  /** المسافة بين العنصر وإطاره. */
+  offset: 2,
+} as const satisfies DesignTokens["focusRing"]);
+
+/** درجات الشفافية، بين 0 و1. */
+export const opacity = Object.freeze({
+  /** أثر الضغط على الزر أثناء الضغط. */
+  pressed: 0.85,
+  /** العنصر المعطَّل أو المنشغل. تُعلَن الحالة أيضاً، فلا تُبيَّن بالشفافية وحدها (المادة 23). */
+  disabled: 0.5,
+  /** الغطاء المعتم خلف النافذة السفلية، ولونه `colors.text`. */
+  backdrop: 0.4,
+} as const satisfies DesignTokens["opacity"]);

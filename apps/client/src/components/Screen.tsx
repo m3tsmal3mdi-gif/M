@@ -1,5 +1,5 @@
-import type { ReactNode } from "react";
-import { ActivityIndicator, ScrollView, StyleSheet, View } from "react-native";
+import { useEffect, type ReactNode } from "react";
+import { ActivityIndicator, Platform, ScrollView, StyleSheet, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { useDeviceClass, type DeviceClass } from "../theme/layout";
@@ -73,9 +73,14 @@ export function Screen({
   children,
 }: ScreenProps) {
   const deviceClass = useDeviceClass();
+  useWebPageBackground();
   return (
     <SafeAreaView style={styles.safeArea} edges={["top", "bottom", "left", "right"]}>
-      <ScrollView contentContainerStyle={[styles.scroll, scrollByDevice[deviceClass]]}>
+      <ScrollView
+        testID="screen-scroll"
+        style={styles.scrollView}
+        contentContainerStyle={[styles.scroll, scrollByDevice[deviceClass]]}
+      >
         <View style={[styles.page, pageByDevice[deviceClass]]}>
           <AppText variant="title">{title}</AppText>
           {status === "ready" ? (
@@ -92,6 +97,21 @@ export function Screen({
       </ScrollView>
     </SafeAreaView>
   );
+}
+
+/**
+ * On the web the screen is drawn inside the page's own html and body, which are white by default.
+ * Safari on iPad can still move the page itself (rubber-band scrolling, the toolbar collapsing),
+ * and then whatever lies outside the app's root shows through, white, below the last card.
+ * Painting html and body in the background colour keeps the background continuous to the end.
+ * The colour comes from the tokens, so public/index.html does not repeat it (article 22).
+ */
+function useWebPageBackground() {
+  useEffect(() => {
+    if (Platform.OS !== "web" || typeof document === "undefined") return;
+    document.documentElement.style.backgroundColor = colors.background;
+    document.body.style.backgroundColor = colors.background;
+  }, []);
 }
 
 interface StatePanelProps {
@@ -138,6 +158,8 @@ function StatePanel({ status, title, message, action }: StatePanelProps) {
 
 const styles = StyleSheet.create({
   safeArea: { flex: 1, backgroundColor: colors.background },
+  // The scroll view paints the background itself too, so it never depends on what lies behind it.
+  scrollView: { flex: 1, backgroundColor: colors.background },
   scroll: { flexGrow: 1 },
   page: { width: "100%", alignSelf: "center", gap: space.lg },
   panel: {

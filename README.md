@@ -98,6 +98,8 @@ pnpm install --frozen-lockfile
 
 بعدها تُنشر الواجهة وحدها بعد كل دمج في `main` ونجاح الفحص الآلي (`.github/workflows/preview.yml`). وللتحقق من وصولها إلى الخادم افتح رابط الواجهة مضافاً إليه `/v1/health`.
 
+**4. زر الدخول بحساب Google في المعاينة:** في تبويب **Variables** نفسه أضف المتغير `GOOGLE_WEB_CLIENT_ID`، وقيمته معرّف عميل الويب من Google Cloud (ينتهي بـ `.apps.googleusercontent.com`، وليس سرّاً). يُقرأ عند بناء الواجهة، فيظهر أثره بعد النشر التالي (أو بتشغيل **Preview** يدوياً كما في الخطوة 3). وما دام غائباً يبقى الزر معطلاً. ويلزم في إعدادات العميل نفسه في Google Cloud أن يكون رابط الواجهة `https://almanarah-preview.pages.dev` ضمن **Authorized JavaScript origins** و**Authorized redirect URIs**، وأن يكون المعرّف نفسه ضمن `GOOGLE_CLIENT_IDS` في Render.
+
 ## التقنيات المعتمدة
 
 TypeScript في كل الأجزاء: تطبيق واحد بتقنية Expo تُبنى منه نسخة الويب وتطبيقا iOS وAndroid (التطبيقات انعكاس للموقع)، وNestJS للخادم الخلفي، وPostgreSQL لقاعدة البيانات، وREST للواجهات البرمجية. الخط Tajawal. المصدر: الدستور، الباب الثالث والملحق الثاني.

@@ -1,5 +1,6 @@
 import { fireEvent, render, screen } from "@testing-library/react-native";
 
+import { colors } from "../../theme/tokens";
 import { AppText } from "../AppText";
 import { Screen, defaultStateTitles, screenStatuses, type ScreenStatus } from "../Screen";
 
@@ -31,6 +32,15 @@ describe("Screen", () => {
     for (const status of nonReady) {
       expect(screen.queryByTestId(`screen-state-${status}`)).not.toBeOnTheScreen();
     }
+  });
+
+  it("paints the background on the scrolling area itself, so it reaches the end of the content", async () => {
+    await render(
+      <Screen title="عنوان">
+        <AppText>محتوى</AppText>
+      </Screen>,
+    );
+    expect(screen.getByTestId("screen-scroll")).toHaveStyle({ backgroundColor: colors.background });
   });
 
   it.each(nonReady)("renders the %s state as text instead of the content", async (status) => {
