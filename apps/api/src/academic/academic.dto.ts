@@ -5,7 +5,6 @@ import {
   ArrayUnique,
   IsArray,
   IsNotEmpty,
-  IsOptional,
   IsString,
   IsUUID,
   MaxLength,
@@ -42,7 +41,8 @@ function NameField(required: boolean): PropertyDecorator {
     );
     Transform(trim)(target, key);
     if (!required) {
-      IsOptional()(target, key);
+      // Absent is allowed, null is not: IsOptional would let null through to a NOT NULL column.
+      ValidateIf((_object, value) => value !== undefined)(target, key);
     }
     IsString()(target, key);
     IsNotEmpty()(target, key);
@@ -71,7 +71,8 @@ function IdField(description: string, required = true): PropertyDecorator {
       ? ApiProperty({ format: "uuid", description })
       : ApiPropertyOptional({ format: "uuid", description }))(target, key);
     if (!required) {
-      IsOptional()(target, key);
+      // Absent is allowed, null is not: IsOptional would let null through to a NOT NULL column.
+      ValidateIf((_object, value) => value !== undefined)(target, key);
     }
     IsUUID()(target, key);
   };

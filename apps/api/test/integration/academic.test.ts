@@ -519,6 +519,7 @@ describe("academic structure: plan, add, edit, delete, reorder", () => {
       { name: "س", note: "x".repeat(2001) },
       { name: "س", unknown: true },
       { name: "س", id: "not-a-uuid" },
+      { name: "س", id: null },
     ]) {
       const response = await call("POST", "stages", body);
       assert.equal(response.status, 400, JSON.stringify(body).slice(0, 60));
@@ -536,6 +537,11 @@ describe("academic structure: plan, add, edit, delete, reorder", () => {
       400,
     );
     assert.equal((await call("PATCH", `stages/not-a-uuid`, { name: "س" })).status, 400);
+    // null is not "absent": it is refused, not passed to a NOT NULL column (500).
+    const stage = await create("stages");
+    const nullName = await call("PATCH", `stages/${stage.id}`, { name: null });
+    assert.equal(nullName.status, 400);
+    assert.equal(((await nullName.json()) as ErrorBody).error.code, "VALIDATION_FAILED");
 
     const missing = await call("POST", "years", { stageId: randomUUID(), name: "س" });
     assert.equal(missing.status, 404);
