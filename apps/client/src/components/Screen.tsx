@@ -106,7 +106,7 @@ export function Screen({
  * Painting html and body in the background colour keeps the background continuous to the end.
  * The colour comes from the tokens, so public/index.html does not repeat it (article 22).
  */
-function useWebPageBackground() {
+export function useWebPageBackground() {
   useEffect(() => {
     if (Platform.OS !== "web" || typeof document === "undefined") return;
     document.documentElement.style.backgroundColor = colors.background;
@@ -114,14 +114,18 @@ function useWebPageBackground() {
   }, []);
 }
 
-interface StatePanelProps {
+export interface StatePanelProps {
   status: Exclude<ScreenStatus, "ready">;
   title: string;
   message: string | undefined;
   action: ScreenAction | undefined;
 }
 
-function StatePanel({ status, title, message, action }: StatePanelProps) {
+/**
+ * A non-ready state of article 29. Rendered by `Screen`, and by screens with their own layout,
+ * such as sign-in, so that the states look and are announced the same everywhere.
+ */
+export function StatePanel({ status, title, message, action }: StatePanelProps) {
   const urgent = status === "error" || status === "offline" || status === "forbidden";
   return (
     <View
