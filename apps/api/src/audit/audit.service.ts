@@ -17,12 +17,18 @@ export const AuditReason = {
   UserNotFound: "USER_NOT_FOUND",
   /** The owner role granted at startup to INITIAL_OWNER_EMAIL because no owner existed (D-020). */
   InitialOwner: "INITIAL_OWNER",
+  /** Academic structure (T02-01). */
+  NotFound: "NOT_FOUND",
+  HasDependents: "HAS_DEPENDENTS",
+  AlreadyOffered: "ALREADY_OFFERED",
+  StaleOrder: "STALE_ORDER",
 } as const;
 export type AuditReason = (typeof AuditReason)[keyof typeof AuditReason];
 
 /**
  * One audit entry: who did what, with which outcome (article 54). It must never carry tokens,
- * emails or any other personal data: only user ids, a role, stable codes and the request id.
+ * emails or any other personal data: only user and record ids, a role, stable codes and the
+ * request id.
  */
 export interface AuditEntry {
   readonly action: AuditAction;
@@ -33,6 +39,9 @@ export interface AuditEntry {
   readonly reason?: AuditReason | null;
   readonly route?: string | null;
   readonly requestId?: string | null;
+  /** Kind of record changed, such as "academic_stage" (academic operations). */
+  readonly entityType?: string | null;
+  readonly entityId?: string | null;
 }
 
 /** A Prisma client or an open transaction, so entries can be written atomically with a change. */

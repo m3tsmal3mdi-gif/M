@@ -1,5 +1,6 @@
 import { type DynamicModule, Module } from "@nestjs/common";
 
+import { AcademicModule } from "./academic/academic.module";
 import { AccessModule } from "./access/access.module";
 import { AuditModule } from "./audit/audit.module";
 import type { AppConfig } from "./config/app-config";
@@ -25,6 +26,7 @@ export class AppModule {
         IdentityModule,
         // Registers the global authentication and roles guards.
         AccessModule,
+        AcademicModule,
       ],
     };
   }
