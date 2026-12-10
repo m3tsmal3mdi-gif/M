@@ -1,0 +1,45 @@
+import { roles, type Role } from "../auth/roles";
+import { portalTexts } from "./portal-texts";
+
+/**
+ * The portal's navigation, defined once for every interface (T01-12). Each item names the
+ * interfaces that show it. A page that is not built yet shows «لا توجد بيانات» (article 33).
+ *
+ * - home: every interface.
+ * - plan: every interface. Its page is filled by T02-02.
+ * - users: the owner only (D-017). Its page is filled by T01-11.
+ */
+export interface NavItem {
+  key: "home" | "plan" | "users";
+  label: string;
+  /** Path under /portal/<role>; empty for the interface's home page. */
+  segment: "" | "plan" | "users";
+  roles: readonly Role[];
+}
+
+export const navItems: readonly NavItem[] = [
+  { key: "home", label: portalTexts.nav.home, segment: "", roles },
+  { key: "plan", label: portalTexts.nav.plan, segment: "plan", roles },
+  { key: "users", label: portalTexts.nav.users, segment: "users", roles: ["owner"] },
+];
+
+/** The items shown in one interface, in order. */
+export function navItemsFor(role: Role): NavItem[] {
+  return navItems.filter((item) => item.roles.includes(role));
+}
+
+/** The address of an item in one interface, e.g. /portal/owner/users. */
+export function hrefOf(role: Role, item: Pick<NavItem, "segment">): string {
+  return item.segment === "" ? `/portal/${role}` : `/portal/${role}/${item.segment}`;
+}
+
+/**
+ * The item whose page is open, from the current path (/portal/<role>/<segment>), or null when the
+ * path is not one of the navigation's pages.
+ */
+export function itemAt(pathname: string): NavItem | null {
+  const parts = pathname.split("/").filter((part) => part !== "");
+  if (parts[0] !== "portal" || parts.length < 2 || parts.length > 3) return null;
+  const segment = parts[2] ?? "";
+  return navItems.find((item) => item.segment === segment) ?? null;
+}
