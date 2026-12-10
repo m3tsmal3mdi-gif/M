@@ -57,7 +57,8 @@ const contract = {
   focusRing: ["width", "offset"],
   opacity: ["pressed", "disabled", "backdrop", "ornament"],
   // Added by T01-10: the approved sign-in design (D-024).
-  size: ["icon", "logo", "brandPanel", "form"],
+  // T01-12 added headerLogo and sideNav to size: the portal shell.
+  size: ["icon", "headerLogo", "logo", "sideNav", "brandPanel", "form"],
   motion: ["enterDuration"],
 } as const;
 
