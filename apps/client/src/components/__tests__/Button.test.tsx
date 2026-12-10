@@ -32,4 +32,13 @@ describe("Button", () => {
     await fireEvent.press(button);
     expect(onPress).not.toHaveBeenCalled();
   });
+
+  it("shows an icon before the label, hidden from screen readers, keeping the label as name", async () => {
+    await render(
+      <Button label="الدخول" onPress={jest.fn()} icon={{ uri: "mark.png" }} testID="sign-in" />,
+    );
+    expect(screen.getByRole("button", { name: "الدخول" })).toBeOnTheScreen();
+    expect(screen.queryByTestId("sign-in-icon")).toBeNull();
+    expect(screen.getByTestId("sign-in-icon", { includeHiddenElements: true })).toBeTruthy();
+  });
 });

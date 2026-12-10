@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react-native";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react-native";
 
 import { ApiError, NetworkError } from "../api";
 import type { GoogleResult } from "../google";
@@ -108,6 +108,29 @@ describe("SignInScreen", () => {
     ).toBeOnTheScreen();
     await fireEvent.press(screen.getByRole("button", { name: "اختيار واجهة أخرى" }));
     expect(await screen.findByTestId("role-choice")).toBeOnTheScreen();
+  });
+
+  it("keeps the unregistered-account message word for word, inside the sign-in card", async () => {
+    // The message the server sends today (apps/api/src/identity/identity.service.ts).
+    const unregistered = "هذا الحساب غير مسجل في المعهد. تواصل مع إدارة المعهد.";
+    await renderSignedOut();
+    mockGoogleRequest.mockResolvedValueOnce({ type: "success", idToken: "t" });
+    mockApiRequest.mockRejectedValueOnce(new ApiError(403, "FORBIDDEN", unregistered));
+    await chooseAndSignIn("الطالب");
+    const card = await screen.findByTestId("sign-in-card");
+    expect(within(card).getByTestId("screen-state-forbidden")).toBeOnTheScreen();
+    expect(within(card).getByText(unregistered)).toBeOnTheScreen();
+  });
+
+  it("shows the approved design: the card heading, the interfaces and the Google mark", async () => {
+    await renderSignedOut();
+    expect(screen.getByRole("heading", { name: "مرحباً بعودتك" })).toBeOnTheScreen();
+    expect(screen.getByText("اختر واجهتك")).toBeOnTheScreen();
+    expect(
+      screen.getByTestId("google-sign-in-icon", { includeHiddenElements: true }),
+    ).toBeOnTheScreen();
+    // Google only (D-010): no e-mail, password, sign-up or password-reset entries.
+    expect(screen.queryByText(/كلمة المرور|إنشاء حساب|البريد الإلكتروني/)).toBeNull();
   });
 
   it("shows the offline state when the server cannot be reached", async () => {

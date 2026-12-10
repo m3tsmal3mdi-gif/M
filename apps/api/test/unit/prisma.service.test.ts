@@ -15,6 +15,7 @@ describe("PrismaService", () => {
       logLevel: "error",
       googleClientIds: [],
       trustProxyHops: 0,
+      initialOwnerEmail: null,
     });
     // PrismaClient exposes its methods through a proxy, so the method is replaced directly.
     let disconnects = 0;

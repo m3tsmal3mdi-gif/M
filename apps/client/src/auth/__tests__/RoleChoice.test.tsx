@@ -25,4 +25,14 @@ describe("RoleChoice", () => {
     await fireEvent.press(screen.getByRole("radio", { name: "الطالب" }));
     expect(onChange).toHaveBeenCalledWith("student");
   });
+
+  it("marks only the chosen interface with a check mark, not by colour alone", async () => {
+    await render(<RoleChoice value="owner" onChange={jest.fn()} />);
+    expect(screen.getByTestId("role-owner-check", { includeHiddenElements: true })).toBeTruthy();
+    for (const role of ["supervisor", "teacher", "student"]) {
+      expect(
+        screen.queryByTestId(`role-${role}-check`, { includeHiddenElements: true }),
+      ).toBeNull();
+    }
+  });
 });
