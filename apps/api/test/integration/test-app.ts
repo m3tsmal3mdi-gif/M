@@ -148,6 +148,7 @@ export async function startTestApp(
     logLevel: "error",
     googleClientIds: [TEST_CLIENT_ID],
     trustProxyHops: 0,
+    initialOwnerEmail: null,
     ...overrides,
   };
   const moduleRef = await Test.createTestingModule({

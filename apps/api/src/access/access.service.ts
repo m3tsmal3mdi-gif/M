@@ -5,13 +5,8 @@ import { AuditReason, AuditService } from "../audit/audit.service";
 import { ApiException } from "../common/errors/api-error";
 import { ErrorCode } from "../common/errors/error-codes";
 import { PrismaService } from "../database/prisma.service";
+import { lockRoleChanges } from "./role-change-lock";
 import { ROLES } from "./roles";
-
-/**
- * Key of the PostgreSQL advisory lock that serialises role changes, so two owners revoking each
- * other at the same moment cannot leave the system without an owner.
- */
-const ROLE_CHANGE_LOCK = 0x5_10_05;
 
 export interface RoleChange {
   readonly actorUserId: string;
@@ -131,10 +126,6 @@ export class AccessService {
 }
 
 type Tx = Prisma.TransactionClient;
-
-async function lockRoleChanges(tx: Tx): Promise<void> {
-  await tx.$executeRaw`SELECT pg_advisory_xact_lock(${ROLE_CHANGE_LOCK})`;
-}
 
 async function userExists(tx: Tx, userId: string): Promise<boolean> {
   return (await tx.user.count({ where: { id: userId } })) > 0;

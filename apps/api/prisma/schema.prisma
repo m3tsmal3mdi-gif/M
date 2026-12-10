@@ -61,7 +61,8 @@ model UserRole {
   userId      String   @map("user_id") @db.Uuid
   user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   role        Role
-  /// The owner who granted it. Kept as a plain id so the record survives that user's removal.
+  /// The owner who granted it; null for the initial owner (D-020). Kept as a plain id so the
+  /// record survives that user's removal.
   grantedById String?  @map("granted_by_id") @db.Uuid
   grantedAt   DateTime @default(now()) @map("granted_at")
 
@@ -96,13 +97,15 @@ model AuditEvent {
   occurredAt   DateTime     @default(now()) @map("occurred_at")
   action       AuditAction
   outcome      AuditOutcome
-  /// Who performed the operation; null when the caller could not be identified.
+  /// Who performed the operation; null when the caller could not be identified, or when the system
+  /// acted on its own (the initial owner, D-020).
   actorUserId  String?      @map("actor_user_id") @db.Uuid
   /// The user the operation applied to (role grants and revocations).
   targetUserId String?      @map("target_user_id") @db.Uuid
   /// The role concerned: chosen at sign-in, granted, revoked, or held when access was denied.
   role         Role?
-  /// Stable reason code of a failure, such as ROLE_NOT_HELD.
+  /// Stable reason code of a failure, such as ROLE_NOT_HELD, or of an operation without an actor,
+  /// such as INITIAL_OWNER.
   reason       String?
   /// Route pattern of a denied request, such as "DELETE /v1/access/users/:userId/roles/:role".
   route        String?
