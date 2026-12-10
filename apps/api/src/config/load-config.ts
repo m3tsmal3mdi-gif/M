@@ -1,3 +1,5 @@
+import { isEmail } from "class-validator";
+
 import {
   type AppConfig,
   LOG_LEVELS,
@@ -51,6 +53,7 @@ export function loadConfig(env: Environment): AppConfig {
   const logLevel = parseLogLevel(read("LOG_LEVEL"), problems);
   const googleClientIds = parseGoogleClientIds(read("GOOGLE_CLIENT_IDS"), problems);
   const trustProxyHops = parseTrustProxyHops(read("TRUST_PROXY_HOPS"), problems);
+  const initialOwnerEmail = parseInitialOwnerEmail(read("INITIAL_OWNER_EMAIL"), problems);
 
   if (
     problems.length > 0 ||
@@ -69,6 +72,7 @@ export function loadConfig(env: Environment): AppConfig {
     logLevel,
     googleClientIds,
     trustProxyHops,
+    initialOwnerEmail,
   };
 }
 
@@ -143,6 +147,21 @@ function parseTrustProxyHops(value: string | undefined, problems: string[]): num
     return 0;
   }
   return hops;
+}
+
+/** Longest email address accepted, as for role grants (RFC 5321 path limit). */
+const MAX_EMAIL_LENGTH = 254;
+
+function parseInitialOwnerEmail(value: string | undefined, problems: string[]): string | null {
+  if (value === undefined) {
+    return null;
+  }
+  // Validated like the email of a role grant (GrantRoleInput), and stored lower-cased like it.
+  if (value.length > MAX_EMAIL_LENGTH || !isEmail(value)) {
+    problems.push("INITIAL_OWNER_EMAIL: يجب أن يكون بريداً إلكترونياً صحيحاً، مثل name@example.org.");
+    return null;
+  }
+  return value.toLowerCase();
 }
 
 function parseLogLevel(value: string | undefined, problems: string[]): LogLevel {

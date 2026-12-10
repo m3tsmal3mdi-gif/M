@@ -31,6 +31,7 @@ describe("loadConfig", () => {
       logLevel: "debug",
       googleClientIds: [],
       trustProxyHops: 0,
+      initialOwnerEmail: null,
     });
   });
 
@@ -124,5 +125,38 @@ describe("loadConfig", () => {
         hops,
       );
     }
+  });
+
+  it("reads INITIAL_OWNER_EMAIL as an optional, lower-cased email", () => {
+    assert.equal(loadConfig(valid).initialOwnerEmail, null);
+    assert.equal(loadConfig({ ...valid, INITIAL_OWNER_EMAIL: " " }).initialOwnerEmail, null);
+    assert.equal(
+      loadConfig({ ...valid, INITIAL_OWNER_EMAIL: " Office@Example.ORG " }).initialOwnerEmail,
+      "office@example.org",
+    );
+  });
+
+  it("rejects an INITIAL_OWNER_EMAIL that is not an email", () => {
+    for (const email of [
+      "not-an-email",
+      "office@",
+      "@example.org",
+      "office@example",
+      "a@example.org, b@example.org",
+      `${"a".repeat(250)}@example.org`,
+    ]) {
+      const problems = problemsOf({ ...valid, INITIAL_OWNER_EMAIL: email });
+      assert.deepEqual(
+        problems.map((problem) => problem.split(":")[0]),
+        ["INITIAL_OWNER_EMAIL"],
+        email,
+      );
+    }
+  });
+
+  it("never echoes the value of an invalid INITIAL_OWNER_EMAIL", () => {
+    const value = "private-owner-address";
+    const problems = problemsOf({ ...valid, INITIAL_OWNER_EMAIL: value });
+    assert.ok(!problems.join("\n").includes(value));
   });
 });

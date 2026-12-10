@@ -3,7 +3,10 @@ import type { AuditAction, AuditOutcome, Prisma, Role } from "@prisma/client";
 
 import { PrismaService } from "../database/prisma.service";
 
-/** Stable reason codes of failed operations, written to the audit log. */
+/**
+ * Stable reason codes written to the audit log: why an operation failed, or why the system
+ * performed one with no actor.
+ */
 export const AuditReason = {
   InvalidGoogleToken: "INVALID_GOOGLE_TOKEN",
   GoogleSignInNotConfigured: "GOOGLE_SIGN_IN_NOT_CONFIGURED",
@@ -12,12 +15,20 @@ export const AuditReason = {
   UntrustedOrigin: "UNTRUSTED_ORIGIN",
   LastOwner: "LAST_OWNER",
   UserNotFound: "USER_NOT_FOUND",
+  /** The owner role granted at startup to INITIAL_OWNER_EMAIL because no owner existed (D-020). */
+  InitialOwner: "INITIAL_OWNER",
+  /** Academic structure (T02-01). */
+  NotFound: "NOT_FOUND",
+  HasDependents: "HAS_DEPENDENTS",
+  AlreadyOffered: "ALREADY_OFFERED",
+  StaleOrder: "STALE_ORDER",
 } as const;
 export type AuditReason = (typeof AuditReason)[keyof typeof AuditReason];
 
 /**
  * One audit entry: who did what, with which outcome (article 54). It must never carry tokens,
- * emails or any other personal data: only user ids, a role, stable codes and the request id.
+ * emails or any other personal data: only user and record ids, a role, stable codes and the
+ * request id.
  */
 export interface AuditEntry {
   readonly action: AuditAction;
@@ -28,6 +39,9 @@ export interface AuditEntry {
   readonly reason?: AuditReason | null;
   readonly route?: string | null;
   readonly requestId?: string | null;
+  /** Kind of record changed, such as "academic_stage" (academic operations). */
+  readonly entityType?: string | null;
+  readonly entityId?: string | null;
 }
 
 /** A Prisma client or an open transaction, so entries can be written atomically with a change. */
