@@ -49,6 +49,7 @@ describe("GoogleIdTokenVerifier (simulated keys, no connection to Google)", () =
     assert.deepEqual(await verifier.verify(token), {
       subject: "1234",
       verifiedEmail: "name@example.org",
+      name: null,
     });
   });
 

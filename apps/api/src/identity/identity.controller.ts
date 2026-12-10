@@ -105,6 +105,7 @@ export class IdentityController {
       role: signedIn.role,
       roles: [...signedIn.roles],
       expiresAt: signedIn.expiresAt.toISOString(),
+      ...(signedIn.name === null ? {} : { name: signedIn.name }),
     };
 
     if (input.platform === "web") {
@@ -125,12 +126,14 @@ export class IdentityController {
   @ApiOperation({ summary: "الجلسة الحالية: المستخدم والواجهة التي دخل إليها" })
   @ApiOkResponse({ type: SessionView })
   @ApiUnauthorizedResponse({ type: ApiErrorResponse, description: "لا جلسة، أو انتهت" })
-  current(@CurrentSession() session: AuthenticatedSession): SessionView {
+  async current(@CurrentSession() session: AuthenticatedSession): Promise<SessionView> {
+    const name = await this.identity.nameOf(session.userId);
     return {
       userId: session.userId,
       role: session.role,
       roles: [...session.roles],
       expiresAt: session.expiresAt.toISOString(),
+      ...(name === null ? {} : { name }),
     };
   }
 
