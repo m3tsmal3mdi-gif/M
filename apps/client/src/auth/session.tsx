@@ -22,6 +22,11 @@ interface SessionContextValue {
   /** Exchanges a Google ID token for a session in the chosen interface. Throws on refusal. */
   signIn: (idToken: string, role: Role) => Promise<Session>;
   signOut: () => Promise<void>;
+  /**
+   * Session token of the iOS and Android apps, for the API calls of signed-in screens. Always
+   * null on the web, where the HttpOnly cookie carries the session.
+   */
+  token: string | null;
 }
 
 const SessionContext = createContext<SessionContextValue | null>(null);
@@ -84,7 +89,9 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   }, [token]);
 
   return (
-    <SessionContext.Provider value={{ state, signIn, signOut }}>{children}</SessionContext.Provider>
+    <SessionContext.Provider value={{ state, signIn, signOut, token }}>
+      {children}
+    </SessionContext.Provider>
   );
 }
 
