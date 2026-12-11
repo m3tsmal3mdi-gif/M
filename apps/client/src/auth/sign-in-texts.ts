@@ -42,6 +42,19 @@ export const signInTexts = {
     chooseAnother: "اختيار واجهة أخرى",
     retry: "المحاولة مرة أخرى",
   },
+  /** Student sign-in with email and password (D-027); each text is from the approved design file. */
+  password: {
+    email: "البريد الإلكتروني",
+    emailPlaceholder: "name@example.com",
+    password: "كلمة المرور",
+    passwordPlaceholder: "أدخل كلمة المرور",
+    submit: "تسجيل الدخول",
+    or: "أو",
+    noAccount: "ليس لديك حساب؟",
+    register: "إنشاء حساب جديد",
+    /** Not in the design file: shown when a field is left empty. */
+    missing: "اكتب البريد الإلكتروني وكلمة المرور.",
+  },
   devPreview: "صفحة معاينة المكونات (للتطوير)",
   footer: {
     /** From the approved design file. */

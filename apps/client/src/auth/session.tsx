@@ -30,6 +30,8 @@ interface SessionContextValue {
   state: SessionState;
   /** Exchanges a Google ID token for a session in the chosen interface. Throws on refusal. */
   signIn: (idToken: string, role: Role) => Promise<Session>;
+  /** Email and password, for students who registered that way (D-027). Throws on refusal. */
+  signInWithPassword: (email: string, password: string, role: Role) => Promise<Session>;
   signOut: () => Promise<void>;
   /** Asks the API for the current session again, after a failed check. */
   recheck: () => void;
@@ -115,11 +117,8 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     setAttempt((value) => value + 1);
   }, []);
 
-  const signIn = useCallback(async (idToken: string, role: Role) => {
-    const result = await apiRequest<{ session?: unknown; token?: unknown } | undefined>(
-      "/v1/identity/sign-in",
-      { method: "POST", body: { idToken, role, platform } },
-    );
+  /** Stores the session the API issued after a sign-in, Google or password alike. */
+  const accept = useCallback(async (result: { session?: unknown; token?: unknown } | undefined) => {
     const session = requireSession(result?.session);
     const issued = result?.token;
     if (issued !== undefined && (typeof issued !== "string" || issued === "")) {
@@ -132,6 +131,28 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     setState({ status: "signed-in", session });
     return session;
   }, []);
+
+  const signIn = useCallback(
+    async (idToken: string, role: Role) =>
+      accept(
+        await apiRequest<{ session?: unknown; token?: unknown } | undefined>(
+          "/v1/identity/sign-in",
+          { method: "POST", body: { idToken, role, platform } },
+        ),
+      ),
+    [accept],
+  );
+
+  const signInWithPassword = useCallback(
+    async (email: string, password: string, role: Role) =>
+      accept(
+        await apiRequest<{ session?: unknown; token?: unknown } | undefined>(
+          "/v1/identity/sign-in/password",
+          { method: "POST", body: { email, password, role, platform } },
+        ),
+      ),
+    [accept],
+  );
 
   const signOut = useCallback(async () => {
     try {
@@ -153,7 +174,9 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   const get = useCallback(<T,>(path: string) => request<T>(path), [request]);
 
   return (
-    <SessionContext.Provider value={{ state, signIn, signOut, recheck, request, get }}>
+    <SessionContext.Provider
+      value={{ state, signIn, signInWithPassword, signOut, recheck, request, get }}
+    >
       {children}
     </SessionContext.Provider>
   );
