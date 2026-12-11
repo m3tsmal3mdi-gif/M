@@ -15,6 +15,7 @@ import { ProfileDetails } from "../portal/ProfileDetails";
 import { portalTexts } from "../portal/portal-texts";
 import { EmptyRow } from "../student/EmptyRow";
 import { Icon } from "../student/icons";
+import { fetchMyScope, type Scope } from "../supervision/supervision-api";
 import { fetchMyCourses } from "../teaching/teaching-api";
 import { useDeviceClass } from "../theme/layout";
 import {
@@ -41,12 +42,21 @@ export function RoleHome({ role }: { role: Exclude<Role, "student"> }) {
   const { session } = usePortal();
   const { state } = usePlan();
   const myCourses = useMyCourseCount(role === "teacher");
+  const myScope = useMyScope(role === "supervisor");
   const router = useRouter();
   const [open, setOpen] = useState<Section | null>(null);
   const wide = useDeviceClass() !== "phone";
   const home = roleHomes[role];
   const welcome = portalTexts.home.welcome;
-  const plan = state.status === "ready" ? state.plan : null;
+  // A supervisor's counts cover their scope only (D-031); «—» until it is known.
+  const plan =
+    state.status !== "ready"
+      ? null
+      : role === "supervisor"
+        ? myScope === null
+          ? null
+          : planWithin(state.plan, myScope)
+        : state.plan;
 
   const openSection = (section: Section) => {
     if (section.target === null || section.target === "profile") {
@@ -135,6 +145,84 @@ function useMyCourseCount(enabled: boolean): number | null {
     };
   }, [enabled, request]);
   return count;
+}
+
+/** The signed-in supervisor's scope; null until known or on failure. */
+function useMyScope(enabled: boolean): Scope[] | null {
+  const { request } = useSession();
+  const [scope, setScope] = useState<Scope[] | null>(null);
+  useEffect(() => {
+    if (!enabled) return;
+    let active = true;
+    fetchMyScope(request).then(
+      (answer) => {
+        if (active) setScope(answer);
+      },
+      () => {
+        if (active) setScope(null);
+      },
+    );
+    return () => {
+      active = false;
+    };
+  }, [enabled, request]);
+  return scope;
+}
+
+/**
+ * The part of the plan a supervisor's scope covers (D-031): the terms of their stages and years,
+ * and the subjects offered in them or belonging to their departments. Terms where a subject of
+ * their departments is offered count too.
+ */
+export function planWithin(plan: Plan, scope: readonly Scope[]): Plan {
+  const ids = (kind: Scope["kind"]) =>
+    new Set(scope.filter((item) => item.kind === kind).map((item) => item.targetId));
+  const [stages, years, departments] = [ids("stage"), ids("year"), ids("department")];
+  const departmentOf = new Map(
+    plan.departments.flatMap((department) =>
+      department.subjects.map((subject) => [subject.id, department.id] as const),
+    ),
+  );
+  const inDepartment = (subjectId: string) => departments.has(departmentOf.get(subjectId) ?? "");
+  const keptStages = plan.stages
+    .map((stage) => ({
+      ...stage,
+      years: stage.years
+        .map((year) => {
+          const whole = stages.has(stage.id) || years.has(year.id);
+          return {
+            ...year,
+            terms: year.terms
+              .map((term) => ({
+                ...term,
+                offerings: term.offerings.filter(
+                  (offering) => whole || inDepartment(offering.subjectId),
+                ),
+              }))
+              .filter((term) => whole || term.offerings.length > 0),
+          };
+        })
+        .filter((year) => year.terms.length > 0 || stages.has(stage.id) || years.has(year.id)),
+    }))
+    .filter((stage) => stage.years.length > 0 || stages.has(stage.id));
+  const offered = new Set(
+    keptStages.flatMap((stage) =>
+      stage.years.flatMap((year) =>
+        year.terms.flatMap((term) => term.offerings.map((offering) => offering.subjectId)),
+      ),
+    ),
+  );
+  return {
+    stages: keptStages,
+    departments: plan.departments
+      .map((department) => ({
+        ...department,
+        subjects: department.subjects.filter(
+          (subject) => departments.has(department.id) || offered.has(subject.id),
+        ),
+      }))
+      .filter((department) => department.subjects.length > 0),
+  };
 }
 
 /** A count from the data entered in the system, or «—» when the system does not hold it. */

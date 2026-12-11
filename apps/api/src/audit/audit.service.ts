@@ -29,6 +29,8 @@ export const AuditReason = {
   RegistrationRejected: "REGISTRATION_REJECTED",
   AlreadyRegistered: "ALREADY_REGISTERED",
   AlreadyDecided: "ALREADY_DECIDED",
+  /** A supervisor acted outside the stages, years or departments of their scope (D-031). */
+  OutOfScope: "OUT_OF_SCOPE",
 } as const;
 export type AuditReason = (typeof AuditReason)[keyof typeof AuditReason];
 

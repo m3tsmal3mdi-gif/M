@@ -38,6 +38,13 @@ export class AssignmentsView {
 
   @ApiProperty({ type: [TeacherView], description: "كل من يملك دور المعلم" })
   readonly teachers!: TeacherView[];
+
+  @ApiProperty({
+    type: [String],
+    nullable: true,
+    description: "المواد المطروحة التي يعمل عليها المشرف (نطاقه)، وnull للمالك",
+  })
+  readonly offeringIds!: string[] | null;
 }
 
 export class MyOfferingView {

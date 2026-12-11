@@ -4,6 +4,8 @@ import type { Requester } from "../users/users-api";
 export interface TeachingOverview {
   assignments: { offeringId: string; teacherId: string }[];
   teachers: Teacher[];
+  /** The offerings a supervisor works on (their scope, D-031); null for the owner. */
+  offeringIds: string[] | null;
 }
 
 export interface Teacher {

@@ -35,6 +35,8 @@ export const portalTexts = {
     /** P04-02 (D-030): assigning subjects to teachers, and the teacher's own subjects. */
     teaching: "إسناد المقررات",
     courses: "مقرراتي",
+    /** P04-03 (D-031): the supervisors' scopes, for the owner. */
+    supervision: "نطاقات الإشراف",
   },
   home: {
     /** From the approved design file (docs/design/login-reference/, D-025). */
