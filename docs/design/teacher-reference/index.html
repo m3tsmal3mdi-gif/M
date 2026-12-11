@@ -1,0 +1,1227 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>لوحة تحكم المدرس – معهد المنارة</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --olive:#4F5D2F;
+  --olive-2:#5F6F3B;
+  --olive-dark:#3A4722;
+  --olive-light:#E8ECDD;
+  --gold:#C49A2C;
+  --gold-2:#D9B84A;
+  --gold-light:#F5EDD4;
+  --ivory:#F7F3E8;
+  --white:#fff;
+  --text:#2B3320;
+  --text-2:#6E7566;
+  --text-3:#969C8E;
+  --border:#E7E2D2;
+  --border-2:#EFEBDE;
+  --shadow-sm:0 1px 2px rgba(40,50,20,.05);
+  --shadow:0 4px 16px rgba(40,50,20,.06);
+  --shadow-md:0 8px 28px rgba(40,50,20,.08);
+  --shadow-lg:0 16px 40px rgba(40,50,20,.12);
+  --radius:16px;
+  --sidebar-w:280px;
+}
+
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  font-family:'Tajawal',system-ui,-apple-system,sans-serif;
+  background:var(--ivory);
+  color:var(--text);
+  min-height:100vh;
+  line-height:1.6;
+  -webkit-font-smoothing:antialiased;
+}
+
+/* === SIDEBAR === */
+.sidebar{
+  position:fixed;
+  top:0;right:0;bottom:0;
+  width:var(--sidebar-w);
+  background:linear-gradient(180deg,#3F4C25 0%, #4F5D2F 60%, #46532A 100%);
+  color:#E8ECDD;
+  padding:22px 18px;
+  overflow-y:auto;
+  z-index:100;
+  transition:transform .35s ease;
+  display:flex;flex-direction:column;
+}
+.sidebar::-webkit-scrollbar{width:5px}
+.sidebar::-webkit-scrollbar-thumb{background:rgba(255,255,255,.15);border-radius:10px}
+
+.brand{
+  display:flex;align-items:center;gap:12px;
+  padding:6px 8px 22px;
+  border-bottom:1px solid rgba(255,255,255,.1);
+  margin-bottom:22px;
+}
+.brand-logo{
+  width:46px;height:46px;flex-shrink:0;
+  border-radius:12px;
+  background:linear-gradient(135deg,var(--gold) 0%, #A67F1C 100%);
+  display:grid;place-items:center;
+  box-shadow:0 4px 14px rgba(196,154,44,.4);
+  position:relative;overflow:hidden;
+}
+.brand-logo::after{
+  content:"";position:absolute;inset:0;
+  background:radial-gradient(circle at 30% 20%, rgba(255,255,255,.35), transparent 55%);
+}
+.brand-text h3{font-size:16px;font-weight:800;color:#fff;letter-spacing:.2px}
+.brand-text p{font-size:11px;color:rgba(232,236,221,.65);font-weight:400;margin-top:1px}
+
+.nav-section{margin-bottom:18px}
+.nav-label{
+  font-size:11px;letter-spacing:1.5px;text-transform:uppercase;
+  color:rgba(232,236,221,.45);padding:0 12px 10px;font-weight:500;
+}
+.nav-list{list-style:none;display:flex;flex-direction:column;gap:4px}
+.nav-item{
+  display:flex;align-items:center;gap:12px;
+  padding:11px 14px;border-radius:10px;
+  color:rgba(232,236,221,.82);
+  font-size:14px;font-weight:500;
+  cursor:pointer;
+  transition:all .2s ease;
+  position:relative;
+  text-decoration:none;
+}
+.nav-item svg{width:19px;height:19px;flex-shrink:0;opacity:.85;transition:.2s}
+.nav-item:hover{background:rgba(255,255,255,.07);color:#fff}
+.nav-item:hover svg{opacity:1}
+.nav-item.active{
+  background:linear-gradient(90deg, rgba(196,154,44,.22), rgba(196,154,44,.08));
+  color:#fff;
+  font-weight:600;
+}
+.nav-item.active::before{
+  content:"";position:absolute;right:0;top:20%;bottom:20%;
+  width:3px;background:var(--gold);border-radius:3px;
+}
+.nav-item.active svg{opacity:1;color:var(--gold-2)}
+
+.sidebar-footer{
+  margin-top:auto;padding-top:18px;
+  border-top:1px solid rgba(255,255,255,.1);
+}
+.logout-btn{
+  display:flex;align-items:center;gap:12px;
+  padding:11px 14px;border-radius:10px;
+  color:rgba(232,236,221,.75);
+  font-size:14px;font-weight:500;
+  cursor:pointer;transition:.2s;
+  background:transparent;border:none;width:100%;text-align:right;
+  font-family:inherit;
+}
+.logout-btn:hover{background:rgba(220,80,80,.15);color:#FFB4B4}
+.logout-btn svg{width:19px;height:19px}
+
+/* === MAIN === */
+.main{
+  margin-right:var(--sidebar-w);
+  min-height:100vh;
+  padding:22px 28px 40px;
+  transition:margin .35s ease;
+}
+
+/* === TOPBAR === */
+.topbar{
+  display:flex;align-items:center;justify-content:space-between;
+  gap:20px;
+  margin-bottom:26px;
+  padding-bottom:18px;
+  border-bottom:1px solid var(--border);
+}
+.topbar-title h2{font-size:22px;font-weight:800;color:var(--text);letter-spacing:-.3px}
+.topbar-title p{font-size:13px;color:var(--text-2);margin-top:2px}
+.topbar-actions{display:flex;align-items:center;gap:14px}
+
+.icon-btn{
+  position:relative;
+  width:42px;height:42px;border-radius:12px;
+  background:var(--white);border:1px solid var(--border);
+  display:grid;place-items:center;
+  cursor:pointer;transition:.2s;
+  color:var(--olive);
+}
+.icon-btn:hover{background:var(--olive-light);border-color:var(--olive);transform:translateY(-1px)}
+.icon-btn svg{width:20px;height:20px}
+.icon-btn .dot{
+  position:absolute;top:8px;left:9px;
+  width:8px;height:8px;border-radius:50%;
+  background:var(--gold);border:2px solid var(--white);
+}
+
+.profile-chip{
+  display:flex;align-items:center;gap:10px;
+  background:var(--white);border:1px solid var(--border);
+  padding:6px 6px 6px 14px;
+  border-radius:40px;cursor:pointer;transition:.2s;
+}
+.profile-chip:hover{box-shadow:var(--shadow);border-color:var(--olive-light)}
+.avatar{
+  width:36px;height:36px;border-radius:50%;
+  background:linear-gradient(135deg,var(--olive) 0%, var(--olive-2) 100%);
+  display:grid;place-items:center;
+  color:#fff;font-weight:700;font-size:14px;
+  flex-shrink:0;
+}
+.avatar.gold{background:linear-gradient(135deg,var(--gold) 0%, #A67F1C 100%)}
+.profile-chip .info{display:flex;flex-direction:column;line-height:1.3}
+.profile-chip .info strong{font-size:13px;color:var(--text);font-weight:700}
+.profile-chip .info span{font-size:11px;color:var(--text-2)}
+
+.menu-toggle{
+  display:none;
+  width:42px;height:42px;border-radius:12px;
+  background:var(--olive);color:#fff;border:none;
+  align-items:center;justify-content:center;cursor:pointer;
+}
+.menu-toggle svg{width:22px;height:22px}
+
+/* === WELCOME BANNER === */
+.welcome-banner{
+  position:relative;
+  background:linear-gradient(115deg, #3F4C25 0%, #4F5D2F 55%, #5C6D38 100%);
+  border-radius:20px;
+  padding:32px 34px;
+  color:#fff;
+  overflow:hidden;
+  margin-bottom:24px;
+  box-shadow:0 12px 32px rgba(79,93,47,.28);
+}
+.welcome-banner::before{
+  content:"";position:absolute;
+  top:-80px;left:-60px;width:280px;height:280px;
+  background:radial-gradient(circle, rgba(196,154,44,.35), transparent 65%);
+  border-radius:50%;
+}
+.welcome-banner::after{
+  content:"";position:absolute;
+  bottom:-100px;right:20%;width:260px;height:260px;
+  background:radial-gradient(circle, rgba(255,255,255,.06), transparent 70%);
+  border-radius:50%;
+}
+.welcome-content{position:relative;z-index:1;max-width:640px}
+.welcome-badge{
+  display:inline-flex;align-items:center;gap:6px;
+  background:rgba(196,154,44,.2);
+  border:1px solid rgba(196,154,44,.4);
+  color:var(--gold-2);
+  padding:5px 12px;border-radius:20px;
+  font-size:12px;font-weight:500;
+  margin-bottom:14px;
+}
+.welcome-badge svg{width:13px;height:13px}
+.welcome-banner h1{font-size:28px;font-weight:800;margin-bottom:8px;letter-spacing:-.4px}
+.welcome-banner h1 span{color:var(--gold-2)}
+.welcome-banner p{font-size:14.5px;color:rgba(255,255,255,.85);line-height:1.7;max-width:520px}
+.welcome-deco{
+  position:absolute;left:30px;top:50%;transform:translateY(-50%);
+  opacity:.15;pointer-events:none;
+}
+.welcome-deco svg{width:150px;height:150px;color:#fff}
+
+/* === STAT CARDS === */
+.stats-grid{
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:18px;
+  margin-bottom:26px;
+}
+.stat-card{
+  background:var(--white);
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  padding:20px 20px 18px;
+  position:relative;
+  overflow:hidden;
+  transition:.25s ease;
+  cursor:default;
+}
+.stat-card::before{
+  content:"";position:absolute;top:0;right:0;left:0;
+  height:3px;
+  background:var(--accent,var(--olive));
+}
+.stat-card:hover{
+  transform:translateY(-3px);
+  box-shadow:var(--shadow-md);
+  border-color:transparent;
+}
+.stat-top{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:14px}
+.stat-icon{
+  width:44px;height:44px;border-radius:12px;
+  background:var(--accent-bg,var(--olive-light));
+  color:var(--accent,var(--olive));
+  display:grid;place-items:center;
+}
+.stat-icon svg{width:22px;height:22px}
+.stat-trend{
+  font-size:11px;font-weight:600;
+  padding:3px 9px;border-radius:20px;
+  background:#EAF5E5;color:#4A7A2E;
+  display:flex;align-items:center;gap:3px;
+}
+.stat-trend.down{background:#FCEEEE;color:#B04A4A}
+.stat-trend svg{width:10px;height:10px}
+.stat-label{font-size:13px;color:var(--text-2);font-weight:500;margin-bottom:6px}
+.stat-value{font-size:30px;font-weight:800;color:var(--text);line-height:1;letter-spacing:-1px}
+.stat-value small{font-size:14px;font-weight:500;color:var(--text-3);margin-right:2px}
+
+.stat-card.c1{--accent:#4F5D2F;--accent-bg:#E8ECDD}
+.stat-card.c2{--accent:#C49A2C;--accent-bg:#F5EDD4}
+.stat-card.c3{--accent:#B25E3A;--accent-bg:#FBEBE3}
+.stat-card.c4{--accent:#3E6E7A;--accent-bg:#E3EEF0}
+
+/* === SECTION HEADER === */
+.section{margin-bottom:26px}
+.section-head{
+  display:flex;align-items:center;justify-content:space-between;
+  margin-bottom:16px;gap:12px;
+}
+.section-head h3{
+  font-size:18px;font-weight:800;color:var(--text);
+  display:flex;align-items:center;gap:9px;letter-spacing:-.2px;
+}
+.section-head h3::before{
+  content:"";width:4px;height:20px;border-radius:3px;
+  background:var(--gold);
+}
+.section-link{
+  font-size:13px;font-weight:600;color:var(--olive);
+  display:flex;align-items:center;gap:5px;
+  text-decoration:none;transition:.2s;
+  padding:6px 10px;border-radius:8px;
+}
+.section-link:hover{background:var(--olive-light);gap:8px}
+.section-link svg{width:14px;height:14px}
+
+/* === COURSES === */
+.courses-grid{
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:18px;
+}
+.course-card{
+  background:var(--white);
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  padding:18px;
+  display:flex;flex-direction:column;
+  transition:.25s ease;
+  position:relative;overflow:hidden;
+}
+.course-card:hover{
+  transform:translateY(-4px);
+  box-shadow:var(--shadow-md);
+  border-color:var(--olive-light);
+}
+.course-card::before{
+  content:"";position:absolute;top:0;right:0;left:0;height:4px;
+  background:var(--c-accent);
+}
+.course-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.course-icon{
+  width:42px;height:42px;border-radius:11px;
+  display:grid;place-items:center;
+  background:var(--c-bg);color:var(--c-accent);
+}
+.course-icon svg{width:22px;height:22px}
+.course-level{
+  font-size:11px;font-weight:600;
+  padding:4px 10px;border-radius:20px;
+  background:var(--ivory);color:var(--text-2);
+  border:1px solid var(--border);
+}
+.course-card h4{font-size:16px;font-weight:700;color:var(--text);margin-bottom:4px}
+.course-meta{font-size:12.5px;color:var(--text-2);display:flex;align-items:center;gap:6px;margin-bottom:16px}
+.course-meta svg{width:14px;height:14px;opacity:.7}
+
+.progress-wrap{margin-bottom:16px}
+.progress-label{
+  display:flex;justify-content:space-between;align-items:center;
+  font-size:12px;margin-bottom:7px;
+}
+.progress-label span{color:var(--text-2)}
+.progress-label strong{color:var(--c-accent);font-weight:700}
+.progress-bar{
+  height:7px;border-radius:10px;
+  background:var(--ivory);overflow:hidden;
+  position:relative;
+}
+.progress-fill{
+  height:100%;border-radius:10px;
+  background:linear-gradient(90deg, var(--c-accent), var(--c-accent-2));
+  transition:width 1s cubic-bezier(.2,.8,.2,1);
+}
+
+.btn-course{
+  margin-top:auto;
+  display:flex;align-items:center;justify-content:center;gap:6px;
+  padding:9px 14px;border-radius:10px;
+  background:var(--ivory);color:var(--olive);
+  border:1px solid var(--border);
+  font-family:inherit;font-size:13px;font-weight:600;
+  cursor:pointer;transition:.2s;
+}
+.btn-course:hover{
+  background:var(--olive);color:#fff;border-color:var(--olive);
+}
+.btn-course svg{width:14px;height:14px;transition:.2s}
+.btn-course:hover svg{transform:translateX(-3px)}
+
+.course-card.cc1{--c-accent:#4F5D2F;--c-accent-2:#6B7D42;--c-bg:#E8ECDD}
+.course-card.cc2{--c-accent:#C49A2C;--c-accent-2:#D9B84A;--c-bg:#F5EDD4}
+.course-card.cc3{--c-accent:#3E6E7A;--c-accent-2:#528A99;--c-bg:#E3EEF0}
+.course-card.cc4{--c-accent:#9A5B3E;--c-accent-2:#B87255;--c-bg:#F5E8E0}
+
+/* === TWO COLUMN LAYOUT === */
+.grid-2{
+  display:grid;
+  grid-template-columns:1.4fr 1fr;
+  gap:18px;
+}
+.grid-2.reverse{grid-template-columns:1fr 1.4fr}
+
+.panel{
+  background:var(--white);
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  padding:22px;
+}
+.panel-head{
+  display:flex;align-items:center;justify-content:space-between;
+  margin-bottom:18px;gap:10px;
+}
+.panel-head h4{
+  font-size:15px;font-weight:700;color:var(--text);
+  display:flex;align-items:center;gap:8px;
+}
+.panel-head h4 svg{width:17px;height:17px;color:var(--gold)}
+.panel-head .link{font-size:12px;color:var(--olive);font-weight:600;text-decoration:none;cursor:pointer}
+.panel-head .link:hover{text-decoration:underline}
+
+/* === DONUT === */
+.donut-wrap{
+  display:flex;align-items:center;gap:24px;flex-wrap:wrap;
+}
+.donut{
+  width:150px;height:150px;flex-shrink:0;
+  border-radius:50%;
+  background:conic-gradient(
+    var(--olive) 0% 62%,
+    var(--gold) 62% 82%,
+    #3E6E7A 82% 92%,
+    #B25E3A 92% 100%
+  );
+  display:grid;place-items:center;
+  position:relative;
+  box-shadow:inset 0 0 0 1px rgba(0,0,0,.03);
+}
+.donut::before{
+  content:"";position:absolute;inset:22px;
+  background:var(--white);border-radius:50%;
+}
+.donut-center{
+  position:relative;z-index:1;text-align:center;line-height:1.1;
+}
+.donut-center strong{font-size:24px;font-weight:800;color:var(--text);display:block}
+.donut-center span{font-size:11px;color:var(--text-2)}
+
+.legend{display:flex;flex-direction:column;gap:12px;flex:1;min-width:150px}
+.legend-item{display:flex;align-items:center;gap:10px;font-size:13px}
+.legend-dot{width:10px;height:10px;border-radius:3px;flex-shrink:0}
+.legend-item .lbl{color:var(--text-2);flex:1}
+.legend-item .val{font-weight:700;color:var(--text)}
+
+/* === FOLLOW-UP LIST === */
+.follow-list{display:flex;flex-direction:column;gap:10px}
+.follow-item{
+  display:flex;align-items:center;gap:12px;
+  padding:10px 12px;border-radius:12px;
+  background:var(--ivory);
+  transition:.2s;
+  border:1px solid transparent;
+}
+.follow-item:hover{background:#fff;border-color:var(--border)}
+.follow-item .avatar{width:36px;height:36px;font-size:13px;background:#DCE1CE;color:var(--olive)}
+.follow-item .name{flex:1;min-width:0}
+.follow-item .name strong{font-size:13px;font-weight:600;color:var(--text);display:block}
+.follow-item .name span{font-size:11px;color:var(--text-2);display:block}
+.follow-item .status{font-size:11px;font-weight:600;padding:3px 9px;border-radius:20px}
+.status.warn{background:#FBF0D9;color:#A07416}
+.status.danger{background:#FBEBE3;color:#B25E3A}
+
+/* === ATTENDANCE === */
+.attendance-panel{
+  background:linear-gradient(150deg,#4F5D2F 0%, #3F4C25 100%);
+  color:#fff;
+  border-radius:var(--radius);
+  padding:24px;
+  position:relative;overflow:hidden;
+}
+.attendance-panel::before{
+  content:"";position:absolute;top:-40px;left:-40px;width:160px;height:160px;
+  background:radial-gradient(circle,rgba(196,154,44,.25),transparent 70%);
+  border-radius:50%;
+}
+.attendance-panel .panel-head h4{color:#fff}
+.attendance-panel .panel-head h4 svg{color:var(--gold-2)}
+.attendance-panel .panel-head .link{color:var(--gold-2)}
+
+.att-stat{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:14px 0;
+  border-bottom:1px solid rgba(255,255,255,.1);
+  position:relative;z-index:1;
+}
+.att-stat:last-child{border-bottom:none;padding-bottom:0}
+.att-stat:first-of-type{padding-top:0}
+.att-label{display:flex;align-items:center;gap:10px;font-size:14px}
+.att-dot{width:10px;height:10px;border-radius:50%}
+.att-value{font-size:18px;font-weight:800}
+.att-value small{font-size:12px;font-weight:500;color:rgba(255,255,255,.6);margin-right:3px}
+
+.att-bar{
+  width:100%;height:6px;background:rgba(255,255,255,.12);
+  border-radius:10px;margin-top:10px;overflow:hidden;
+}
+.att-bar span{display:block;height:100%;border-radius:10px}
+
+/* === ASSESSMENTS === */
+.assess-table{
+  width:100%;border-collapse:separate;border-spacing:0;
+}
+.assess-table th{
+  text-align:right;font-size:11.5px;font-weight:600;
+  color:var(--text-2);padding:0 12px 12px;
+  text-transform:uppercase;letter-spacing:.5px;
+  border-bottom:1px solid var(--border);
+}
+.assess-table td{
+  padding:14px 12px;font-size:13px;
+  border-bottom:1px solid var(--border-2);
+  vertical-align:middle;
+}
+.assess-table tr:last-child td{border-bottom:none}
+.assess-table tr:hover td{background:#FBF9F2}
+.assess-name{font-weight:600;color:var(--text)}
+.assess-course{font-size:11.5px;color:var(--text-2);margin-top:1px}
+.badge{
+  display:inline-flex;align-items:center;gap:5px;
+  font-size:11.5px;font-weight:600;
+  padding:4px 10px;border-radius:20px;
+}
+.badge::before{content:"";width:5px;height:5px;border-radius:50%;background:currentColor}
+.badge.pending{background:#FBF0D9;color:#9A6E10}
+.badge.progress{background:#E3EEF0;color:#3E6E7A}
+.badge.done{background:#E8ECDD;color:#4F5D2F}
+.num-pill{
+  display:inline-flex;align-items:center;justify-content:center;
+  min-width:26px;height:24px;padding:0 8px;
+  border-radius:8px;background:var(--ivory);
+  font-size:12px;font-weight:700;color:var(--text);
+}
+.num-pill.gold{background:var(--gold-light);color:#8F6B10}
+
+/* === ANNOUNCEMENTS === */
+.announce-list{display:flex;flex-direction:column;gap:12px}
+.announce-item{
+  display:flex;gap:12px;
+  padding:13px;
+  border-radius:12px;
+  background:var(--ivory);
+  transition:.2s;
+  border-right:3px solid var(--a-color,var(--olive));
+}
+.announce-item:hover{background:#fff;box-shadow:var(--shadow-sm)}
+.announce-icon{
+  width:34px;height:34px;border-radius:9px;flex-shrink:0;
+  display:grid;place-items:center;
+  background:var(--a-bg,#E8ECDD);color:var(--a-color,var(--olive));
+}
+.announce-icon svg{width:16px;height:16px}
+.announce-body{flex:1;min-width:0}
+.announce-body strong{font-size:13px;color:var(--text);font-weight:600;display:block;margin-bottom:2px}
+.announce-body p{font-size:11.5px;color:var(--text-2);line-height:1.5}
+.announce-time{font-size:10.5px;color:var(--text-3);margin-top:5px;display:flex;align-items:center;gap:4px}
+.announce-time svg{width:11px;height:11px}
+.a-gold{--a-color:#C49A2C;--a-bg:#F5EDD4}
+.a-olive{--a-color:#4F5D2F;--a-bg:#E8ECDD}
+.a-blue{--a-color:#3E6E7A;--a-bg:#E3EEF0}
+.a-red{--a-color:#B25E3A;--a-bg:#FBEBE3}
+
+/* === NOTIFICATION DROPDOWN === */
+.notif-wrapper{position:relative}
+.notif-dropdown{
+  position:absolute;top:calc(100% + 10px);left:0;
+  width:320px;
+  background:#fff;border:1px solid var(--border);
+  border-radius:14px;
+  box-shadow:var(--shadow-lg);
+  padding:8px;
+  opacity:0;visibility:hidden;transform:translateY(-8px);
+  transition:.22s ease;
+  z-index:200;
+}
+.notif-dropdown.show{opacity:1;visibility:visible;transform:translateY(0)}
+.notif-dropdown h5{
+  font-size:13px;font-weight:700;color:var(--text);
+  padding:10px 12px 8px;border-bottom:1px solid var(--border-2);
+  margin-bottom:4px;
+}
+.notif-row{
+  display:flex;gap:10px;padding:10px;border-radius:8px;transition:.2s;cursor:pointer;
+}
+.notif-row:hover{background:var(--ivory)}
+.notif-row .ndot{
+  width:8px;height:8px;border-radius:50%;background:var(--gold);
+  margin-top:6px;flex-shrink:0;
+}
+.notif-row.read .ndot{background:transparent;border:1.5px solid var(--border)}
+.notif-row .ntxt strong{font-size:12.5px;color:var(--text);font-weight:600;display:block}
+.notif-row .ntxt span{font-size:11px;color:var(--text-3)}
+
+/* === OVERLAY === */
+.overlay{
+  display:none;
+  position:fixed;inset:0;
+  background:rgba(30,35,20,.45);
+  z-index:99;
+  backdrop-filter:blur(2px);
+}
+.overlay.show{display:block}
+
+/* === RESPONSIVE === */
+@media (max-width:1280px){
+  .courses-grid{grid-template-columns:repeat(2,1fr)}
+  .stats-grid{grid-template-columns:repeat(2,1fr)}
+}
+@media (max-width:1100px){
+  .grid-2,.grid-2.reverse{grid-template-columns:1fr}
+}
+@media (max-width:992px){
+  :root{--sidebar-w:260px}
+  .main{padding:20px 20px 34px}
+  .welcome-banner{padding:26px 24px}
+  .welcome-banner h1{font-size:23px}
+  .welcome-deco{display:none}
+}
+@media (max-width:768px){
+  .sidebar{transform:translateX(100%);box-shadow:var(--shadow-lg)}
+  .sidebar.open{transform:translateX(0)}
+  .main{margin-right:0;padding:16px 16px 30px}
+  .menu-toggle{display:flex}
+  .topbar{flex-wrap:wrap}
+  .topbar-title h2{font-size:18px}
+  .profile-chip .info{display:none}
+  .profile-chip{padding:4px}
+  .stats-grid{grid-template-columns:1fr 1fr;gap:12px}
+  .stat-card{padding:16px}
+  .stat-value{font-size:24px}
+  .courses-grid{grid-template-columns:1fr;gap:14px}
+  .welcome-banner{padding:22px 20px;border-radius:16px}
+  .welcome-banner h1{font-size:20px}
+  .welcome-banner p{font-size:13px}
+  .section-head h3{font-size:16px}
+  .panel{padding:18px}
+  .donut{width:120px;height:120px}
+  .donut::before{inset:18px}
+  .donut-center strong{font-size:20px}
+  .assess-table th:nth-child(3),
+  .assess-table td:nth-child(3),
+  .assess-table th:nth-child(4),
+  .assess-table td:nth-child(4){display:none}
+  .notif-dropdown{width:280px;left:auto;right:0}
+  .icon-btn{width:38px;height:38px}
+}
+@media (max-width:420px){
+  .stats-grid{grid-template-columns:1fr}
+  .topbar-title p{display:none}
+}
+
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.fade-up{animation:fadeUp .5s ease both}
+</style>
+</head>
+<body>
+
+<div class="overlay" id="overlay"></div>
+
+<!-- SIDEBAR -->
+<aside class="sidebar" id="sidebar">
+  <div class="brand">
+    <div class="brand-logo">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 2L4 8v12h16V8l-8-6z"/>
+        <path d="M9 20v-6a3 3 0 0 1 6 0v6"/>
+        <circle cx="12" cy="10" r="1.2" fill="#fff" stroke="none"/>
+      </svg>
+    </div>
+    <div class="brand-text">
+      <h3>معهد المنارة</h3>
+      <p>لتخريج الدعاة</p>
+    </div>
+  </div>
+
+  <nav>
+    <div class="nav-section">
+      <div class="nav-label">القائمة الرئيسية</div>
+      <ul class="nav-list">
+        <li><a class="nav-item active" href="#">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12l9-9 9 9"/><path d="M5 10v10h14V10"/></svg>
+          الرئيسية
+        </a></li>
+        <li><a class="nav-item" href="#courses">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5V6a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M8 8h8M8 12h8"/></svg>
+          مقرراتي
+        </a></li>
+        <li><a class="nav-item" href="#">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><circle cx="17" cy="9" r="2.5"/><path d="M14.5 19a4.5 4.5 0 0 1 7 0"/></svg>
+          طلابي
+        </a></li>
+        <li><a class="nav-item" href="#attendance">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/><path d="M9 14l2 2 4-4"/></svg>
+          الحضور والغياب
+        </a></li>
+        <li><a class="nav-item" href="#assess">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+          التقييمات والاختبارات
+        </a></li>
+        <li><a class="nav-item" href="#followup">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 14l4-4 3 3 5-6"/></svg>
+          المتابعة التعليمية
+        </a></li>
+        <li><a class="nav-item" href="#announce">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>
+          الإعلانات والتنبيهات
+        </a></li>
+      </ul>
+    </div>
+
+    <div class="nav-section">
+      <div class="nav-label">الحساب</div>
+      <ul class="nav-list">
+        <li><a class="nav-item" href="#">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
+          الملف الشخصي
+        </a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <div class="sidebar-footer">
+    <button class="logout-btn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5M21 12H9"/></svg>
+      تسجيل الخروج
+    </button>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<main class="main">
+  <!-- TOPBAR -->
+  <header class="topbar">
+    <div style="display:flex;align-items:center;gap:14px">
+      <button class="menu-toggle" id="menuToggle" aria-label="فتح القائمة">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+      </button>
+      <div class="topbar-title">
+        <h2>الرئيسية</h2>
+        <p>مرحباً بعودتك، أستاذ أحمد</p>
+      </div>
+    </div>
+
+    <div class="topbar-actions">
+      <div class="notif-wrapper">
+        <button class="icon-btn" id="notifBtn" aria-label="الإشعارات">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>
+          <span class="dot"></span>
+        </button>
+        <div class="notif-dropdown" id="notifDropdown">
+          <h5>الإشعارات</h5>
+          <div class="notif-row">
+            <span class="ndot"></span>
+            <div class="ntxt"><strong>تم رفع درجات اختبار الفقه</strong><span>قبل 10 دقائق</span></div>
+          </div>
+          <div class="notif-row">
+            <span class="ndot"></span>
+            <div class="ntxt"><strong>3 طلاب بحاجة إلى متابعة</strong><span>قبل ساعة</span></div>
+          </div>
+          <div class="notif-row read">
+            <span class="ndot"></span>
+            <div class="ntxt"><strong>اجتماع الهيئة التعليمية</strong><span>أمس</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="profile-chip">
+        <div class="avatar gold">أح</div>
+        <div class="info">
+          <strong>أ. أحمد المنصوري</strong>
+          <span>مدرس العلوم الشرعية</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- WELCOME -->
+  <section class="welcome-banner fade-up">
+    <div class="welcome-content">
+      <div class="welcome-badge">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v4l3 2"/></svg>
+        العام الدراسي ١٤٤٦ هـ
+      </div>
+      <h1>مرحباً بك، <span>أستاذ أحمد</span></h1>
+      <p>هنا يمكنك متابعة مقرراتك وطلابك وإدارة مهامك التعليمية بكل يسر واحترافية.</p>
+    </div>
+    <div class="welcome-deco">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M12 2L4 8v12h16V8l-8-6z"/><path d="M9 20v-6a3 3 0 0 1 6 0v6"/></svg>
+    </div>
+  </section>
+
+  <!-- STATS -->
+  <div class="stats-grid">
+    <div class="stat-card c1 fade-up">
+      <div class="stat-top">
+        <div class="stat-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5V6a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M8 8h8M8 12h5"/></svg>
+        </div>
+        <span class="stat-trend"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7 14l5-5 5 5"/></svg> ثابت</span>
+      </div>
+      <div class="stat-label">عدد المقررات</div>
+      <div class="stat-value">4 <small>مقرر</small></div>
+    </div>
+
+    <div class="stat-card c2 fade-up">
+      <div class="stat-top">
+        <div class="stat-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><circle cx="17" cy="9" r="2.5"/><path d="M14.5 19a4.5 4.5 0 0 1 7 0"/></svg>
+        </div>
+        <span class="stat-trend"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7 14l5-5 5 5"/></svg> +8</span>
+      </div>
+      <div class="stat-label">عدد الطلاب</div>
+      <div class="stat-value">86 <small>طالب</small></div>
+    </div>
+
+    <div class="stat-card c3 fade-up">
+      <div class="stat-top">
+        <div class="stat-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+        </div>
+        <span class="stat-trend down"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7 10l5 5 5-5"/></svg> -3</span>
+      </div>
+      <div class="stat-label">تقييمات بحاجة للتصحيح</div>
+      <div class="stat-value">12 <small>ورقة</small></div>
+    </div>
+
+    <div class="stat-card c4 fade-up">
+      <div class="stat-top">
+        <div class="stat-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/></svg>
+        </div>
+        <span class="stat-trend"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7 14l5-5 5 5"/></svg> قريب</span>
+      </div>
+      <div class="stat-label">الأنشطة القادمة</div>
+      <div class="stat-value">3 <small>نشاط</small></div>
+    </div>
+  </div>
+
+  <!-- COURSES -->
+  <section class="section" id="courses">
+    <div class="section-head">
+      <h3>مقرراتي</h3>
+      <a class="section-link" href="#">
+        عرض الكل
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+      </a>
+    </div>
+
+    <div class="courses-grid">
+      <div class="course-card cc1">
+        <div class="course-head">
+          <div class="course-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5V6a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M8 8h8"/></svg>
+          </div>
+          <span class="course-level">المستوى الثاني</span>
+        </div>
+        <h4>علم التفسير</h4>
+        <div class="course-meta">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/></svg>
+          24 طالباً
+        </div>
+        <div class="progress-wrap">
+          <div class="progress-label"><span>نسبة التقدم</span><strong>75%</strong></div>
+          <div class="progress-bar"><div class="progress-fill" style="width:75%"></div></div>
+        </div>
+        <button class="btn-course">
+          عرض المقرر
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+        </button>
+      </div>
+
+      <div class="course-card cc2">
+        <div class="course-head">
+          <div class="course-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5V6a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M12 6v8M9 9h6"/></svg>
+          </div>
+          <span class="course-level">المستوى الأول</span>
+        </div>
+        <h4>الحديث الشريف</h4>
+        <div class="course-meta">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/></svg>
+          18 طالباً
+        </div>
+        <div class="progress-wrap">
+          <div class="progress-label"><span>نسبة التقدم</span><strong>60%</strong></div>
+          <div class="progress-bar"><div class="progress-fill" style="width:60%"></div></div>
+        </div>
+        <button class="btn-course">
+          عرض المقرر
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+        </button>
+      </div>
+
+      <div class="course-card cc3">
+        <div class="course-head">
+          <div class="course-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l3 6 6 1-4.5 4.5L18 20l-6-3-6 3 1.5-6.5L3 9l6-1z"/></svg>
+          </div>
+          <span class="course-level">المستوى الثالث</span>
+        </div>
+        <h4>الفقه الإسلامي</h4>
+        <div class="course-meta">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/></svg>
+          26 طالباً
+        </div>
+        <div class="progress-wrap">
+          <div class="progress-label"><span>نسبة التقدم</span><strong>88%</strong></div>
+          <div class="progress-bar"><div class="progress-fill" style="width:88%"></div></div>
+        </div>
+        <button class="btn-course">
+          عرض المقرر
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+        </button>
+      </div>
+
+      <div class="course-card cc4">
+        <div class="course-head">
+          <div class="course-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21V8l9-5 9 5v13"/><path d="M9 21v-6h6v6"/></svg>
+          </div>
+          <span class="course-level">المستوى الأول</span>
+        </div>
+        <h4>السيرة النبوية</h4>
+        <div class="course-meta">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/></svg>
+          18 طالباً
+        </div>
+        <div class="progress-wrap">
+          <div class="progress-label"><span>نسبة التقدم</span><strong>45%</strong></div>
+          <div class="progress-bar"><div class="progress-fill" style="width:45%"></div></div>
+        </div>
+        <button class="btn-course">
+          عرض المقرر
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOLLOW-UP + ATTENDANCE -->
+  <section class="section grid-2" id="followup">
+    <div class="panel">
+      <div class="panel-head">
+        <h4>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 14l4-4 3 3 5-6"/></svg>
+          المتابعة التعليمية
+        </h4>
+        <a class="link" href="#">تقرير مفصل</a>
+      </div>
+
+      <div class="donut-wrap">
+        <div class="donut">
+          <div class="donut-center">
+            <strong>86</strong>
+            <span>طالب</span>
+          </div>
+        </div>
+        <div class="legend">
+          <div class="legend-item">
+            <span class="legend-dot" style="background:#4F5D2F"></span>
+            <span class="lbl">متفوقون</span>
+            <span class="val">53 طالباً</span>
+          </div>
+          <div class="legend-item">
+            <span class="legend-dot" style="background:#C49A2C"></span>
+            <span class="lbl">جيدون</span>
+            <span class="val">17 طالباً</span>
+          </div>
+          <div class="legend-item">
+            <span class="legend-dot" style="background:#3E6E7A"></span>
+            <span class="lbl">متوسطون</span>
+            <span class="val">9 طلاب</span>
+          </div>
+          <div class="legend-item">
+            <span class="legend-dot" style="background:#B25E3A"></span>
+            <span class="lbl">بحاجة لمتابعة</span>
+            <span class="val">7 طلاب</span>
+          </div>
+        </div>
+      </div>
+
+      <div style="margin-top:20px;padding-top:18px;border-top:1px solid var(--border)">
+        <div style="font-size:12.5px;font-weight:600;color:var(--text-2);margin-bottom:12px">أبرز الطلاب الذين يحتاجون إلى متابعة</div>
+        <div class="follow-list">
+          <div class="follow-item">
+            <div class="avatar">ع س</div>
+            <div class="name">
+              <strong>عبدالله السالم</strong>
+              <span>الفقه الإسلامي · المستوى الثالث</span>
+            </div>
+            <span class="status danger">تأخر ملحوظ</span>
+          </div>
+          <div class="follow-item">
+            <div class="avatar">م ع</div>
+            <div class="name">
+              <strong>محمد العتيبي</strong>
+              <span>علم التفسير · المستوى الثاني</span>
+            </div>
+            <span class="status warn">غياب متكرر</span>
+          </div>
+          <div class="follow-item">
+            <div class="avatar">ي ح</div>
+            <div class="name">
+              <strong>يوسف الحمد</strong>
+              <span>الحديث الشريف · المستوى الأول</span>
+            </div>
+            <span class="status warn">بحاجة لدعم</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="attendance-panel" id="attendance">
+      <div class="panel-head">
+        <h4>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/><path d="M9 14l2 2 4-4"/></svg>
+          الحضور والغياب
+        </h4>
+        <a class="link" href="#">التفاصيل</a>
+      </div>
+
+      <div style="position:relative;z-index:1">
+        <div class="att-stat" style="flex-direction:column;align-items:stretch;gap:8px">
+          <div style="display:flex;align-items:center;justify-content:space-between">
+            <div class="att-label"><span class="att-dot" style="background:#C49A2C"></span> الحضور</div>
+            <div class="att-value">82<small>%</small></div>
+          </div>
+          <div class="att-bar"><span style="width:82%;background:linear-gradient(90deg,#C49A2C,#D9B84A)"></span></div>
+        </div>
+
+        <div class="att-stat" style="flex-direction:column;align-items:stretch;gap:8px">
+          <div style="display:flex;align-items:center;justify-content:space-between">
+            <div class="att-label"><span class="att-dot" style="background:#E88B5C"></span> الغياب</div>
+            <div class="att-value">12<small>%</small></div>
+          </div>
+          <div class="att-bar"><span style="width:12%;background:#E88B5C"></span></div>
+        </div>
+
+        <div class="att-stat" style="flex-direction:column;align-items:stretch;gap:8px">
+          <div style="display:flex;align-items:center;justify-content:space-between">
+            <div class="att-label"><span class="att-dot" style="background:#7FB6C4"></span> التأخر</div>
+            <div class="att-value">6<small>%</small></div>
+          </div>
+          <div class="att-bar"><span style="width:6%;background:#7FB6C4"></span></div>
+        </div>
+      </div>
+
+      <div style="margin-top:22px;padding-top:16px;border-top:1px solid rgba(255,255,255,.1);display:flex;align-items:center;gap:10px;position:relative;z-index:1">
+        <div style="width:34px;height:34px;border-radius:10px;background:rgba(196,154,44,.2);display:grid;place-items:center;color:#D9B84A">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8v4l3 2"/><circle cx="12" cy="12" r="9"/></svg>
+        </div>
+        <div style="font-size:12px;color:rgba(255,255,255,.75);line-height:1.5">
+          آخر تحديث لسجل الحضور<br><strong style="color:#fff">اليوم · 8:30 صباحاً</strong>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ASSESSMENTS + ANNOUNCEMENTS -->
+  <section class="section grid-2 reverse" id="assess">
+    <div class="panel" id="announce">
+      <div class="panel-head">
+        <h4>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>
+          الإعلانات والتنبيهات
+        </h4>
+        <a class="link" href="#">الكل</a>
+      </div>
+
+      <div class="announce-list">
+        <div class="announce-item a-gold">
+          <div class="announce-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l3 6 6 1-4.5 4.5L18 20l-6-3-6 3 1.5-6.5L3 9l6-1z"/></svg>
+          </div>
+          <div class="announce-body">
+            <strong>بدء التسجيل في دورة تحفيظ القرآن</strong>
+            <p>يبدأ التسجيل في الدورة الصيفية لتحفيظ القرآن الكريم يوم الأحد القادم.</p>
+            <div class="announce-time">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+              قبل ساعتين
+            </div>
+          </div>
+        </div>
+
+        <div class="announce-item a-olive">
+          <div class="announce-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 14l4-4 3 3 5-6"/></svg>
+          </div>
+          <div class="announce-body">
+            <strong>تحديث نتائج اختبار الفقه</strong>
+            <p>تم رفع نتائج اختبار منتصف الفصل لمقرر الفقه الإسلامي في لوحة الطلاب.</p>
+            <div class="announce-time">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+              أمس · 4:15 م
+            </div>
+          </div>
+        </div>
+
+        <div class="announce-item a-blue">
+          <div class="announce-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/></svg>
+          </div>
+          <div class="announce-body">
+            <strong>اجتماع الهيئة التعليمية</strong>
+            <p>يُعقد اجتماع الهيئة التعليمية الأسبوعي يوم الخميس الساعة 10 صباحاً.</p>
+            <div class="announce-time">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+              قبل يومين
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head">
+        <h4>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+          التقييمات والاختبارات
+        </h4>
+        <a class="link" href="#">عرض الكل</a>
+      </div>
+
+      <table class="assess-table">
+        <thead>
+          <tr>
+            <th>التقييم</th>
+            <th>الطلاب</th>
+            <th>للتصحيح</th>
+            <th>الحالة</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>
+              <div class="assess-name">اختبار منتصف الفصل</div>
+              <div class="assess-course">الفقه الإسلامي</div>
+            </td>
+            <td><span class="num-pill">26</span></td>
+            <td><span class="num-pill gold">8</span></td>
+            <td><span class="badge pending">قيد التصحيح</span></td>
+          </tr>
+          <tr>
+            <td>
+              <div class="assess-name">بحث تفسير سورة الكهف</div>
+              <div class="assess-course">علم التفسير</div>
+            </td>
+            <td><span class="num-pill">24</span></td>
+            <td><span class="num-pill gold">4</span></td>
+            <td><span class="badge progress">جاري المراجعة</span></td>
+          </tr>
+          <tr>
+            <td>
+              <div class="assess-name">اختبار قصير – الأحاديث</div>
+              <div class="assess-course">الحديث الشريف</div>
+            </td>
+            <td><span class="num-pill">18</span></td>
+            <td><span class="num-pill">0</span></td>
+            <td><span class="badge done">مكتمل</span></td>
+          </tr>
+          <tr>
+            <td>
+              <div class="assess-name">ورقة عمل السيرة</div>
+              <div class="assess-course">السيرة النبوية</div>
+            </td>
+            <td><span class="num-pill">18</span></td>
+            <td><span class="num-pill gold">0</span></td>
+            <td><span class="badge done">مكتمل</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <div style="height:20px"></div>
+</main>
+
+<script>
+  const sidebar = document.getElementById('sidebar');
+  const overlay = document.getElementById('overlay');
+  const menuToggle = document.getElementById('menuToggle');
+  const notifBtn = document.getElementById('notifBtn');
+  const notifDropdown = document.getElementById('notifDropdown');
+
+  function openSidebar(){
+    sidebar.classList.add('open');
+    overlay.classList.add('show');
+  }
+  function closeSidebar(){
+    sidebar.classList.remove('open');
+    overlay.classList.remove('show');
+  }
+  menuToggle.addEventListener('click', ()=>{
+    if(sidebar.classList.contains('open')) closeSidebar();
+    else openSidebar();
+  });
+  overlay.addEventListener('click', closeSidebar);
+
+  notifBtn.addEventListener('click', (e)=>{
+    e.stopPropagation();
+    notifDropdown.classList.toggle('show');
+  });
+  document.addEventListener('click', (e)=>{
+    if(!notifDropdown.contains(e.target) && !notifBtn.contains(e.target)){
+      notifDropdown.classList.remove('show');
+    }
+  });
+
+  document.querySelectorAll('.nav-item').forEach(item=>{
+    item.addEventListener('click', function(){
+      document.querySelectorAll('.nav-item').forEach(i=>i.classList.remove('active'));
+      this.classList.add('active');
+      if(window.innerWidth <= 768) closeSidebar();
+    });
+  });
+
+  window.addEventListener('load', ()=>{
+    document.querySelectorAll('.progress-fill').forEach(el=>{
+      const w = el.style.width;
+      el.style.width = '0';
+      setTimeout(()=>{ el.style.width = w; }, 150);
+    });
+  });
+</script>
+</body>
+</html>
