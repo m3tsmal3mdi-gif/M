@@ -1,0 +1,1836 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#4F5D2F">
+<title>لوحة المشرف · معهد المنارة</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  /* ===== Base & Tokens ===== */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  :root {
+    --olive: #4F5D2F;
+    --olive-600: #3d4924;
+    --olive-700: #2f3a1c;
+    --olive-100: #e8ebdd;
+    --olive-50: #f1f3ea;
+    --gold: #C49A2C;
+    --gold-600: #a87f1f;
+    --gold-100: #f5ecd1;
+    --gold-50: #faf5e5;
+    --ivory: #F7F3E8;
+    --bg: #FAF7EF;
+    --card: #ffffff;
+    --text: #232318;
+    --text-2: #565749;
+    --text-3: #8a8a7a;
+    --border: #ebe6d8;
+    --border-strong: #ddd6c0;
+    --success: #4c8a3e;
+    --success-bg: #e8f2e2;
+    --danger: #b84a35;
+    --danger-bg: #fae4de;
+    --warning: #c98a1e;
+    --warning-bg: #fbf0d5;
+    --radius-sm: 10px;
+    --radius: 16px;
+    --radius-lg: 20px;
+    --shadow-sm: 0 1px 2px rgba(79,93,47,.05), 0 1px 3px rgba(79,93,47,.06);
+    --shadow: 0 2px 6px rgba(79,93,47,.06), 0 4px 12px rgba(79,93,47,.04);
+    --shadow-lg: 0 8px 24px rgba(79,93,47,.10);
+  }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    font-family: 'Tajawal', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 15px;
+    line-height: 1.5;
+    direction: rtl;
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow-x: hidden;
+  }
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background:
+      radial-gradient(circle at 15% 0%, rgba(196,154,44,.06), transparent 40%),
+      radial-gradient(circle at 85% 100%, rgba(79,93,47,.05), transparent 45%);
+    pointer-events: none;
+    z-index: 0;
+  }
+  .icon { display: inline-block; width: 24px; height: 24px; flex-shrink: 0; }
+
+  /* ===== App shell ===== */
+  .app {
+    max-width: 460px;
+    margin: 0 auto;
+    min-height: 100vh;
+    position: relative;
+    background: var(--bg);
+    padding-bottom: calc(92px + env(safe-area-inset-bottom, 0px));
+    z-index: 1;
+  }
+  @media (min-width: 520px) {
+    body { background: #efeadd; }
+    body::before { display: none; }
+    .app {
+      margin: 22px auto;
+      border-radius: 32px;
+      overflow: hidden;
+      min-height: calc(100vh - 44px);
+      box-shadow: 0 20px 60px rgba(79,93,47,.14), 0 4px 16px rgba(79,93,47,.08);
+    }
+  }
+
+  /* ===== Top Bar ===== */
+  .topbar {
+    background: linear-gradient(135deg, var(--olive) 0%, var(--olive-600) 100%);
+    color: #fff;
+    padding: 14px 18px 16px;
+    padding-top: calc(14px + env(safe-area-inset-top, 0px));
+    position: relative;
+    overflow: hidden;
+  }
+  .topbar::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(circle at 100% 0%, rgba(196,154,44,.22), transparent 55%),
+      radial-gradient(circle at 0% 100%, rgba(196,154,44,.10), transparent 50%);
+    pointer-events: none;
+  }
+  .topbar::after {
+    content: '';
+    position: absolute;
+    top: -40px; left: -40px;
+    width: 140px; height: 140px;
+    border-radius: 50%;
+    border: 1.5px solid rgba(196,154,44,.18);
+    pointer-events: none;
+  }
+  .topbar-main {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 12px; position: relative; z-index: 1;
+  }
+  .user-block { display: flex; align-items: center; gap: 11px; min-width: 0; }
+  .avatar {
+    width: 42px; height: 42px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--gold) 0%, #d9ab3d 100%);
+    color: #fff;
+    display: grid; place-items: center;
+    font-weight: 700; font-size: 16px;
+    border: 2px solid rgba(255,255,255,.25);
+    flex-shrink: 0;
+    box-shadow: 0 2px 8px rgba(0,0,0,.15);
+  }
+  .user-text { line-height: 1.15; min-width: 0; }
+  .inst-name {
+    font-size: 11px; font-weight: 500;
+    color: rgba(255,255,255,.72);
+    letter-spacing: .3px;
+    display: flex; align-items: center; gap: 4px;
+  }
+  .inst-name::before {
+    content: ''; width: 4px; height: 4px;
+    border-radius: 50%; background: var(--gold);
+  }
+  .page-title { font-size: 18px; font-weight: 700; margin-top: 3px; }
+  .notif-btn {
+    width: 42px; height: 42px;
+    border-radius: 50%;
+    background: rgba(255,255,255,.13);
+    border: 1px solid rgba(255,255,255,.10);
+    color: #fff;
+    display: grid; place-items: center;
+    cursor: pointer; position: relative;
+    transition: background .2s;
+    flex-shrink: 0;
+  }
+  .notif-btn:active { background: rgba(255,255,255,.24); }
+  .notif-btn .icon { width: 20px; height: 20px; }
+  .notif-dot {
+    position: absolute; top: 8px; right: 9px;
+    width: 9px; height: 9px;
+    border-radius: 50%;
+    background: var(--gold);
+    border: 2px solid var(--olive-600);
+    box-shadow: 0 0 0 1px rgba(196,154,44,.35);
+    animation: pulse 2.4s ease-in-out infinite;
+  }
+  @keyframes pulse {
+    0%,100% { box-shadow: 0 0 0 1px rgba(196,154,44,.35); }
+    50% { box-shadow: 0 0 0 5px rgba(196,154,44,.12); }
+  }
+  .greet-line {
+    margin-top: 12px;
+    font-size: 13px;
+    color: rgba(255,255,255,.88);
+    font-weight: 400;
+    position: relative; z-index: 1;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .greet-line strong { font-weight: 700; color: #fff; }
+  .greet-line .wave { font-size: 15px; }
+
+  /* ===== Stats ===== */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 11px;
+    padding: 18px 16px 0;
+  }
+  .stat-card {
+    background: var(--card);
+    border-radius: var(--radius);
+    padding: 14px;
+    border: 1px solid var(--border);
+    position: relative;
+    overflow: hidden;
+    transition: transform .2s;
+    display: flex; flex-direction: column; gap: 6px;
+    box-shadow: var(--shadow-sm);
+  }
+  .stat-card::before {
+    content: '';
+    position: absolute;
+    top: -26px; left: -26px;
+    width: 80px; height: 80px;
+    border-radius: 50%;
+    background: var(--accent-bg, var(--olive-50));
+    opacity: .55;
+    pointer-events: none;
+  }
+  .stat-icon {
+    width: 36px; height: 36px;
+    border-radius: 11px;
+    display: grid; place-items: center;
+    background: var(--accent-bg, var(--olive-50));
+    color: var(--accent, var(--olive));
+    position: relative; z-index: 1;
+  }
+  .stat-icon .icon { width: 18px; height: 18px; }
+  .stat-value {
+    font-size: 24px; font-weight: 700; line-height: 1;
+    color: var(--text); position: relative; z-index: 1;
+    letter-spacing: -.3px;
+  }
+  .stat-label {
+    font-size: 12px; color: var(--text-3);
+    font-weight: 500; position: relative; z-index: 1;
+  }
+  .stat-card[data-accent="gold"] { --accent: var(--gold-600); --accent-bg: var(--gold-50); }
+  .stat-card[data-accent="olive"] { --accent: var(--olive); --accent-bg: var(--olive-50); }
+
+  /* ===== Sections ===== */
+  .sections-block { padding: 26px 16px 0; }
+  .block-head {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 12px;
+  }
+  .block-head h2 { font-size: 16px; font-weight: 700; color: var(--text); }
+  .block-hint {
+    font-size: 11px; color: var(--text-3);
+    background: var(--ivory); padding: 3px 9px; border-radius: 20px;
+    font-weight: 500;
+  }
+  .sections-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .sec-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 15px;
+    padding: 14px 12px 12px;
+    text-align: right;
+    cursor: pointer;
+    transition: all .2s;
+    display: flex; flex-direction: column; gap: 9px;
+    font-family: inherit; color: inherit;
+    box-shadow: var(--shadow-sm);
+  }
+  .sec-card:active { transform: scale(.97); background: var(--olive-50); }
+  .sec-icon {
+    width: 42px; height: 42px;
+    border-radius: 12px;
+    display: grid; place-items: center;
+    background: var(--olive-50);
+    color: var(--olive);
+    align-self: flex-start;
+  }
+  .sec-icon .icon { width: 21px; height: 21px; }
+  .sec-icon[data-tint="gold"] { background: var(--gold-50); color: var(--gold-600); }
+  .sec-title { font-size: 14px; font-weight: 600; color: var(--text); }
+  .sec-sub { font-size: 11px; color: var(--text-3); margin-top: -3px; }
+
+  /* ===== Bottom Nav ===== */
+  .bottom-nav {
+    position: fixed;
+    bottom: 0; left: 50%;
+    transform: translateX(-50%);
+    width: 100%;
+    max-width: 460px;
+    background: rgba(255,255,255,.94);
+    backdrop-filter: blur(22px);
+    -webkit-backdrop-filter: blur(22px);
+    border-top: 1px solid var(--border);
+    display: flex;
+    padding: 6px 6px calc(6px + env(safe-area-inset-bottom, 0px));
+    z-index: 60;
+    box-shadow: 0 -4px 24px rgba(79,93,47,.07);
+  }
+  @media (min-width: 520px) {
+    .bottom-nav {
+      bottom: 22px;
+      border-radius: 0 0 32px 32px;
+    }
+  }
+  .nav-item {
+    flex: 1;
+    display: flex; flex-direction: column;
+    align-items: center; gap: 3px;
+    padding: 8px 2px;
+    background: none; border: none;
+    color: var(--text-3);
+    font-family: inherit;
+    font-size: 10px; font-weight: 500;
+    cursor: pointer;
+    border-radius: 12px;
+    transition: color .2s, background .2s;
+    position: relative;
+  }
+  .nav-item .icon { width: 22px; height: 22px; transition: transform .2s; }
+  .nav-item:active .icon { transform: scale(.9); }
+  .nav-item.active { color: var(--olive); }
+  .nav-item.active::before {
+    content: '';
+    position: absolute;
+    top: 3px;
+    width: 22px; height: 3px;
+    background: var(--gold);
+    border-radius: 3px;
+  }
+  .nav-item.active .icon { transform: translateY(-1px); }
+
+  /* ===== Sheets ===== */
+  .sheet-overlay {
+    position: fixed; inset: 0;
+    background: rgba(20,25,10,.45);
+    backdrop-filter: blur(3px);
+    -webkit-backdrop-filter: blur(3px);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .3s ease;
+    z-index: 100;
+  }
+  .sheet-overlay.active { opacity: 1; pointer-events: auto; }
+
+  .sheet {
+    position: fixed;
+    bottom: 0; left: 50%;
+    transform: translate(-50%, 100%);
+    width: 100%;
+    max-width: 460px;
+    background: var(--card);
+    border-radius: 26px 26px 0 0;
+    z-index: 101;
+    transition: transform .38s cubic-bezier(.32,.72,0,1);
+    display: flex; flex-direction: column;
+    max-height: 92vh;
+    box-shadow: 0 -10px 40px rgba(0,0,0,.18);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    visibility: hidden;
+  }
+  .sheet.active {
+    transform: translate(-50%, 0);
+    visibility: visible;
+  }
+  .sheet[data-size="sm"] { max-height: 46vh; }
+  .sheet[data-size="md"] { max-height: 72vh; }
+  .sheet[data-size="lg"] { max-height: 92vh; }
+  @media (min-width: 520px) {
+    .sheet { bottom: 22px; border-radius: 26px; }
+  }
+
+  .sheet-handle {
+    width: 42px; height: 4px;
+    background: var(--border-strong);
+    border-radius: 2px;
+    margin: 10px auto 6px;
+    flex-shrink: 0;
+  }
+
+  .sheet-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 6px 20px 14px;
+    border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
+    gap: 10px;
+  }
+  .sheet-title {
+    font-size: 17px; font-weight: 700;
+    color: var(--text);
+    display: flex; align-items: center; gap: 10px;
+    min-width: 0;
+  }
+  .sheet-title .title-icon {
+    width: 36px; height: 36px;
+    border-radius: 10px;
+    background: var(--olive-50);
+    color: var(--olive);
+    display: grid; place-items: center;
+    flex-shrink: 0;
+  }
+  .sheet-title .title-icon .icon { width: 18px; height: 18px; }
+  .sheet-title .title-icon[data-tint="gold"] { background: var(--gold-50); color: var(--gold-600); }
+  .sheet-title-text { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+  .sheet-title-text small { font-size: 11px; color: var(--text-3); font-weight: 400; }
+
+  .sheet-close {
+    width: 34px; height: 34px;
+    border-radius: 50%;
+    background: var(--ivory);
+    border: none;
+    display: grid; place-items: center;
+    cursor: pointer;
+    color: var(--text-2);
+    transition: background .2s;
+    flex-shrink: 0;
+  }
+  .sheet-close:active { background: var(--border); }
+  .sheet-close .icon { width: 16px; height: 16px; }
+
+  .sheet-content {
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    padding: 16px 20px 28px;
+    overscroll-behavior: contain;
+  }
+  body.sheet-open { overflow: hidden; }
+
+  /* ===== Content inside sheets ===== */
+  .summary-card {
+    background: linear-gradient(135deg, var(--olive-50) 0%, var(--gold-50) 100%);
+    border-radius: var(--radius);
+    padding: 16px;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    border: 1px solid var(--border);
+  }
+  .summary-card .big-icon {
+    width: 54px; height: 54px;
+    border-radius: 14px;
+    background: #fff;
+    color: var(--olive);
+    display: grid; place-items: center;
+    box-shadow: var(--shadow-sm);
+    flex-shrink: 0;
+  }
+  .summary-card .big-icon .icon { width: 26px; height: 26px; }
+  .summary-card .big-value {
+    font-size: 26px; font-weight: 700;
+    color: var(--olive); line-height: 1;
+  }
+  .summary-card .big-label {
+    font-size: 12px; color: var(--text-2);
+    margin-top: 4px; font-weight: 500;
+  }
+
+  .mini-stats {
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    gap: 8px; margin-bottom: 16px;
+  }
+  .mini-stat {
+    background: var(--ivory);
+    border-radius: 12px;
+    padding: 10px 8px;
+    text-align: center;
+    border: 1px solid var(--border);
+  }
+  .mini-stat .v {
+    font-size: 18px; font-weight: 700;
+    color: var(--text); line-height: 1;
+  }
+  .mini-stat .l {
+    font-size: 10px; color: var(--text-3);
+    margin-top: 5px; font-weight: 500;
+  }
+  .mini-stat.gold .v { color: var(--gold-600); }
+  .mini-stat.olive .v { color: var(--olive); }
+  .mini-stat.danger .v { color: var(--danger); }
+  .mini-stat.success .v { color: var(--success); }
+
+  .search-box {
+    display: flex; align-items: center; gap: 8px;
+    background: var(--ivory);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px 14px;
+    margin-bottom: 14px;
+    transition: border-color .2s;
+  }
+  .search-box:focus-within { border-color: var(--olive); background: #fff; }
+  .search-box .icon { width: 16px; height: 16px; color: var(--text-3); }
+  .search-box input {
+    flex: 1; border: none; background: none;
+    font-family: inherit; font-size: 13px; color: var(--text);
+    outline: none;
+  }
+  .search-box input::placeholder { color: var(--text-3); }
+
+  .chips {
+    display: flex; gap: 7px; margin-bottom: 14px;
+    overflow-x: auto; padding-bottom: 4px;
+    scrollbar-width: none;
+  }
+  .chips::-webkit-scrollbar { display: none; }
+  .chip {
+    padding: 6px 14px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    font-size: 12px; font-weight: 500;
+    color: var(--text-2);
+    white-space: nowrap;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all .2s;
+  }
+  .chip.active {
+    background: var(--olive); color: #fff;
+    border-color: var(--olive);
+  }
+
+  .list { display: flex; flex-direction: column; gap: 8px; }
+  .list-item {
+    display: flex; align-items: center; gap: 12px;
+    padding: 12px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    cursor: pointer;
+    transition: all .2s;
+    text-align: right;
+    font-family: inherit;
+    width: 100%;
+    color: inherit;
+  }
+  .list-item:active { background: var(--olive-50); transform: scale(.99); }
+  .list-item-avatar {
+    width: 42px; height: 42px;
+    border-radius: 12px;
+    background: var(--olive-50);
+    color: var(--olive);
+    display: grid; place-items: center;
+    font-weight: 700; font-size: 14px;
+    flex-shrink: 0;
+  }
+  .list-item-avatar.gold { background: var(--gold-50); color: var(--gold-600); }
+  .list-item-body { flex: 1; min-width: 0; }
+  .list-item-title {
+    font-size: 14px; font-weight: 600; color: var(--text);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .list-item-sub {
+    font-size: 11.5px; color: var(--text-3); margin-top: 3px;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .list-item-end {
+    display: flex; align-items: center; gap: 6px;
+    color: var(--text-3); flex-shrink: 0;
+  }
+  .list-item-end .icon { width: 15px; height: 15px; }
+
+  .pill {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 3px 9px;
+    border-radius: 20px;
+    font-size: 10px; font-weight: 600;
+    white-space: nowrap;
+  }
+  .pill.success { background: var(--success-bg); color: var(--success); }
+  .pill.danger { background: var(--danger-bg); color: var(--danger); }
+  .pill.warning { background: var(--warning-bg); color: var(--warning); }
+  .pill.neutral { background: var(--olive-50); color: var(--olive); }
+  .pill.gold { background: var(--gold-50); color: var(--gold-600); }
+
+  .progress-block {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    padding: 14px;
+    margin-bottom: 10px;
+  }
+  .progress-row {
+    display: flex; justify-content: space-between;
+    align-items: center; margin-bottom: 8px;
+  }
+  .progress-label { font-size: 13px; font-weight: 500; color: var(--text-2); }
+  .progress-value { font-size: 13px; font-weight: 700; color: var(--olive); }
+  .progress-bar {
+    height: 8px;
+    background: var(--ivory);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--olive), #6a7d3f);
+    border-radius: 4px;
+    transition: width .8s ease;
+  }
+  .progress-fill.gold {
+    background: linear-gradient(90deg, var(--gold), #d4ab3d);
+  }
+
+  .chart {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 16px 14px 12px;
+    margin-bottom: 12px;
+  }
+  .chart-title {
+    font-size: 13px; font-weight: 600; color: var(--text);
+    margin-bottom: 16px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .chart-title span { font-size: 11px; color: var(--text-3); font-weight: 500; }
+  .bars {
+    display: flex; align-items: flex-end;
+    justify-content: space-between;
+    gap: 6px; height: 130px;
+    padding-bottom: 8px;
+    border-bottom: 1px dashed var(--border);
+    margin-bottom: 8px;
+  }
+  .bar-col {
+    flex: 1;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: flex-end;
+    gap: 6px; height: 100%;
+    position: relative;
+  }
+  .bar {
+    width: 100%; max-width: 24px;
+    background: linear-gradient(180deg, #6a7d3f, var(--olive));
+    border-radius: 5px 5px 0 0;
+    min-height: 10px;
+    transition: height .6s ease;
+  }
+  .bar.gold { background: linear-gradient(180deg, #d4ab3d, var(--gold)); }
+  .bar-label {
+    font-size: 10px; color: var(--text-3);
+    font-weight: 500; text-align: center;
+  }
+
+  .divider-title {
+    font-size: 12px; font-weight: 700;
+    color: var(--text-3);
+    text-transform: uppercase;
+    letter-spacing: .5px;
+    margin: 20px 0 10px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .divider-title::after {
+    content: ''; flex: 1; height: 1px; background: var(--border);
+  }
+
+  .action-btn {
+    display: flex; align-items: center; justify-content: center;
+    gap: 8px;
+    width: 100%;
+    padding: 13px;
+    border-radius: 13px;
+    border: none;
+    background: var(--olive);
+    color: #fff;
+    font-family: inherit;
+    font-size: 14px; font-weight: 600;
+    cursor: pointer;
+    transition: all .2s;
+    margin-top: 8px;
+  }
+  .action-btn:active { background: var(--olive-600); transform: scale(.99); }
+  .action-btn.outline {
+    background: transparent;
+    border: 1.5px solid var(--border-strong);
+    color: var(--text-2);
+  }
+  .action-btn .icon { width: 18px; height: 18px; }
+
+  .notice-card {
+    background: var(--gold-50);
+    border: 1px solid var(--gold-100);
+    border-radius: 13px;
+    padding: 14px;
+    margin-bottom: 10px;
+    display: flex;
+    gap: 12px;
+  }
+  .notice-card .n-icon {
+    width: 36px; height: 36px;
+    border-radius: 10px;
+    background: #fff;
+    color: var(--gold-600);
+    display: grid; place-items: center;
+    flex-shrink: 0;
+  }
+  .notice-card .n-icon .icon { width: 18px; height: 18px; }
+  .notice-card .n-body { flex: 1; }
+  .notice-card .n-title {
+    font-size: 13px; font-weight: 700;
+    color: var(--text); margin-bottom: 3px;
+  }
+  .notice-card .n-text {
+    font-size: 12px; color: var(--text-2);
+    line-height: 1.55;
+  }
+  .notice-card .n-meta {
+    font-size: 10.5px; color: var(--text-3);
+    margin-top: 6px; font-weight: 500;
+  }
+  .notice-card.info {
+    background: var(--olive-50);
+    border-color: var(--olive-100);
+  }
+  .notice-card.info .n-icon { color: var(--olive); }
+
+  .form-field {
+    margin-bottom: 12px;
+  }
+  .form-field label {
+    display: block;
+    font-size: 12px; font-weight: 600;
+    color: var(--text-2); margin-bottom: 6px;
+  }
+  .form-field input,
+  .form-field textarea {
+    width: 100%;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 11px 14px;
+    font-family: inherit;
+    font-size: 13px;
+    color: var(--text);
+    background: var(--ivory);
+    outline: none;
+    transition: border-color .2s, background .2s;
+    resize: vertical;
+  }
+  .form-field input:focus,
+  .form-field textarea:focus {
+    border-color: var(--olive);
+    background: #fff;
+  }
+  .form-field textarea { min-height: 80px; }
+
+  .profile-head {
+    display: flex; flex-direction: column;
+    align-items: center; gap: 10px;
+    padding: 12px 0 20px;
+    text-align: center;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 16px;
+  }
+  .profile-avatar {
+    width: 84px; height: 84px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--gold), #d9ab3d);
+    color: #fff;
+    display: grid; place-items: center;
+    font-weight: 700; font-size: 32px;
+    border: 3px solid #fff;
+    box-shadow: 0 4px 16px rgba(196,154,44,.25);
+  }
+  .profile-name {
+    font-size: 18px; font-weight: 700; color: var(--text);
+  }
+  .profile-role {
+    font-size: 12px; color: var(--text-3);
+    font-weight: 500;
+  }
+
+  .info-row {
+    display: flex; justify-content: space-between;
+    align-items: center;
+    padding: 13px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .info-row:last-child { border-bottom: none; }
+  .info-label {
+    font-size: 13px; color: var(--text-3);
+    display: flex; align-items: center; gap: 8px;
+  }
+  .info-label .icon { width: 16px; height: 16px; color: var(--olive); }
+  .info-value {
+    font-size: 13px; font-weight: 600; color: var(--text);
+  }
+
+  .setting-item {
+    display: flex; align-items: center;
+    justify-content: space-between;
+    padding: 14px 12px;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: background .2s;
+    border: 1px solid var(--border);
+    background: var(--card);
+    margin-bottom: 8px;
+    font-family: inherit;
+    width: 100%;
+    color: inherit;
+    text-align: right;
+  }
+  .setting-item:active { background: var(--olive-50); }
+  .setting-item .s-left {
+    display: flex; align-items: center; gap: 10px;
+    font-size: 13px; font-weight: 500; color: var(--text);
+  }
+  .setting-item .s-left .icon { width: 18px; height: 18px; color: var(--olive); }
+  .setting-item .s-right { color: var(--text-3); }
+  .setting-item .s-right .icon { width: 16px; height: 16px; }
+  .setting-item.danger .s-left { color: var(--danger); }
+  .setting-item.danger .s-left .icon { color: var(--danger); }
+
+  .toast {
+    position: fixed;
+    bottom: calc(100px + env(safe-area-inset-bottom, 0px));
+    left: 50%;
+    transform: translate(-50%, 20px);
+    background: var(--olive-700);
+    color: #fff;
+    padding: 11px 20px;
+    border-radius: 12px;
+    font-size: 13px;
+    font-weight: 500;
+    z-index: 200;
+    opacity: 0;
+    pointer-events: none;
+    transition: all .3s;
+    box-shadow: 0 8px 24px rgba(0,0,0,.2);
+    white-space: nowrap;
+  }
+  .toast.show {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+</style>
+</head>
+<body>
+
+<!-- ===== SVG Sprite ===== -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-bell" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+    </symbol>
+    <symbol id="i-home" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>
+    </symbol>
+    <symbol id="i-users" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/>
+      <path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+    </symbol>
+    <symbol id="i-user" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
+    </symbol>
+    <symbol id="i-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+    </symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/>
+    </symbol>
+    <symbol id="i-calendar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
+      <line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>
+    </symbol>
+    <symbol id="i-award" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="8" r="7"/><polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"/>
+    </symbol>
+    <symbol id="i-chart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/>
+    </symbol>
+    <symbol id="i-mega" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M3 11l18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/>
+    </symbol>
+    <symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+    </symbol>
+    <symbol id="i-chevron-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <polyline points="15 18 9 12 15 6"/>
+    </symbol>
+    <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+    </symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+    </symbol>
+    <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <polyline points="20 6 9 17 4 12"/>
+    </symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
+    </symbol>
+    <symbol id="i-trending" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/>
+    </symbol>
+    <symbol id="i-mail" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/>
+    </symbol>
+    <symbol id="i-settings" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="3"/>
+      <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+    </symbol>
+    <symbol id="i-edit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
+      <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
+    </symbol>
+    <symbol id="i-logout" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+      <polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>
+    </symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+    </symbol>
+    <symbol id="i-globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="10"/>
+      <line x1="2" y1="12" x2="22" y2="12"/>
+      <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+    </symbol>
+    <symbol id="i-phone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/>
+    </symbol>
+  </defs>
+</svg>
+
+<!-- ===== App Shell ===== -->
+<div class="app">
+
+  <!-- Top Bar -->
+  <header class="topbar">
+    <div class="topbar-main">
+      <div class="user-block">
+        <div class="avatar">أ</div>
+        <div class="user-text">
+          <div class="inst-name">معهد المنارة</div>
+          <h1 class="page-title">الرئيسية</h1>
+        </div>
+      </div>
+      <button class="notif-btn" onclick="openSheet('sheet-notifs')" aria-label="الإشعارات">
+        <svg class="icon"><use href="#i-bell"/></svg>
+        <span class="notif-dot"></span>
+      </button>
+    </div>
+    <div class="greet-line">
+      مرحباً بك، <strong>أستاذ أحمد</strong> <span class="wave">👋</span>
+    </div>
+  </header>
+
+  <!-- Stats -->
+  <section class="stats-grid" aria-label="ملخص إحصائي">
+    <div class="stat-card" data-accent="olive">
+      <div class="stat-icon"><svg class="icon"><use href="#i-users"/></svg></div>
+      <div class="stat-value">320</div>
+      <div class="stat-label">عدد الطلاب</div>
+    </div>
+    <div class="stat-card" data-accent="gold">
+      <div class="stat-icon"><svg class="icon"><use href="#i-user"/></svg></div>
+      <div class="stat-value">18</div>
+      <div class="stat-label">عدد المدرسين</div>
+    </div>
+    <div class="stat-card" data-accent="gold">
+      <div class="stat-icon"><svg class="icon"><use href="#i-book"/></svg></div>
+      <div class="stat-value">24</div>
+      <div class="stat-label">المقررات الدراسية</div>
+    </div>
+    <div class="stat-card" data-accent="olive">
+      <div class="stat-icon"><svg class="icon"><use href="#i-calendar"/></svg></div>
+      <div class="stat-value">3</div>
+      <div class="stat-label">الفصول الدراسية</div>
+    </div>
+  </section>
+
+  <!-- Sections -->
+  <section class="sections-block">
+    <div class="block-head">
+      <h2>الأقسام</h2>
+      <span class="block-hint">عرض سريع</span>
+    </div>
+    <div class="sections-grid">
+      <button class="sec-card" onclick="openSheet('sheet-students')">
+        <div class="sec-icon"><svg class="icon"><use href="#i-users"/></svg></div>
+        <div class="sec-title">الطلاب</div>
+        <div class="sec-sub">320 طالب</div>
+      </button>
+      <button class="sec-card" onclick="openSheet('sheet-teachers')">
+        <div class="sec-icon" data-tint="gold"><svg class="icon"><use href="#i-user"/></svg></div>
+        <div class="sec-title">المدرسون</div>
+        <div class="sec-sub">18 مدرس</div>
+      </button>
+      <button class="sec-card" onclick="openSheet('sheet-academic')">
+        <div class="sec-icon"><svg class="icon"><use href="#i-shield"/></svg></div>
+        <div class="sec-title">الإشراف الأكاديمي</div>
+        <div class="sec-sub">3 مراحل</div>
+      </button>
+      <button class="sec-card" onclick="openSheet('sheet-attendance')">
+        <div class="sec-icon" data-tint="gold"><svg class="icon"><use href="#i-calendar"/></svg></div>
+        <div class="sec-title">الحضور والغياب</div>
+        <div class="sec-sub">اليوم 85%</div>
+      </button>
+      <button class="sec-card" onclick="openSheet('sheet-results')">
+        <div class="sec-icon" data-tint="gold"><svg class="icon"><use href="#i-award"/></svg></div>
+        <div class="sec-title">النتائج والتقييمات</div>
+        <div class="sec-sub">92% نجاح</div>
+      </button>
+      <button class="sec-card" onclick="openSheet('sheet-reports')">
+        <div class="sec-icon"><svg class="icon"><use href="#i-chart"/></svg></div>
+        <div class="sec-title">التقارير والإحصائيات</div>
+        <div class="sec-sub">مؤشرات الأداء</div>
+      </button>
+      <button class="sec-card" onclick="openSheet('sheet-announcements')">
+        <div class="sec-icon"><svg class="icon"><use href="#i-mega"/></svg></div>
+        <div class="sec-title">الإعلانات والتنبيهات</div>
+        <div class="sec-sub">3 جديدة</div>
+      </button>
+      <button class="sec-card" onclick="openSheet('sheet-profile')">
+        <div class="sec-icon" data-tint="gold"><svg class="icon"><use href="#i-user"/></svg></div>
+        <div class="sec-title">الملف الشخصي</div>
+        <div class="sec-sub">حسابي</div>
+      </button>
+    </div>
+  </section>
+
+</div>
+
+<!-- Bottom Navigation -->
+<nav class="bottom-nav" role="tablist">
+  <button class="nav-item active" data-nav="home" onclick="navTo(this)">
+    <svg class="icon"><use href="#i-home"/></svg>
+    <span>الرئيسية</span>
+  </button>
+  <button class="nav-item" data-nav="students" onclick="navTo(this,'sheet-students')">
+    <svg class="icon"><use href="#i-users"/></svg>
+    <span>الطلاب</span>
+  </button>
+  <button class="nav-item" data-nav="teachers" onclick="navTo(this,'sheet-teachers')">
+    <svg class="icon"><use href="#i-user"/></svg>
+    <span>المدرسون</span>
+  </button>
+  <button class="nav-item" data-nav="notifs" onclick="navTo(this,'sheet-notifs')">
+    <svg class="icon"><use href="#i-bell"/></svg>
+    <span>الإشعارات</span>
+  </button>
+  <button class="nav-item" data-nav="profile" onclick="navTo(this,'sheet-profile')">
+    <svg class="icon"><use href="#i-user"/></svg>
+    <span>حسابي</span>
+  </button>
+</nav>
+
+<!-- Overlay -->
+<div class="sheet-overlay" id="overlay" onclick="closeTopSheet()"></div>
+
+<!-- ===== SHEET: Students ===== -->
+<div class="sheet" id="sheet-students" data-size="lg" role="dialog" aria-modal="true">
+  <div class="sheet-handle"></div>
+  <div class="sheet-header">
+    <div class="sheet-title">
+      <div class="title-icon"><svg class="icon"><use href="#i-users"/></svg></div>
+      <div class="sheet-title-text">الطلاب <small>320 طالب مسجل</small></div>
+    </div>
+    <button class="sheet-close" onclick="closeTopSheet()"><svg class="icon"><use href="#i-x"/></svg></button>
+  </div>
+  <div class="sheet-content">
+    <div class="summary-card">
+      <div class="big-icon"><svg class="icon"><use href="#i-users"/></svg></div>
+      <div>
+        <div class="big-value">320</div>
+        <div class="big-label">إجمالي الطلاب · موزعين على 3 مراحل</div>
+      </div>
+    </div>
+
+    <div class="mini-stats">
+      <div class="mini-stat olive"><div class="v">215</div><div class="l">نشط</div></div>
+      <div class="mini-stat success"><div class="v">87</div><div class="l">متفوق</div></div>
+      <div class="mini-stat danger"><div class="v">18</div><div class="l">متعثر</div></div>
+    </div>
+
+    <div class="search-box">
+      <svg class="icon"><use href="#i-search"/></svg>
+      <input type="text" placeholder="ابحث باسم الطالب أو رقمه...">
+    </div>
+
+    <div class="chips">
+      <button class="chip active">الكل</button>
+      <button class="chip">السنة الأولى</button>
+      <button class="chip">السنة الثانية</button>
+      <button class="chip">السنة الثالثة</button>
+    </div>
+
+    <div class="list">
+      <button class="list-item" onclick="openStudentDetail('أحمد محمد علي','السنة الأولى','نشط','success')">
+        <div class="list-item-avatar">أم</div>
+        <div class="list-item-body">
+          <div class="list-item-title">أحمد محمد علي</div>
+          <div class="list-item-sub">السنة الأولى · رقم 1023</div>
+        </div>
+        <div class="list-item-end">
+          <span class="pill success">نشط</span>
+          <svg class="icon"><use href="#i-chevron-left"/></svg>
+        </div>
+      </button>
+      <button class="list-item" onclick="openStudentDetail('فاطمة عبدالله','السنة الثانية','متفوقة','gold')">
+        <div class="list-item-avatar gold">فع</div>
+        <div class="list-item-body">
+          <div class="list-item-title">فاطمة عبدالله</div>
+          <div class="list-item-sub">السنة الثانية · رقم 1087</div>
+        </div>
+        <div class="list-item-end">
+          <span class="pill gold">متفوقة</span>
+          <svg class="icon"><use href="#i-chevron-left"/></svg>
+        </div>
+      </button>
+      <button class="list-item" onclick="openStudentDetail('يوسف إبراهيم','السنة الثالثة','نشط','success')">
+        <div class="list-item-avatar">يإ</div>
+        <div class="list-item-body">
+          <div class="list-item-title">يوسف إبراهيم</div>
+          <div class="list-item-sub">السنة الثالثة · رقم 1156</div>
+        </div>
+        <div class="list-item-end">
+          <span class="pill success">نشط</span>
+          <svg class="icon"><use href="#i-chevron-left"/></svg>
+        </div>
+      </button>
+      <button class="list-item" onclick="openStudentDetail('خديجة سعيد','السنة الأولى','متعثرة','danger')">
+        <div class="list-item-avatar">خس</div>
+        <div class="list-item-body">
+          <div class="list-item-title">خديجة سعيد</div>
+          <div class="list-item-sub">السنة الأولى · رقم 1041</div>
+        </div>
+        <div class="list-item-end">
+          <span class="pill danger">متعثرة</span>
+          <svg class="icon"><use href="#i-chevron-left"/></svg>
+        </div>
+      </button>
+      <button class="list-item" onclick="openStudentDetail('عمر خالد','السنة الثانية','نشط','success')">
+        <div class="list-item-avatar">عخ</div>
+        <div class="list-item-body">
+          <div class="list-item-title">عمر خالد</div>
+          <div class="list-item-sub">السنة الثانية · رقم 1102</div>
+        </div>
+        <div class="list-item-end">
+          <span class="pill success">نشط</span>
+          <svg class="icon"><use href="#i-chevron-left"/></svg>
+        </div>
+      </button>
+      <button class="list-item" onclick="openStudentDetail('مريم الحسن','السنة الثالثة','متفوقة','gold')">
+        <div class="list-item-avatar gold">مح</div>
+        <div class="list-item-body">
+          <div class="list-item-title">مريم الحسن</div>
+          <div class="list-item-sub">السنة الثالثة · رقم 1178</div>
+        </div>
+        <div class="list-item-end">
+          <span class="pill gold">متفوقة</span>
+          <svg class="icon"><use href="#i-chevron-left"/></svg>
+        </div>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== SHEET: Teachers ===== -->
+<div class="sheet" id="sheet-teachers" data-size="lg" role="dialog" aria-modal="true">
+  <div class="sheet-handle"></div>
+  <div class="sheet-header">
+    <div class="sheet-title">
+      <div class="title-icon" data-tint="gold"><svg class="icon"><use href="#i-user"/></svg></div>
+      <div class="sheet-title-text">المدرسون <small>18 مدرس</small></div>
+    </div>
+    <button class="sheet-close" onclick="closeTopSheet()"><svg class="icon"><use href="#i-x"/></svg></button>
+  </div>
+  <div class="sheet-content">
+    <div class="summary-card">
+      <div class="big-icon" style="color:var(--gold-600)"><svg class="icon"><use href="#i-user"/></svg></div>
+      <div>
+        <div class="big-value" style="color:var(--gold-600)">18</div>
+        <div class="big-label">إجمالي المدرسين بالهيئة التعليمية</div>
+      </div>
+    </div>
+
+    <div class="mini-stats">
+      <div class="mini-stat olive"><div class="v">12</div><div class="l">دوام كامل</div></div>
+      <div class="mini-stat gold"><div class="v">6</div><div class="l">جزئي</div></div>
+      <div class="mini-stat"><div class="v">24</div><div class="l">مقرر</div></div>
+    </div>
+
+    <div class="divider-title">قائمة المدرسين</div>
+
+    <div class="list">
+      <button class="list-item" onclick="openTeacherDetail('د. عبدالرحمن السيد','أستاذ الفقه وأصوله','الفقه · أصول الفقه','عس')">
+        <div class="list-item-avatar">عس</div>
+        <div class="list-item-body">
+          <div class="list-item-title">د. عبدالرحمن السيد</div>
+          <div class="list-item-sub">الفقه وأصوله · مقرران</div>
+        </div>
+        <div class="list-item-end">
+          <svg class="icon"><use href="#i-chevron-left"/></svg>
+        </div>
+      </button>
+      <button class="list-item" onclick="openTeacherDetail('د. سارة الحسن','أستاذة التفسير','التفسير · علوم القرآن','سح')">
+        <div class="list-item-avatar gold">سح</div>
+        <div class="list-item-body">
+          <div class="list-item-title">د. سارة الحسن</div>
+          <div class="list-item-sub">التفسير وعلوم القرآن · مقرر واحد</div>
+        </div>
+        <div class="list-item-end">
+          <svg class="icon"><use href="#i-chevron-left"/></svg>
+        </div>
+      </button>
+      <button class="list-item" onclick="openTeacherDetail('أ. محمد الفاتح','مدرس الحديث','الحديث · السيرة','مف')">
+        <div class="list-item-avatar">مف</div>
+        <div class="list-item-body">
+          <div class="list-item-title">أ. محمد الفاتح</div>
+          <div class="list-item-sub">الحديث النبوي · مقرران</div>
+        </div>
+        <div class="list-item-end">
+          <svg class="icon"><use href="#i-chevron-left"/></svg>
+        </div>
+      </button>
+      <button class="list-item" onclick="openTeacherDetail('د. ليلى أحمد','أستاذة العقيدة','العقيدة · الفرق','لأ')">
+        <div class="list-item-avatar gold">لأ</div>
+        <div class="list-item-body">
+          <div class="list-item-title">د. ليلى أحمد</div>
+          <div class="list-item-sub">العقيدة الإسلامية · مقرر واحد</div>
+        </div>
+        <div class="list-item-end">
+          <svg class="icon"><use href="#i-chevron-left"/></svg>
+        </div>
+      </button>
+      <button class="list-item" onclick="openTeacherDetail('أ. خالد الجابري','مدرس اللغة العربية','النحو · البلاغة','خج')">
+        <div class="list-item-avatar">خج</div>
+        <div class="list-item-body">
+          <div class="list-item-title">أ. خالد الجابري</div>
+          <div class="list-item-sub">اللغة العربية · مقرران</div>
+        </div>
+        <div class="list-item-end">
+          <svg class="icon"><use href="#i-chevron-left"/></svg>
+        </div>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== SHEET: Academic Supervision ===== -->
+<div class="sheet" id="sheet-academic" data-size="md" role="dialog" aria-modal="true">
+  <div class="sheet-handle"></div>
+  <div class="sheet-header">
+    <div class="sheet-title">
+      <div class="title-icon"><svg class="icon"><use href="#i-shield"/></svg></div>
+      <div class="sheet-title-text">الإشراف الأكاديمي <small>متابعة سير العملية التعليمية</small></div>
+    </div>
+    <button class="sheet-close" onclick="closeTopSheet()"><svg class="icon"><use href="#i-x"/></svg></button>
+  </div>
+  <div class="sheet-content">
+    <div class="summary-card">
+      <div class="big-icon"><svg class="icon"><use href="#i-shield"/></svg></div>
+      <div>
+        <div class="big-value">3 مراحل</div>
+        <div class="big-label">الفصل الدراسي الأول · 1447هـ</div>
+      </div>
+    </div>
+
+    <div class="divider-title">المراحل الدراسية</div>
+
+    <div class="progress-block">
+      <div class="progress-row">
+        <span class="progress-label">السنة الأولى</span>
+        <span class="progress-value">120 طالب</span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" style="width:100%"></div></div>
+    </div>
+    <div class="progress-block">
+      <div class="progress-row">
+        <span class="progress-label">السنة الثانية</span>
+        <span class="progress-value">105 طالب</span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill gold" style="width:87%"></div></div>
+    </div>
+    <div class="progress-block">
+      <div class="progress-row">
+        <span class="progress-label">السنة الثالثة</span>
+        <span class="progress-value">95 طالب</span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" style="width:79%"></div></div>
+    </div>
+
+    <div class="divider-title">مؤشرات العملية التعليمية</div>
+
+    <div class="mini-stats">
+      <div class="mini-stat olive"><div class="v">24</div><div class="l">مقرر</div></div>
+      <div class="mini-stat success"><div class="v">96%</div><div class="l">مكتمل</div></div>
+      <div class="mini-stat gold"><div class="v">4</div><div class="l">قيد التنفيذ</div></div>
+    </div>
+
+    <div class="progress-block">
+      <div class="progress-row">
+        <span class="progress-label">نسبة إنجاز المنهج</span>
+        <span class="progress-value">78%</span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" style="width:78%"></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== SHEET: Attendance ===== -->
+<div class="sheet" id="sheet-attendance" data-size="md" role="dialog" aria-modal="true">
+  <div class="sheet-handle"></div>
+  <div class="sheet-header">
+    <div class="sheet-title">
+      <div class="title-icon" data-tint="gold"><svg class="icon"><use href="#i-calendar"/></svg></div>
+      <div class="sheet-title-text">الحضور والغياب <small>سجلات اليوم · الأحد</small></div>
+    </div>
+    <button class="sheet-close" onclick="closeTopSheet()"><svg class="icon"><use href="#i-x"/></svg></button>
+  </div>
+  <div class="sheet-content">
+    <div class="mini-stats">
+      <div class="mini-stat success"><div class="v">85%</div><div class="l">حضور</div></div>
+      <div class="mini-stat danger"><div class="v">12%</div><div class="l">غياب</div></div>
+      <div class="mini-stat gold"><div class="v">3%</div><div class="l">تأخير</div></div>
+    </div>
+
+    <div class="progress-block">
+      <div class="progress-row">
+        <span class="progress-label">الحضور العام اليوم</span>
+        <span class="progress-value">272 / 320</span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" style="width:85%"></div></div>
+    </div>
+
+    <div class="divider-title">سجلات تجريبية</div>
+
+    <div class="list">
+      <div class="list-item" style="cursor:default">
+        <div class="list-item-avatar" style="background:var(--success-bg);color:var(--success)">✓</div>
+        <div class="list-item-body">
+          <div class="list-item-title">السنة الأولى · الفقه</div>
+          <div class="list-item-sub">113 حاضر · 5 غائب · 2 متأخر</div>
+        </div>
+        <span class="pill success">92%</span>
+      </div>
+      <div class="list-item" style="cursor:default">
+        <div class="list-item-avatar" style="background:var(--success-bg);color:var(--success)">✓</div>
+        <div class="list-item-body">
+          <div class="list-item-title">السنة الثانية · التفسير</div>
+          <div class="list-item-sub">98 حاضر · 4 غائب · 3 متأخر</div>
+        </div>
+        <span class="pill success">93%</span>
+      </div>
+      <div class="list-item" style="cursor:default">
+        <div class="list-item-avatar" style="background:var(--warning-bg);color:var(--warning)">!</div>
+        <div class="list-item-body">
+          <div class="list-item-title">السنة الثالثة · الحديث</div>
+          <div class="list-item-sub">72 حاضر · 18 غائب · 5 متأخر</div>
+        </div>
+        <span class="pill warning">76%</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== SHEET: Results ===== -->
+<div class="sheet" id="sheet-results" data-size="md" role="dialog" aria-modal="true">
+  <div class="sheet-handle"></div>
+  <div class="sheet-header">
+    <div class="sheet-title">
+      <div class="title-icon" data-tint="gold"><svg class="icon"><use href="#i-award"/></svg></div>
+      <div class="sheet-title-text">النتائج والتقييمات <small>الفصل الأول · 1447هـ</small></div>
+    </div>
+    <button class="sheet-close" onclick="closeTopSheet()"><svg class="icon"><use href="#i-x"/></svg></button>
+  </div>
+  <div class="sheet-content">
+    <div class="mini-stats">
+      <div class="mini-stat olive"><div class="v">78%</div><div class="l">متوسط عام</div></div>
+      <div class="mini-stat success"><div class="v">92%</div><div class="l">نسبة النجاح</div></div>
+      <div class="mini-stat gold"><div class="v">14</div><div class="l">متفوق</div></div>
+    </div>
+
+    <div class="divider-title">مؤشرات الإنجاز</div>
+
+    <div class="progress-block">
+      <div class="progress-row">
+        <span class="progress-label">الاختبار النصفي</span>
+        <span class="progress-value">100%</span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" style="width:100%"></div></div>
+    </div>
+    <div class="progress-block">
+      <div class="progress-row">
+        <span class="progress-label">الاختبار النهائي</span>
+        <span class="progress-value">68%</span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill gold" style="width:68%"></div></div>
+    </div>
+
+    <div class="divider-title">الطلاب المتفوقون</div>
+
+    <div class="list">
+      <div class="list-item" style="cursor:default">
+        <div class="list-item-avatar gold">ف</div>
+        <div class="list-item-body">
+          <div class="list-item-title">فاطمة عبدالله</div>
+          <div class="list-item-sub">السنة الثانية · التفسير</div>
+        </div>
+        <span class="pill gold">98%</span>
+      </div>
+      <div class="list-item" style="cursor:default">
+        <div class="list-item-avatar gold">م</div>
+        <div class="list-item-body">
+          <div class="list-item-title">مريم الحسن</div>
+          <div class="list-item-sub">السنة الثالثة · الفقه</div>
+        </div>
+        <span class="pill gold">96%</span>
+      </div>
+      <div class="list-item" style="cursor:default">
+        <div class="list-item-avatar">أ</div>
+        <div class="list-item-body">
+          <div class="list-item-title">أحمد محمد علي</div>
+          <div class="list-item-sub">السنة الأولى · الحديث</div>
+        </div>
+        <span class="pill gold">94%</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== SHEET: Reports ===== -->
+<div class="sheet" id="sheet-reports" data-size="lg" role="dialog" aria-modal="true">
+  <div class="sheet-handle"></div>
+  <div class="sheet-header">
+    <div class="sheet-title">
+      <div class="title-icon"><svg class="icon"><use href="#i-chart"/></svg></div>
+      <div class="sheet-title-text">التقارير والإحصائيات <small>مؤشرات الأداء العام</small></div>
+    </div>
+    <button class="sheet-close" onclick="closeTopSheet()"><svg class="icon"><use href="#i-x"/></svg></button>
+  </div>
+  <div class="sheet-content">
+    <div class="chart">
+      <div class="chart-title">
+        <span>تطور عدد الطلاب</span>
+        <span>آخر 6 أشهر</span>
+      </div>
+      <div class="bars">
+        <div class="bar-col"><div class="bar" style="height:45%"></div><div class="bar-label">رجب</div></div>
+        <div class="bar-col"><div class="bar" style="height:58%"></div><div class="bar-label">شعبان</div></div>
+        <div class="bar-col"><div class="bar" style="height:65%"></div><div class="bar-label">رمضان</div></div>
+        <div class="bar-col"><div class="bar" style="height:72%"></div><div class="bar-label">شوال</div></div>
+        <div class="bar-col"><div class="bar" style="height:85%"></div><div class="bar-label">ذو القعدة</div></div>
+        <div class="bar-col"><div class="bar gold" style="height:96%"></div><div class="bar-label">ذو الحجة</div></div>
+      </div>
+    </div>
+
+    <div class="chart">
+      <div class="chart-title">
+        <span>نسب الحضور الأسبوعية</span>
+        <span>هذا الأسبوع</span>
+      </div>
+      <div class="bars">
+        <div class="bar-col"><div class="bar" style="height:82%"></div><div class="bar-label">الأحد</div></div>
+        <div class="bar-col"><div class="bar" style="height:90%"></div><div class="bar-label">الاثنين</div></div>
+        <div class="bar-col"><div class="bar" style="height:88%"></div><div class="bar-label">الثلاثاء</div></div>
+        <div class="bar-col"><div class="bar" style="height:76%"></div><div class="bar-label">الأربعاء</div></div>
+        <div class="bar-col"><div class="bar gold" style="height:94%"></div><div class="bar-label">الخميس</div></div>
+      </div>
+    </div>
+
+    <div class="divider-title">مؤشرات الأداء</div>
+
+    <div class="mini-stats">
+      <div class="mini-stat success"><div class="v">92%</div><div class="l">نجاح</div></div>
+      <div class="mini-stat olive"><div class="v">85%</div><div class="l">حضور</div></div>
+      <div class="mini-stat gold"><div class="v">78%</div><div class="l">تقدم</div></div>
+    </div>
+
+    <div class="progress-block">
+      <div class="progress-row">
+        <span class="progress-label">نسبة إتمام المناهج</span>
+        <span class="progress-value">82%</span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" style="width:82%"></div></div>
+    </div>
+    <div class="progress-block">
+      <div class="progress-row">
+        <span class="progress-label">رضا الطلاب عن المقررات</span>
+        <span class="progress-value">89%</span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill gold" style="width:89%"></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== SHEET: Announcements ===== -->
+<div class="sheet" id="sheet-announcements" data-size="lg" role="dialog" aria-modal="true">
+  <div class="sheet-handle"></div>
+  <div class="sheet-header">
+    <div class="sheet-title">
+      <div class="title-icon"><svg class="icon"><use href="#i-mega"/></svg></div>
+      <div class="sheet-title-text">الإعلانات والتنبيهات <small>3 جديدة اليوم</small></div>
+    </div>
+    <button class="sheet-close" onclick="closeTopSheet()"><svg class="icon"><use href="#i-x"/></svg></button>
+  </div>
+  <div class="sheet-content">
+    <div class="divider-title">آخر الإعلانات</div>
+
+    <div class="notice-card">
+      <div class="n-icon"><svg class="icon"><use href="#i-mega"/></svg></div>
+      <div class="n-body">
+        <div class="n-title">بدء الاختبارات النصفية</div>
+        <div class="n-text">تبدأ الاختبارات النصفية لجميع المراحل مطلع الأسبوع القادم بإذن الله.</div>
+        <div class="n-meta">منذ ساعتين · إعلان عام</div>
+      </div>
+    </div>
+
+    <div class="notice-card info">
+      <div class="n-icon"><svg class="icon"><use href="#i-users"/></svg></div>
+      <div class="n-body">
+        <div class="n-title">اجتماع الهيئة التعليمية</div>
+        <div class="n-text">اجتماع المدرسين لمناقشة الخطط الفصلية يوم الأربعاء القادم الساعة العاشرة صباحاً.</div>
+        <div class="n-meta">أمس · للمدرسين</div>
+      </div>
+    </div>
+
+    <div class="notice-card">
+      <div class="n-icon"><svg class="icon"><use href="#i-bell"/></svg></div>
+      <div class="n-body">
+        <div class="n-title">تحديث بيانات الطلاب</div>
+        <div class="n-text">يُرجى من المشرفين تحديث بيانات الطلاب المستجدين قبل نهاية الأسبوع.</div>
+        <div class="n-meta">منذ يومين · تنبيه إداري</div>
+      </div>
+    </div>
+
+    <div class="divider-title">إضافة إعلان جديد</div>
+
+    <div class="form-field">
+      <label>عنوان الإعلان</label>
+      <input type="text" placeholder="اكتب عنوان الإعلان...">
+    </div>
+    <div class="form-field">
+      <label>نص الإعلان</label>
+      <textarea placeholder="اكتب تفاصيل الإعلان هنا..."></textarea>
+    </div>
+    <button class="action-btn" onclick="showToast('تم حفظ الإعلان تجريبياً ✓'); closeTopSheet();">
+      <svg class="icon"><use href="#i-plus"/></svg>
+      نشر الإعلان
+    </button>
+  </div>
+</div>
+
+<!-- ===== SHEET: Profile ===== -->
+<div class="sheet" id="sheet-profile" data-size="md" role="dialog" aria-modal="true">
+  <div class="sheet-handle"></div>
+  <div class="sheet-header">
+    <div class="sheet-title">
+      <div class="title-icon" data-tint="gold"><svg class="icon"><use href="#i-user"/></svg></div>
+      <div class="sheet-title-text">الملف الشخصي</div>
+    </div>
+    <button class="sheet-close" onclick="closeTopSheet()"><svg class="icon"><use href="#i-x"/></svg></button>
+  </div>
+  <div class="sheet-content">
+    <div class="profile-head">
+      <div class="profile-avatar">أ</div>
+      <div class="profile-name">أستاذ أحمد الشمري</div>
+      <div class="profile-role">مشرف عام · معهد المنارة</div>
+    </div>
+
+    <div class="divider-title">معلومات الحساب</div>
+
+    <div class="info-row">
+      <div class="info-label"><svg class="icon"><use href="#i-mail"/></svg> البريد الإلكتروني</div>
+      <div class="info-value" dir="ltr">a.ahmad@manara.edu</div>
+    </div>
+    <div class="info-row">
+      <div class="info-label"><svg class="icon"><use href="#i-phone"/></svg> رقم الجوال</div>
+      <div class="info-value" dir="ltr">+966 55 123 4567</div>
+    </div>
+    <div class="info-row">
+      <div class="info-label"><svg class="icon"><use href="#i-user"/></svg> الرقم الوظيفي</div>
+      <div class="info-value">MNR-001</div>
+    </div>
+
+    <div class="divider-title">إعدادات الحساب</div>
+
+    <button class="setting-item" onclick="showToast('فتح تعديل الحساب')">
+      <div class="s-left"><svg class="icon"><use href="#i-edit"/></svg> تعديل البيانات</div>
+      <div class="s-right"><svg class="icon"><use href="#i-chevron-left"/></svg></div>
+    </button>
+    <button class="setting-item" onclick="showToast('فتح الإعدادات')">
+      <div class="s-left"><svg class="icon"><use href="#i-settings"/></svg> إعدادات الحساب</div>
+      <div class="s-right"><svg class="icon"><use href="#i-chevron-left"/></svg></div>
+    </button>
+    <button class="setting-item" onclick="showToast('فتح تغيير اللغة')">
+      <div class="s-left"><svg class="icon"><use href="#i-globe"/></svg> اللغة</div>
+      <div class="s-right" style="font-size:12px;font-weight:600">العربية</div>
+    </button>
+    <button class="setting-item" onclick="showToast('فتح تغيير كلمة المرور')">
+      <div class="s-left"><svg class="icon"><use href="#i-lock"/></svg> كلمة المرور</div>
+      <div class="s-right"><svg class="icon"><use href="#i-chevron-left"/></svg></div>
+    </button>
+    <button class="setting-item danger" onclick="showToast('تسجيل خروج تجريبي')">
+      <div class="s-left"><svg class="icon"><use href="#i-logout"/></svg> تسجيل الخروج</div>
+      <div class="s-right"><svg class="icon"><use href="#i-chevron-left"/></svg></div>
+    </button>
+  </div>
+</div>
+
+<!-- ===== SHEET: Notifications ===== -->
+<div class="sheet" id="sheet-notifs" data-size="md" role="dialog" aria-modal="true">
+  <div class="sheet-handle"></div>
+  <div class="sheet-header">
+    <div class="sheet-title">
+      <div class="title-icon"><svg class="icon"><use href="#i-bell"/></svg></div>
+      <div class="sheet-title-text">الإشعارات <small>3 إشعارات جديدة</small></div>
+    </div>
+    <button class="sheet-close" onclick="closeTopSheet()"><svg class="icon"><use href="#i-x"/></svg></button>
+  </div>
+  <div class="sheet-content">
+    <div class="notice-card">
+      <div class="n-icon"><svg class="icon"><use href="#i-mega"/></svg></div>
+      <div class="n-body">
+        <div class="n-title">إعلان جديد: بدء الاختبارات النصفية</div>
+        <div class="n-text">نشر المشرف العام إعلاناً بخصوص موعد الاختبارات.</div>
+        <div class="n-meta">منذ ساعتين</div>
+      </div>
+    </div>
+    <div class="notice-card info">
+      <div class="n-icon"><svg class="icon"><use href="#i-calendar"/></svg></div>
+      <div class="n-body">
+        <div class="n-title">تنبيه: اجتماع الهيئة التعليمية</div>
+        <div class="n-text">تمت إضافة الاجتماع القادم إلى جدولك.</div>
+        <div class="n-meta">منذ 5 ساعات</div>
+      </div>
+    </div>
+    <div class="notice-card">
+      <div class="n-icon"><svg class="icon"><use href="#i-check"/></svg></div>
+      <div class="n-body">
+        <div class="n-title">تم اعتماد النتائج النصفية</div>
+        <div class="n-text">تم اعتماد نتائج السنة الثانية من قِبل الإدارة.</div>
+        <div class="n-meta">أمس</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== SHEET: Student Detail ===== -->
+<div class="sheet" id="sheet-student-detail" data-size="md" role="dialog" aria-modal="true">
+  <div class="sheet-handle"></div>
+  <div class="sheet-header">
+    <div class="sheet-title">
+      <div class="title-icon"><svg class="icon"><use href="#i-user"/></svg></div>
+      <div class="sheet-title-text">تفاصيل الطالب</div>
+    </div>
+    <button class="sheet-close" onclick="closeTopSheet()"><svg class="icon"><use href="#i-x"/></svg></button>
+  </div>
+  <div class="sheet-content">
+    <div class="profile-head" style="padding-top:4px">
+      <div class="profile-avatar" style="width:72px;height:72px;font-size:26px" id="sd-avatar">أم</div>
+      <div class="profile-name" id="sd-name">أحمد محمد علي</div>
+      <div class="profile-role" id="sd-year">السنة الأولى · رقم 1023</div>
+    </div>
+
+    <div class="info-row">
+      <div class="info-label">الحالة الدراسية</div>
+      <div class="info-value"><span class="pill success" id="sd-status">نشط</span></div>
+    </div>
+    <div class="info-row">
+      <div class="info-label">المعدل العام</div>
+      <div class="info-value" style="color:var(--olive)">88%</div>
+    </div>
+    <div class="info-row">
+      <div class="info-label">نسبة الحضور</div>
+      <div class="info-value" style="color:var(--success)">92%</div>
+    </div>
+    <div class="info-row">
+      <div class="info-label">المقررات المسجلة</div>
+      <div class="info-value">6 مقررات</div>
+    </div>
+
+    <div class="divider-title">المقررات</div>
+
+    <div class="progress-block">
+      <div class="progress-row">
+        <span class="progress-label">الفقه وأصوله</span>
+        <span class="progress-value">92%</span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" style="width:92%"></div></div>
+    </div>
+    <div class="progress-block">
+      <div class="progress-row">
+        <span class="progress-label">التفسير</span>
+        <span class="progress-value">86%</span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill gold" style="width:86%"></div></div>
+    </div>
+
+    <button class="action-btn outline" onclick="showToast('فتح الملف الأكاديمي الكامل')">
+      عرض الملف الأكاديمي الكامل
+    </button>
+  </div>
+</div>
+
+<!-- ===== SHEET: Teacher Detail ===== -->
+<div class="sheet" id="sheet-teacher-detail" data-size="md" role="dialog" aria-modal="true">
+  <div class="sheet-handle"></div>
+  <div class="sheet-header">
+    <div class="sheet-title">
+      <div class="title-icon" data-tint="gold"><svg class="icon"><use href="#i-user"/></svg></div>
+      <div class="sheet-title-text">تفاصيل المدرس</div>
+    </div>
+    <button class="sheet-close" onclick="closeTopSheet()"><svg class="icon"><use href="#i-x"/></svg></button>
+  </div>
+  <div class="sheet-content">
+    <div class="profile-head" style="padding-top:4px">
+      <div class="profile-avatar" style="width:72px;height:72px;font-size:26px" id="td-avatar">عس</div>
+      <div class="profile-name" id="td-name">د. عبدالرحمن السيد</div>
+      <div class="profile-role" id="td-role">أستاذ الفقه وأصوله</div>
+    </div>
+
+    <div class="info-row">
+      <div class="info-label">المقررات المسندة</div>
+      <div class="info-value" id="td-courses">الفقه · أصول الفقه</div>
+    </div>
+    <div class="info-row">
+      <div class="info-label">عدد الطلاب</div>
+      <div class="info-value">85 طالب</div>
+    </div>
+    <div class="info-row">
+      <div class="info-label">سنوات الخبرة</div>
+      <div class="info-value">12 سنة</div>
+    </div>
+
+    <div class="divider-title">مؤشرات الأداء</div>
+
+    <div class="progress-block">
+      <div class="progress-row">
+        <span class="progress-label">نسبة إتمام المنهج</span>
+        <span class="progress-value">94%</span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" style="width:94%"></div></div>
+    </div>
+    <div class="progress-block">
+      <div class="progress-row">
+        <span class="progress-label">رضا الطلاب</span>
+        <span class="progress-value">96%</span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill gold" style="width:96%"></div></div>
+    </div>
+
+    <button class="action-btn outline" onclick="showToast('فتح الملف الأكاديمي للمدرس')">
+      عرض الملف الكامل
+    </button>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast">تم</div>
+
+<script>
+  /* ===== Sheet stack ===== */
+  const sheetStack = [];
+  let zCounter = 101;
+
+  function openSheet(id) {
+    const sheet = document.getElementById(id);
+    if (!sheet) return;
+    // prevent duplicate open
+    if (sheetStack.includes(id)) return;
+    sheet.style.zIndex = ++zCounter;
+    sheetStack.push(id);
+    // force reflow then activate
+    requestAnimationFrame(() => sheet.classList.add('active'));
+    updateOverlay();
+    document.body.classList.add('sheet-open');
+  }
+
+  function closeTopSheet() {
+    const id = sheetStack.pop();
+    if (!id) return;
+    const sheet = document.getElementById(id);
+    if (sheet) sheet.classList.remove('active');
+    updateOverlay();
+    if (sheetStack.length === 0) {
+      document.body.classList.remove('sheet-open');
+    }
+  }
+
+  function updateOverlay() {
+    const overlay = document.getElementById('overlay');
+    if (sheetStack.length > 0) overlay.classList.add('active');
+    else overlay.classList.remove('active');
+  }
+
+  // close sheets on Escape
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') closeTopSheet();
+  });
+
+  /* ===== Bottom nav ===== */
+  function navTo(el, sheetId) {
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    el.classList.add('active');
+    if (sheetId) {
+      openSheet(sheetId);
+    } else {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  }
+
+  /* ===== Student detail ===== */
+  function openStudentDetail(name, year, status, statusType) {
+    document.getElementById('sd-name').textContent = name;
+    document.getElementById('sd-year').textContent = year + ' · رقم ' + Math.floor(1000 + Math.random() * 199);
+    document.getElementById('sd-avatar').textContent = name.split(' ').map(w => w[0]).slice(0, 2).join('');
+    const st = document.getElementById('sd-status');
+    st.textContent = status;
+    st.className = 'pill ' + statusType;
+    openSheet('sheet-student-detail');
+  }
+
+  /* ===== Teacher detail ===== */
+  function openTeacherDetail(name, role, courses, initials) {
+    document.getElementById('td-name').textContent = name;
+    document.getElementById('td-role').textContent = role;
+    document.getElementById('td-courses').textContent = courses;
+    document.getElementById('td-avatar').textContent = initials;
+    openSheet('sheet-teacher-detail');
+  }
+
+  /* ===== Toast ===== */
+  let toastTimer;
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
+  }
+
+  /* ===== Chips demo interactivity ===== */
+  document.querySelectorAll('.chips').forEach(group => {
+    group.querySelectorAll('.chip').forEach(chip => {
+      chip.addEventListener('click', () => {
+        group.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+        chip.classList.add('active');
+      });
+    });
+  });
+</script>
+</body>
+</html>
