@@ -263,6 +263,44 @@ describe("identity: sign-in with Google, sessions and sign-out", () => {
       assert.deepEqual(body.roles, [Role.owner, Role.teacher]);
     });
 
+    it("returns the name of the Google account, kept current at each sign-in", async () => {
+      const user = await seedUser(db.prisma, { roles: [Role.student] });
+      const sessionName = async (token: string) =>
+        (
+          (await (
+            await fetch(`${server.baseUrl}/v1/identity/session`, { headers: bearer(token) })
+          ).json()) as { name?: string }
+        ).name;
+
+      // No name from Google: none is invented.
+      const first = await signInNative(server.baseUrl, google, user, Role.student);
+      assert.equal(await sessionName(first), undefined);
+
+      const named = await postSignIn(server.baseUrl, {
+        idToken: await google.sign({ sub: user.subject ?? "", name: "  اسم أول  " }),
+        role: Role.student,
+        platform: "native",
+      });
+      assert.equal(named.status, 200);
+      const body = (await named.json()) as { session: { name?: string }; token: string };
+      assert.equal(body.session.name, "اسم أول");
+      assert.equal(await sessionName(body.token), "اسم أول");
+
+      const renamed = await postSignIn(server.baseUrl, {
+        idToken: await google.sign({ sub: user.subject ?? "", name: "اسم ثانٍ" }),
+        role: Role.student,
+        platform: "native",
+      });
+      assert.equal(
+        ((await renamed.json()) as { session: { name?: string } }).session.name,
+        "اسم ثانٍ",
+      );
+      // A later token without a name keeps the stored one.
+      const again = await signInNative(server.baseUrl, google, user, Role.student);
+      assert.equal(await sessionName(again), "اسم ثانٍ");
+      assert.equal((await db.prisma.user.findUnique({ where: { id: user.id } }))?.name, "اسم ثانٍ");
+    });
+
     it("rejects requests without a session, or with an unknown token", async () => {
       for (const headers of [{}, bearer("unknown-token"), { cookie: `${SESSION_COOKIE}=nope` }]) {
         const response = await fetch(`${server.baseUrl}/v1/identity/session`, { headers });

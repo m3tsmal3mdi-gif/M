@@ -41,6 +41,8 @@ model User {
   /// Lower-cased. Used once, to link the Google account on the first sign-in; afterwards the
   /// account is matched by its stable Google subject only.
   email         String         @unique
+  /// The name on the user's Google account, refreshed at each sign-in; shown in the portal.
+  name          String?        @db.VarChar(200)
   createdAt     DateTime       @default(now()) @map("created_at")
   updatedAt     DateTime       @updatedAt @map("updated_at")
   googleAccount GoogleAccount?
