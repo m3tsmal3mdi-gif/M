@@ -9,7 +9,14 @@ import { IS_PUBLIC_KEY } from "../../src/identity/public.decorator";
 import { startTestApp, type TestApp } from "./test-app";
 
 /** The only endpoints reachable without a session. Adding one here needs a reason. */
-const PUBLIC_ENDPOINTS = ["GET /v1/health", "POST /v1/identity/sign-in"];
+const PUBLIC_ENDPOINTS = [
+  "GET /v1/health",
+  "POST /v1/identity/sign-in",
+  // Students without an account yet: sign-in with a password and registration (D-027).
+  "POST /v1/identity/sign-in/password",
+  "POST /v1/registration/google",
+  "POST /v1/registration/password",
+];
 
 /** Test-only routes registered by test-app.ts. */
 const isTestProbe = (path: string) => path.startsWith("/v1/test-probe");

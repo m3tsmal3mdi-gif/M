@@ -20,6 +20,8 @@ export const ErrorCode = {
   InternalError: "INTERNAL_ERROR",
   ServiceUnavailable: "SERVICE_UNAVAILABLE",
   DatabaseUnavailable: "DATABASE_UNAVAILABLE",
+  /** A student's own account that the owner has not accepted yet (D-028). */
+  AccountPending: "ACCOUNT_PENDING",
 } as const;
 
 export type ErrorCode = (typeof ErrorCode)[keyof typeof ErrorCode];
@@ -41,6 +43,7 @@ export const ERROR_MESSAGES: Readonly<Record<ErrorCode, string>> = {
   INTERNAL_ERROR: "حدث خطأ غير متوقع. حاول مرة أخرى لاحقاً.",
   SERVICE_UNAVAILABLE: "الخدمة غير متاحة حالياً. حاول مرة أخرى لاحقاً.",
   DATABASE_UNAVAILABLE: "تعذر الاتصال بقاعدة البيانات. حاول مرة أخرى لاحقاً.",
+  ACCOUNT_PENDING: "حسابك قيد المراجعة. ستتمكن من الدخول بعد قبول إدارة المعهد.",
 };
 
 const STATUS_CODES: ReadonlyMap<number, ErrorCode> = new Map<number, ErrorCode>([

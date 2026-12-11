@@ -32,8 +32,9 @@ import { APP_CONFIG, type AppConfig } from "../config/app-config";
 import { ApiException } from "../common/errors/api-error";
 import { AuditAction, AuditOutcome } from "@prisma/client";
 import { AuditReason, AuditService } from "../audit/audit.service";
-import { SessionView, SignInInput, SignInResult } from "./identity.dto";
-import { IdentityService } from "./identity.service";
+import { type ClientPlatform, SessionView, SignInInput, SignInResult } from "./identity.dto";
+import { IdentityService, type SignedIn } from "./identity.service";
+import { PasswordSignInInput } from "./registration.dto";
 import { Public } from "./public.decorator";
 import { SignInRateLimitGuard } from "./sign-in-rate-limit.guard";
 import { CurrentSession } from "./request-session";
@@ -83,40 +84,52 @@ export class IdentityController {
     @Res({ passthrough: true }) response: Response,
   ): Promise<SignInResult> {
     const requestId = requestIdOf(response);
-    // The web client receives a cookie, so only the allowed origins may ask for one.
-    if (input.platform === "web" && !isAllowedOrigin(request.headers.origin, this.config)) {
-      await this.audit.recordRejection({
-        action: AuditAction.sign_in,
-        outcome: AuditOutcome.failure,
-        role: input.role,
-        reason: AuditReason.UntrustedOrigin,
-        requestId,
-      });
-      throw new ApiException(HttpStatus.FORBIDDEN, ErrorCode.Forbidden);
-    }
-
+    await checkOrigin(this.audit, this.config, input.platform, input.role, request, requestId);
     const signedIn = await this.identity.signIn({
       idToken: input.idToken,
       role: input.role,
       requestId,
     });
-    const session: SessionView = {
-      userId: signedIn.userId,
-      role: signedIn.role,
-      roles: [...signedIn.roles],
-      expiresAt: signedIn.expiresAt.toISOString(),
-      ...(signedIn.name === null ? {} : { name: signedIn.name }),
-    };
+    return respond(this.config, input.platform, signedIn, response);
+  }
 
-    if (input.platform === "web") {
-      response.cookie(
-        SESSION_COOKIE,
-        signedIn.token,
-        sessionCookieOptions(this.config, SESSION_LIFETIME_MS),
-      );
-      return { session };
-    }
-    return { session, token: signedIn.token };
+  @Post("sign-in/password")
+  @Public()
+  @UseGuards(SignInRateLimitGuard)
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({
+    summary: "الدخول بالبريد وكلمة المرور إلى واجهة الطالب (D-027)",
+    description:
+      "لمن أنشأ حسابه بالبريد وكلمة المرور، بعد قبول الإدارة لتسجيله (D-028). البريد غير المسجل وكلمة المرور الخاطئة لهما الجواب نفسه.",
+  })
+  @ApiOkResponse({ type: SignInResult })
+  @ApiUnauthorizedResponse({
+    type: ApiErrorResponse,
+    description: "البريد أو كلمة المرور غير صحيحة",
+  })
+  @ApiForbiddenResponse({
+    type: ApiErrorResponse,
+    description:
+      "واجهة غير واجهة الطالب، أو التسجيل قيد المراجعة (ACCOUNT_PENDING)، أو لم يُقبل، أو لا يملك الدور",
+  })
+  @ApiTooManyRequestsResponse({
+    type: ApiErrorResponse,
+    description: "محاولات دخول كثيرة من العنوان نفسه. الترويسة Retry-After تذكر الثواني الباقية",
+  })
+  async signInWithPassword(
+    @Body() input: PasswordSignInInput,
+    @Req() request: Request,
+    @Res({ passthrough: true }) response: Response,
+  ): Promise<SignInResult> {
+    const requestId = requestIdOf(response);
+    await checkOrigin(this.audit, this.config, input.platform, input.role, request, requestId);
+    const signedIn = await this.identity.signInWithPassword({
+      email: input.email,
+      password: input.password,
+      role: input.role,
+      requestId,
+    });
+    return respond(this.config, input.platform, signedIn, response);
   }
 
   @Get("session")
@@ -152,4 +165,49 @@ export class IdentityController {
     await this.identity.signOut(session, requestIdOf(response));
     response.clearCookie(SESSION_COOKIE, sessionCookieOptions(this.config));
   }
+}
+
+/** The web client receives a cookie, so only the allowed origins may ask for one. */
+async function checkOrigin(
+  audit: AuditService,
+  config: AppConfig,
+  platform: ClientPlatform,
+  role: SignInInput["role"],
+  request: Request,
+  requestId: string,
+): Promise<void> {
+  if (platform !== "web" || isAllowedOrigin(request.headers.origin, config)) return;
+  await audit.recordRejection({
+    action: AuditAction.sign_in,
+    outcome: AuditOutcome.failure,
+    role,
+    reason: AuditReason.UntrustedOrigin,
+    requestId,
+  });
+  throw new ApiException(HttpStatus.FORBIDDEN, ErrorCode.Forbidden);
+}
+
+/** The session in a cookie for the web, or its token in the body for the apps. */
+function respond(
+  config: AppConfig,
+  platform: ClientPlatform,
+  signedIn: SignedIn,
+  response: Response,
+): SignInResult {
+  const session: SessionView = {
+    userId: signedIn.userId,
+    role: signedIn.role,
+    roles: [...signedIn.roles],
+    expiresAt: signedIn.expiresAt.toISOString(),
+    ...(signedIn.name === null ? {} : { name: signedIn.name }),
+  };
+  if (platform === "web") {
+    response.cookie(
+      SESSION_COOKIE,
+      signedIn.token,
+      sessionCookieOptions(config, SESSION_LIFETIME_MS),
+    );
+    return { session };
+  }
+  return { session, token: signedIn.token };
 }
