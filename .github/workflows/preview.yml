@@ -1,0 +1,103 @@
+name: Preview
+
+# Publishes the web preview (build:web:dev-preview) to Cloudflare Pages after CI passes on main,
+# with the Pages Function in preview/functions that forwards /v1/* to the API on Render, so the
+# app and the API share one site (Safari on iPad blocks cookies from a second site).
+# The API on Render deploys itself from main through render.yaml.
+# Setup (repository secret and variables) is in README.md, section «المعاينة».
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: preview
+  cancel-in-progress: false
+
+jobs:
+  deploy-web:
+    name: Deploy web preview to Cloudflare Pages
+    # Only after a successful CI run on a push to main, or when started by hand.
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.event == 'push')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    # The Cloudflare token is given only to the steps that need it (check, PATCH, deploy), never
+    # to install or build scripts.
+    env:
+      CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+      PAGES_PROJECT: almanarah-preview
+      # The app calls its own domain; the Pages Function forwards /v1/* to API_ORIGIN.
+      EXPO_PUBLIC_API_URL: https://almanarah-preview.pages.dev
+      API_ORIGIN: ${{ vars.PREVIEW_API_URL }}
+    steps:
+      - name: Check preview settings
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          missing=""
+          [ -n "$CLOUDFLARE_API_TOKEN" ] || missing="$missing secret CLOUDFLARE_API_TOKEN,"
+          [ -n "$CLOUDFLARE_ACCOUNT_ID" ] || missing="$missing variable CLOUDFLARE_ACCOUNT_ID,"
+          [ -n "$API_ORIGIN" ] || missing="$missing variable PREVIEW_API_URL,"
+          case "$API_ORIGIN" in
+            "" | https://*) ;;
+            *) echo "::error::PREVIEW_API_URL must start with https://." && exit 1 ;;
+          esac
+          if [ -n "$missing" ]; then
+            echo "::error::Missing repository settings:${missing%,}. See README.md, section «المعاينة»."
+            exit 1
+          fi
+
+      # Actions are pinned to full commit SHAs; the release tag is in the comment.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # The exact commit CI passed on; the default branch head for a manual run.
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      # The Google web client id is public (not a secret) and is inlined into the bundle at build
+      # time. Without the repository variable it is empty and the sign-in button stays disabled.
+      - name: Build web preview
+        env:
+          EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID: ${{ vars.GOOGLE_WEB_CLIENT_ID }}
+        run: pnpm --filter @almanarah/client run build:web:dev-preview
+
+      # The Function reads API_ORIGIN from the Pages project settings; new deployments pick it up.
+      - name: Set API origin for the Pages Function
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          curl --fail-with-body --silent --show-error -X PATCH \
+            "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/pages/projects/$PAGES_PROJECT" \
+            -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
+            -H "Content-Type: application/json" \
+            --data "$(jq -n --arg v "${API_ORIGIN%/}" \
+              '{deployment_configs: {production: {env_vars: {API_ORIGIN: {type: "plain_text", value: $v}}}}}')" \
+            > /dev/null
+
+      # Run from preview/ so wrangler finds preview/functions. wrangler is pinned and fetched
+      # only here, so it stays out of the workspace lockfile.
+      - name: Deploy to Cloudflare Pages
+        working-directory: preview
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: >-
+          pnpm dlx wrangler@4.169.1 pages deploy ../apps/client/dist
+          --project-name "$PAGES_PROJECT"
+          --branch main
+          --commit-hash "${{ github.event.workflow_run.head_sha || github.sha }}"

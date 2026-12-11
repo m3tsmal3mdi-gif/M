@@ -1,0 +1,1374 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#4F5D2F">
+<title>معهد المنارة لتخريج الدعاة — بوابة الطالب</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --olive:#4F5D2F;--olive-dark:#3C4823;--olive-soft:#EDEFE4;
+  --gold:#C49A2C;--gold-dark:#8A6A12;--gold-soft:#F4EBD4;
+  --ivory:#F7F3E8;--white:#FFFFFF;
+  --ink:#24281D;--ink-2:#585E4F;--muted:#8A9082;
+  --line:#E7E4D7;--line-2:#F0EEE4;
+  --green:#3F7D4E;--green-soft:#E9F1EA;
+  --red:#B4483C;--red-soft:#F8ECEA;
+  --radius-xl:28px;--radius-l:22px;--radius-m:16px;--radius-s:12px;
+  --shadow-sm:0 1px 2px rgba(36,40,29,.04);
+  --shadow:0 1px 2px rgba(36,40,29,.04), 0 14px 34px -20px rgba(36,40,29,.24);
+  --shadow-sheet:0 -16px 70px -22px rgba(30,34,22,.35);
+  --ease:cubic-bezier(.32,.72,0,1);
+}
+*,*::before,*::after{box-sizing:border-box}
+*{margin:0;padding:0}
+html,body{height:100%}
+body{font-family:'Tajawal',-apple-system,'Segoe UI',sans-serif;font-size:15px;line-height:1.65;color:var(--ink);background:var(--ivory);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;overflow-x:hidden}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+a{color:inherit;text-decoration:none}
+ul,ol{list-style:none}
+svg{display:block}
+input{font:inherit;color:inherit}
+::selection{background:var(--gold-soft)}
+body:not(.logged){overflow:hidden}
+body.sheet-open{overflow:hidden}
+.shell{width:100%;max-width:1080px;margin-inline:auto;padding-inline:18px}
+.muted{color:var(--muted)}
+.sm{font-size:12.5px}
+
+/* شاشة الدخول */
+.login{position:fixed;inset:0;z-index:120;display:grid;grid-template-columns:1fr;background:var(--ivory);overflow-y:auto;transition:opacity .5s var(--ease), transform .5s var(--ease)}
+.login.is-out{opacity:0;transform:scale(1.015);pointer-events:none}
+.login-visual{display:none}
+.login-form-wrap{display:grid;place-items:center;padding:36px 22px 50px;min-height:100%}
+.login-card{width:100%;max-width:400px}
+.brandmark{width:54px;height:54px;border-radius:17px;background:var(--olive);display:grid;place-content:center;box-shadow:0 12px 28px -16px rgba(79,93,47,.9);flex:none}
+.brandmark svg{width:30px;height:30px}
+.brandmark.lg{width:72px;height:72px;border-radius:22px}
+.brandmark.lg svg{width:38px;height:38px}
+.login-head{display:flex;align-items:center;gap:13px;margin-bottom:34px}
+.login-head h1{font-size:17px;font-weight:700;line-height:1.3}
+.login-head p{font-size:12px;color:var(--muted);line-height:1.4}
+.login-card h2{font-size:26px;font-weight:700;letter-spacing:-.025em;margin-bottom:6px}
+.login-card .sub{font-size:13.5px;color:var(--ink-2);margin-bottom:28px;line-height:1.6}
+.field{display:block;margin-bottom:16px}
+.field > span{display:block;font-size:12.5px;font-weight:500;color:var(--ink-2);margin-bottom:7px}
+.input-wrap{position:relative;display:flex;align-items:center}
+.input-wrap .fi{position:absolute;inset-inline-start:14px;width:18px;height:18px;color:var(--muted);pointer-events:none}
+.input-wrap input{width:100%;padding:13px 44px 13px 16px;background:var(--white);border:1px solid var(--line);border-radius:14px;font-size:14px;transition:border-color .2s, box-shadow .2s}
+.input-wrap input::placeholder{color:#B4B8AC}
+.input-wrap input:focus{outline:none;border-color:var(--olive);box-shadow:0 0 0 3.5px rgba(79,93,47,.1)}
+.eye{position:absolute;inset-inline-end:8px;width:34px;height:34px;border-radius:10px;display:grid;place-content:center;color:var(--muted)}
+.eye:hover{background:var(--ivory)}
+.eye svg{width:18px;height:18px}
+.login-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:4px 0 22px}
+.check-line{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--ink-2);cursor:pointer;user-select:none}
+.check-line input{position:absolute;opacity:0;width:0;height:0}
+.check-line .box{width:19px;height:19px;border-radius:6px;border:1.6px solid var(--line);display:grid;place-content:center;color:transparent;transition:.18s;background:var(--white)}
+.check-line .box svg{width:12px;height:12px}
+.check-line input:checked + .box{background:var(--olive);border-color:var(--olive);color:#fff}
+.link{font-size:13px;font-weight:500;color:var(--olive);display:inline-flex;align-items:center;gap:4px}
+.link:hover{color:var(--olive-dark);text-decoration:underline;text-underline-offset:3px}
+.btn-primary{width:100%;padding:14px;background:var(--olive);color:#fff;border-radius:14px;font-size:15px;font-weight:700;transition:background .2s, transform .15s, box-shadow .2s;box-shadow:0 14px 28px -18px rgba(79,93,47,.95);position:relative}
+.btn-primary:hover{background:var(--olive-dark)}
+.btn-primary:active{transform:scale(.985)}
+.btn-primary.loading{color:transparent;pointer-events:none}
+.btn-primary.loading::after{content:"";position:absolute;inset:0;margin:auto;width:19px;height:19px;border-radius:50%;border:2.4px solid rgba(255,255,255,.35);border-top-color:#fff;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.demo-box{margin-top:22px;padding:16px;border-radius:16px;border:1px dashed var(--line);background:var(--white);text-align:center}
+.demo-box .dtitle{font-size:12px;font-weight:500;color:var(--muted);display:flex;align-items:center;justify-content:center;gap:6px;margin-bottom:10px}
+.demo-box .dtitle svg{width:13px;height:13px}
+.demo-btn{width:100%;padding:12px;border-radius:12px;background:var(--gold-soft);color:var(--gold-dark);font-size:13.5px;font-weight:700;transition:.2s;display:flex;align-items:center;justify-content:center;gap:8px}
+.demo-btn:hover{background:#EFE1BE;transform:translateY(-1px)}
+.demo-btn svg{width:16px;height:16px}
+.hint{margin-top:18px;text-align:center;font-size:11.5px;color:var(--muted);line-height:1.7}
+@media(min-width:940px){
+  .login{grid-template-columns:1fr 1fr}
+  .login-visual{display:grid;place-items:center;background:var(--olive);position:relative;overflow:hidden;padding:48px}
+  .login-visual::before,.login-visual::after{content:"";position:absolute;border:1.5px solid rgba(196,154,44,.32);border-radius:50% 50% 0 0;border-bottom:0}
+  .login-visual::before{width:440px;height:540px;bottom:-150px}
+  .login-visual::after{width:300px;height:400px;bottom:-130px;border-color:rgba(196,154,44,.15)}
+  .lv-inner{position:relative;text-align:center;color:#fff;max-width:360px}
+  .lv-inner .brandmark{background:rgba(255,255,255,.08);margin:0 auto 24px;box-shadow:none;border:1px solid rgba(196,154,44,.45)}
+  .lv-inner h1{font-size:28px;font-weight:700;letter-spacing:-.025em}
+  .lv-inner .sub{color:rgba(255,255,255,.6);font-size:13.5px;margin-top:3px}
+  .lv-inner blockquote{margin-top:38px;font-size:14px;line-height:2.05;color:rgba(255,255,255,.82);padding-top:28px;border-top:1px solid rgba(255,255,255,.14)}
+  .mobile-brand{display:none}
+}
+
+/* التطبيق */
+.app{opacity:0;transition:opacity .55s var(--ease) .1s;min-height:100%}
+body.logged .app{opacity:1}
+.topbar{position:sticky;top:0;z-index:40;background:rgba(247,243,232,.92);backdrop-filter:saturate(180%) blur(16px);-webkit-backdrop-filter:saturate(180%) blur(16px);border-bottom:1px solid var(--line-2)}
+.topbar-in{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-block:11px}
+.brand-group{display:flex;align-items:center;gap:11px;padding:4px 8px 4px 4px;border-radius:13px;text-align:start;transition:.18s}
+.brand-group:hover{background:rgba(79,93,47,.06)}
+.menu-icon{width:36px;height:36px;border-radius:11px;display:grid;place-content:center;color:var(--olive);transition:.18s;flex:none}
+.menu-icon svg{width:20px;height:20px}
+.brand-txt{display:block;line-height:1.3}
+.brand-txt .b1{display:block;font-size:13.5px;font-weight:700;letter-spacing:-.01em;color:var(--ink)}
+.brand-txt .b2{display:block;font-size:10.5px;color:var(--muted)}
+.topbar-actions{display:flex;align-items:center;gap:8px}
+.icon-btn{position:relative;width:40px;height:40px;border-radius:12px;background:var(--white);border:1px solid var(--line);display:grid;place-content:center;color:var(--ink-2);transition:.2s}
+.icon-btn:hover{border-color:var(--gold);color:var(--olive)}
+.icon-btn svg{width:19px;height:19px}
+
+/* القائمة */
+.dd-backdrop{position:fixed;inset:0;z-index:94;background:rgba(30,34,22,.24);opacity:0;pointer-events:none;transition:opacity .24s var(--ease)}
+.dd-backdrop.open{opacity:1;pointer-events:auto}
+.dropdown{position:fixed;top:62px;inset-inline-start:14px;z-index:95;width:min(300px, calc(100vw - 28px));max-height:calc(100vh - 82px);background:var(--white);border:1px solid var(--line);border-radius:var(--radius-l);box-shadow:0 26px 64px -26px rgba(30,34,22,.5);opacity:0;transform:translateY(-6px) scale(.97);transform-origin:top right;pointer-events:none;transition:opacity .22s var(--ease), transform .22s var(--ease);display:flex;flex-direction:column;overflow:hidden}
+.dropdown.open{opacity:1;transform:none;pointer-events:auto}
+.dd-head{display:flex;align-items:center;gap:12px;padding:16px 18px 14px;border-bottom:1px solid var(--line-2);background:linear-gradient(135deg, #FBF8EE 0%, var(--white) 100%)}
+.dd-avatar{width:46px;height:46px;border-radius:50%;background:var(--olive);color:#fff;display:grid;place-content:center;font-size:16px;font-weight:700;flex:none;box-shadow:0 0 0 2.5px var(--white), 0 0 0 4px var(--gold-soft)}
+.dd-info b{display:block;font-size:14px;font-weight:700;line-height:1.35;color:var(--ink)}
+.dd-info span{display:block;font-size:11px;color:var(--muted);margin-top:2px}
+.dd-list{flex:1;min-height:0;overflow-y:auto;padding:8px 6px 12px;scrollbar-width:thin}
+.dd-list::-webkit-scrollbar{width:4px}
+.dd-list::-webkit-scrollbar-thumb{background:var(--line);border-radius:99px}
+.dd-item{display:flex;align-items:center;gap:11px;width:100%;padding:10px 12px;border-radius:11px;font-size:13.5px;font-weight:500;color:var(--ink);text-align:start;transition:.15s}
+.dd-item:hover{background:var(--ivory);color:var(--olive)}
+.dd-item svg{width:17px;height:17px;color:var(--muted);flex:none;transition:.15s}
+.dd-item:hover svg{color:var(--olive)}
+.dd-item span{flex:1}
+.dd-item.danger{color:var(--red)}
+.dd-item.danger svg{color:var(--red)}
+.dd-item.danger:hover{background:var(--red-soft)}
+.dd-sep{height:1px;background:var(--line-2);margin:6px 12px}
+
+/* الرئيسية */
+.home{display:grid;gap:14px;max-width:680px;margin-inline:auto;padding:16px 16px 48px}
+.stages-bar{background:var(--white);border:1px solid var(--line);border-radius:var(--radius-l);padding:16px 18px 14px;box-shadow:var(--shadow)}
+.sb-top{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:14px}
+.sb-title{font-size:13.5px;font-weight:700;color:var(--ink);letter-spacing:-.01em}
+.sb-pct{font-size:11px;font-weight:500;color:var(--muted);display:inline-flex;align-items:baseline;gap:4px}
+.sb-pct b{font-size:14px;color:var(--olive);font-weight:800;letter-spacing:-.02em}
+.sb-track{position:relative;height:26px;margin-bottom:8px}
+.sb-line{position:absolute;top:11px;inset-inline:16px;height:3px;border-radius:99px;background:var(--line);overflow:hidden}
+.sb-line i{display:block;height:100%;background:linear-gradient(90deg, var(--olive), #6E7B50);border-radius:99px;transition:width 1s var(--ease)}
+.sb-nodes{position:absolute;inset:0;display:grid;grid-template-columns:repeat(3,1fr);align-items:center;justify-items:center}
+.sb-node{width:24px;height:24px;border-radius:50%;background:var(--white);border:2px solid var(--line);display:grid;place-content:center;font-size:10.5px;font-weight:700;color:var(--muted);z-index:2;position:relative}
+.sb-node svg{width:11px;height:11px}
+.sb-node.done{background:var(--olive);border-color:var(--olive);color:#fff}
+.sb-node.current{background:var(--white);border-color:var(--gold);color:var(--gold-dark);box-shadow:0 0 0 3.5px var(--gold-soft)}
+.sb-names{display:grid;grid-template-columns:repeat(3,1fr);font-size:11px;color:var(--muted);text-align:center;font-weight:500}
+.sb-names .done{color:var(--olive)}
+.sb-names .current{color:var(--ink);font-weight:700}
+
+.stage-card{background:var(--white);border:1px solid var(--line);border-radius:var(--radius-l);padding:20px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:14px;position:relative;transition:.2s var(--ease)}
+.stage-card--current{border-color:#EAD9B0;background:linear-gradient(180deg,#FFFDF7 0%, var(--white) 75%)}
+.stage-card--current::before{content:"";position:absolute;top:0;inset-inline-start:0;width:100%;height:3px;background:linear-gradient(90deg, var(--gold), var(--olive));border-radius:var(--radius-l) var(--radius-l) 0 0;opacity:.9}
+.stage-card--next{background:#FCFBF6}
+.sc-head{display:flex;align-items:flex-start;gap:14px}
+.sc-icon{width:44px;height:44px;border-radius:13px;background:var(--ivory);color:var(--muted);display:grid;place-content:center;font-size:15px;font-weight:700;flex:none}
+.sc-icon.done{background:var(--olive);color:#fff}
+.sc-icon.current{background:var(--gold-soft);color:var(--gold-dark)}
+.sc-icon svg{width:20px;height:20px}
+.sc-title{flex:1;min-width:0}
+.sc-title h3{font-size:17px;font-weight:700;letter-spacing:-.015em;line-height:1.35;color:var(--ink)}
+.sc-title p{font-size:12px;color:var(--ink-2);margin-top:3px;line-height:1.55}
+.sc-cta{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:11px 14px;border-radius:12px;background:var(--ivory);font-size:12.5px;font-weight:500;color:var(--olive);transition:.18s;margin-top:2px}
+.sc-cta:hover{background:var(--olive-soft)}
+.sc-cta svg{width:14px;height:14px;transition:transform .18s}
+.sc-cta:hover svg{transform:translateX(-3px)}
+.bar{height:7px;border-radius:99px;background:var(--line-2);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:99px;background:var(--olive);transition:width .9s var(--ease)}
+.bar.gold i{background:var(--gold)}
+.bar.green i{background:var(--green)}
+.sc-meta{display:flex;align-items:center;justify-content:space-between;font-size:11.5px;color:var(--muted);margin-top:-2px}
+.sc-meta b{color:var(--ink);font-weight:700;font-size:12px}
+.chip{font-size:10.5px;font-weight:600;padding:3px 10px;border-radius:99px;white-space:nowrap;line-height:1.7;flex:none}
+.chip-gold{background:var(--gold-soft);color:var(--gold-dark)}
+.chip-green{background:var(--green-soft);color:#2F6B3E}
+.chip-red{background:var(--red-soft);color:var(--red)}
+.chip-soft{background:var(--olive-soft);color:var(--olive)}
+.chip-line{background:transparent;border:1px solid var(--line);color:var(--muted)}
+
+.card{background:var(--white);border:1px solid var(--line);border-radius:var(--radius-l);padding:20px;box-shadow:var(--shadow)}
+.card-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px}
+.card-head h3{font-size:15.5px;font-weight:700;letter-spacing:-.01em}
+.counter{font-size:11px;font-weight:500;padding:3px 10px;border-radius:99px;background:var(--olive-soft);color:var(--olive)}
+.demo-flag{display:inline-flex;align-items:center;gap:5px;font-size:10px;font-weight:500;color:var(--gold-dark);background:var(--gold-soft);padding:3px 9px;border-radius:99px;margin-bottom:12px}
+.demo-flag::before{content:"";width:5px;height:5px;border-radius:50%;background:var(--gold);flex:none}
+.task{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--line-2)}
+.task:last-of-type{border-bottom:0}
+.tcheck{width:22px;height:22px;border-radius:7px;border:1.6px solid var(--line);display:grid;place-content:center;color:transparent;flex:none;transition:background .2s,border-color .2s,color .2s,transform .2s}
+.tcheck svg{width:13px;height:13px}
+.tcheck:active{transform:scale(.9)}
+.task.is-done .tcheck{background:var(--olive);border-color:var(--olive);color:#fff}
+.task-body{flex:1;min-width:0}
+.ttitle{font-size:13px;font-weight:500;line-height:1.5;transition:color .2s}
+.tmeta{font-size:11px;color:var(--muted);margin-top:1px}
+.task.is-done .ttitle{color:var(--muted);text-decoration:line-through;text-decoration-color:var(--line)}
+
+.quick-head{margin-bottom:12px;padding-inline:4px}
+.quick-head h3{font-size:15.5px;font-weight:700;letter-spacing:-.01em}
+.quick-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+.tile{background:var(--white);border:1px solid var(--line);border-radius:var(--radius-m);padding:14px 6px 12px;display:flex;flex-direction:column;align-items:center;gap:9px;transition:.2s var(--ease);box-shadow:var(--shadow-sm)}
+.tile:hover{border-color:var(--gold);transform:translateY(-2px);box-shadow:0 14px 26px -18px rgba(36,40,29,.5)}
+.tile:active{transform:scale(.97)}
+.tile .ic{width:38px;height:38px;border-radius:12px;background:var(--olive-soft);display:grid;place-content:center;color:var(--olive)}
+.tile .ic svg{width:19px;height:19px}
+.tile span.t{font-size:11px;font-weight:500;line-height:1.35;text-align:center;color:var(--ink-2)}
+
+/* النافذة */
+.backdrop{position:fixed;inset:0;z-index:80;background:rgba(30,34,22,.38);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);opacity:0;pointer-events:none;transition:opacity .32s var(--ease)}
+.backdrop.open{opacity:1;pointer-events:auto}
+.sheet{position:fixed;z-index:90;inset-inline:0;bottom:0;margin-inline:auto;width:min(100%,620px);max-height:min(90vh,880px);display:flex;flex-direction:column;background:var(--white);border-radius:var(--radius-xl) var(--radius-xl) 0 0;box-shadow:var(--shadow-sheet);transform:translateY(105%);transition:transform .42s var(--ease);will-change:transform}
+.sheet.open{transform:translateY(0)}
+@media(min-width:680px){.sheet{bottom:26px;border-radius:var(--radius-xl)}}
+.sheet-grab{padding:11px 0 4px;display:grid;place-items:center;cursor:grab;touch-action:none}
+.sheet-grab i{display:block;width:44px;height:4px;border-radius:99px;background:var(--line)}
+.sheet-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:4px 20px 15px;border-bottom:1px solid var(--line-2);touch-action:none}
+.sheet-title{font-size:16.5px;font-weight:700;letter-spacing:-.01em}
+.sheet-close{width:34px;height:34px;border-radius:50%;background:var(--ivory);color:var(--ink-2);display:grid;place-content:center;flex:none;transition:.18s}
+.sheet-close:hover{background:var(--olive-soft);color:var(--olive)}
+.sheet-close svg{width:15px;height:15px}
+.sheet-body{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:20px 20px calc(30px + env(safe-area-inset-bottom));scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+.sheet-body::-webkit-scrollbar{width:6px}
+.sheet-body::-webkit-scrollbar-thumb{background:var(--line);border-radius:99px}
+.panel{display:none;animation:fadeUp .32s var(--ease)}
+.panel.active{display:block}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+.p-sec{margin-bottom:26px}
+.p-sec:last-child{margin-bottom:0}
+.p-title{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700;color:var(--muted);letter-spacing:.03em;margin-bottom:12px}
+.p-title::before{content:"";width:14px;height:2px;border-radius:2px;background:var(--gold);flex:none}
+.p-lead{font-size:13.5px;color:var(--ink-2);margin-bottom:18px;line-height:1.8}
+.tabs{display:flex;gap:4px;padding:4px;background:var(--ivory);border-radius:13px;margin-bottom:20px}
+.tab{flex:1;padding:10px 10px;border-radius:10px;font-size:12.5px;font-weight:500;color:var(--ink-2);transition:.2s}
+.tab.on{background:var(--white);color:var(--olive);font-weight:700;box-shadow:0 2px 8px -4px rgba(36,40,29,.3)}
+.tab-body{display:none}
+.tab-body.on{display:block;animation:fadeUp .28s var(--ease)}
+
+.info-box{padding:14px 16px;border-radius:var(--radius-m);background:var(--ivory);font-size:12.5px;color:var(--ink-2);line-height:1.8;display:flex;align-items:flex-start;gap:10px;margin-bottom:16px}
+.info-box svg{width:17px;height:17px;color:var(--gold);flex:none;margin-top:3px}
+.warn-box{padding:12px 16px;border-radius:var(--radius-m);background:var(--gold-soft);font-size:12px;color:var(--gold-dark);line-height:1.75;display:flex;align-items:flex-start;gap:8px;margin-bottom:16px;border:1px solid #EDDEB4}
+.warn-box svg{width:15px;height:15px;color:var(--gold);flex:none;margin-top:2px}
+.empty{padding:32px 20px;text-align:center;background:var(--ivory);border-radius:var(--radius-m)}
+.empty svg{width:34px;height:34px;color:var(--muted);margin:0 auto 10px}
+.empty b{display:block;font-size:13.5px;font-weight:700;margin-bottom:3px;color:var(--ink)}
+.empty span{display:block;font-size:12px;color:var(--muted);line-height:1.7}
+
+/* الأقسام */
+.sections-list{display:flex;flex-direction:column;gap:10px}
+.section-card{border:1px solid var(--line);border-radius:var(--radius-m);background:var(--white);overflow:hidden;transition:.2s}
+.section-card:hover{border-color:#EAD9B0}
+.section-card[open]{border-color:#EAD9B0;box-shadow:0 8px 24px -18px rgba(36,40,29,.35)}
+.section-card > summary{display:flex;align-items:center;gap:13px;padding:14px 16px;cursor:pointer;list-style:none;transition:.18s}
+.section-card > summary::-webkit-details-marker{display:none}
+.sec-ring{position:relative;width:52px;height:52px;flex:none}
+.sec-ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.sec-ring .ring-bg{fill:none;stroke:var(--olive-soft);stroke-width:4.5}
+.sec-ring .ring-fg{fill:none;stroke:var(--olive);stroke-width:4.5;stroke-linecap:round;stroke-dasharray:151;stroke-dashoffset:calc(151 - 151 * var(--p, 0) / 100);transition:stroke-dashoffset 1s var(--ease)}
+.sec-ring .ring-txt{position:absolute;inset:0;display:grid;place-content:center;font-size:11px;font-weight:800;color:var(--olive);letter-spacing:-.02em}
+.sec-info{flex:1;min-width:0}
+.sec-info b{display:block;font-size:14px;font-weight:700;line-height:1.4;color:var(--ink)}
+.sec-info span{display:block;font-size:11px;color:var(--muted);margin-top:2px}
+.sec-chev{width:16px;height:16px;color:var(--muted);flex:none;transition:transform .25s var(--ease)}
+.section-card[open] .sec-chev{transform:rotate(180deg)}
+.sec-body{padding:4px 16px 16px;border-top:1px solid var(--line-2);display:flex;flex-direction:column;gap:10px}
+.subj-line{display:grid;grid-template-columns:1fr auto;gap:6px 12px;padding-top:10px}
+.subj-line:first-child{padding-top:14px}
+.subj-line + .subj-line{border-top:1px dashed var(--line-2);padding-top:12px}
+.subj-info{display:flex;flex-direction:column;gap:1px;min-width:0}
+.subj-info b{font-size:12.5px;font-weight:500;line-height:1.5;color:var(--ink)}
+.subj-info small{font-size:10.5px;color:var(--muted)}
+.subj-pct{font-size:11px;font-weight:700;color:var(--olive);align-self:center;letter-spacing:-.02em}
+.subj-bar{grid-column:1 / -1}
+.subj-bar .bar{height:5px}
+
+/* الجدول الأكاديمي */
+.year-box{border:1px solid var(--line);border-radius:var(--radius-m);background:var(--white);margin-bottom:10px;overflow:hidden}
+.year-box[open]{border-color:#EAD9B0;box-shadow:0 6px 20px -18px rgba(36,40,29,.4)}
+.year-box > summary{display:flex;align-items:center;gap:12px;padding:14px 16px;cursor:pointer;list-style:none;transition:.18s}
+.year-box > summary::-webkit-details-marker{display:none}
+.year-box > summary:hover{background:#FCFBF6}
+.yb-num{width:30px;height:30px;border-radius:9px;background:var(--olive-soft);color:var(--olive);display:grid;place-content:center;font-size:13px;font-weight:700;flex:none}
+.yb-info{flex:1;min-width:0}
+.yb-info b{display:block;font-size:13.5px;font-weight:700;line-height:1.4;color:var(--ink)}
+.yb-info span{display:block;font-size:11px;color:var(--muted);margin-top:1px}
+.yb-chev{width:15px;height:15px;color:var(--muted);flex:none;transition:transform .25s var(--ease)}
+.year-box[open] .yb-chev{transform:rotate(180deg)}
+.yb-body{border-top:1px solid var(--line-2);padding:0}
+
+.plan-table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:12.5px}
+.plan-table thead th{background:var(--olive);color:#fff;font-weight:700;font-size:11.5px;padding:11px 6px;text-align:center;border-bottom:2px solid var(--olive-dark);line-height:1.35}
+.plan-table thead th:first-child{text-align:start;padding-inline-start:14px;width:40%}
+.plan-table thead th:not(:first-child){width:20%}
+.plan-table tbody td{padding:10px 6px;text-align:center;border-bottom:1px solid var(--line-2);vertical-align:middle;font-size:12px;line-height:1.5}
+.plan-table tbody td:first-child{text-align:start;padding-inline-start:14px;color:var(--ink);font-weight:500;line-height:1.45}
+.plan-table tbody tr:last-child td{border-bottom:0}
+.plan-table tbody tr:nth-child(even) td{background:#FCFBF6}
+.plan-table tbody tr.dept-row td{background:var(--olive-soft) !important;color:var(--olive);font-weight:700;font-size:11.5px;padding:8px 12px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);text-align:start;letter-spacing:.02em}
+.plan-table tbody tr.dept-row:first-child td{border-top:0}
+.mark{display:inline-grid;place-content:center;width:22px;height:22px;border-radius:50%;background:var(--olive);color:#fff;font-size:12px;font-weight:800;line-height:1;box-shadow:0 2px 6px -2px rgba(79,93,47,.5)}
+.mark-gold{background:var(--gold);box-shadow:0 2px 6px -2px rgba(196,154,44,.55)}
+.cont-tag{display:inline-block;font-size:9.5px;font-weight:600;color:var(--gold-dark);background:var(--gold-soft);padding:1px 6px;border-radius:99px;margin-inline-start:5px;vertical-align:middle;line-height:1.5}
+
+@media(max-width:480px){
+  .plan-table{font-size:11px}
+  .plan-table thead th{padding:9px 3px;font-size:10px}
+  .plan-table thead th:first-child{padding-inline-start:9px;width:40%}
+  .plan-table thead th:not(:first-child){width:20%}
+  .plan-table tbody td{padding:9px 3px;font-size:10.5px}
+  .plan-table tbody td:first-child{padding-inline-start:9px;font-size:10.5px}
+  .plan-table tbody tr.dept-row td{font-size:10.5px;padding:7px 9px}
+  .mark{width:19px;height:19px;font-size:10.5px}
+  .cont-tag{font-size:8.5px;padding:1px 5px}
+}
+.plan-caption{padding:12px 16px;background:var(--ivory);font-size:11.5px;color:var(--ink-2);line-height:1.7;border-top:1px solid var(--line-2);display:flex;align-items:flex-start;gap:8px}
+.plan-caption svg{width:14px;height:14px;color:var(--gold);flex:none;margin-top:2px}
+
+/* عناصر */
+.info-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--line-2);font-size:13px}
+.info-row:last-child{border-bottom:0}
+.info-row .k{color:var(--muted);font-size:12.5px}
+.info-row .v{font-weight:500}
+.switch-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 0;border-bottom:1px solid var(--line-2)}
+.switch-row:last-child{border-bottom:0}
+.switch-row .sl{font-size:13px}
+.switch-row .sl span{display:block;font-size:11px;color:var(--muted);margin-top:1px}
+.switch{width:44px;height:26px;border-radius:99px;background:var(--line);position:relative;flex:none;transition:background .22s}
+.switch::after{content:"";position:absolute;top:3px;inset-inline-start:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .22s var(--ease);box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.switch.on{background:var(--olive)}
+.switch.on::after{transform:translateX(-18px)}
+.btn-ghost{width:100%;padding:13px;border-radius:14px;border:1px solid var(--line);background:var(--white);font-size:13.5px;font-weight:500;color:var(--red);display:flex;align-items:center;justify-content:center;gap:8px;transition:.2s}
+.btn-ghost:hover{background:var(--red-soft);border-color:#EBD3CF}
+.btn-ghost svg{width:17px;height:17px}
+.profile-head{display:flex;align-items:center;gap:14px;margin-bottom:22px}
+.profile-head .avatar{width:62px;height:62px;font-size:20px}
+.profile-head h3{font-size:17px;font-weight:700;letter-spacing:-.01em}
+.profile-head p{font-size:12px;color:var(--muted);margin-top:2px}
+.avatar{width:44px;height:44px;border-radius:50%;background:var(--olive);color:#fff;display:grid;place-content:center;font-size:15px;font-weight:700;flex:none;box-shadow:0 0 0 2px var(--white),0 0 0 3.5px var(--gold-soft)}
+.filter-tabs{display:flex;gap:4px;padding:4px;background:var(--ivory);border-radius:13px;margin-bottom:16px}
+.filter-tab{flex:1;padding:8px 10px;border-radius:9px;font-size:12px;font-weight:500;color:var(--ink-2);transition:.2s}
+.filter-tab.on{background:var(--white);color:var(--olive);font-weight:700;box-shadow:0 2px 8px -4px rgba(36,40,29,.3)}
+
+/* Toasts */
+.toasts{position:fixed;z-index:200;inset-inline:0;bottom:28px;display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none;padding-inline:18px}
+.toast{background:var(--olive-dark);color:#fff;font-size:12.5px;font-weight:500;padding:11px 20px;border-radius:99px;box-shadow:0 14px 30px -14px rgba(30,34,22,.9);opacity:0;transform:translateY(12px);transition:opacity .28s var(--ease),transform .28s var(--ease);max-width:100%;text-align:center}
+.toast.in{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms !important;transition-duration:.01ms !important}}
+</style>
+</head>
+<body>
+
+<svg xmlns="http://www.w3.org/2000/svg" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true">
+  <defs>
+    <symbol id="i-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
+    <symbol id="i-quran" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6.6C9.6 4.9 6.6 4.4 4 5.2v12.4c2.6-.8 5.6-.3 8 1.4 2.4-1.7 5.4-2.2 8-1.4V5.2c-2.6-.8-5.6-.3-8 1.4Z"/><path d="M12 6.6v12.4"/></symbol>
+    <symbol id="i-sunnah" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.4l2.1 4.5 4.9.6-3.6 3.4.9 4.8-4.3-2.4-4.3 2.4.9-4.8L5 8.5l4.9-.6L12 3.4Z"/><path d="M8 20.6h8"/></symbol>
+    <symbol id="i-tasks" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="15" rx="3.5"/><path d="M8 12.2l2.6 2.6L16 9.6"/></symbol>
+    <symbol id="i-calendar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="3.5"/><path d="M8 3v4M16 3v4M3.5 10.5h17"/></symbol>
+    <symbol id="i-attend" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="8" r="3.4"/><path d="M3.8 20c0-3.4 2.8-5.6 6.2-5.6 1.2 0 2.3.3 3.2.8"/><path d="M15 17.6l1.9 1.9 3.6-3.6"/></symbol>
+    <symbol id="i-exams" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4.8 20V11M12 20V5M19.2 20v-6"/><path d="M3 20h18"/></symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6.3 9.4a5.7 5.7 0 0 1 11.4 0c0 4.6 1.8 5.6 1.8 5.6H4.5s1.8-1 1.8-5.6Z"/><path d="M10 18.6a2 2 0 0 0 4 0"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.6l4.4 4.4L19 7.6"/></symbol>
+    <symbol id="i-chev-l" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 6l-6 6 6 6"/></symbol>
+    <symbol id="i-chev-d" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9.5l6 6 6-6"/></symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2.6 12S6 5.9 12 5.9 21.4 12 21.4 12 18 18.1 12 18.1 2.6 12 2.6 12Z"/><circle cx="12" cy="12" r="3"/></symbol>
+    <symbol id="i-eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4l16 16"/><path d="M9.9 5.3A9.6 9.6 0 0 1 12 5.1c6 0 9.4 6.9 9.4 6.9a17.4 17.4 0 0 1-3.3 4.1"/><path d="M6.6 7.4A17.6 17.6 0 0 0 2.6 12S6 18.9 12 18.9a9.7 9.7 0 0 0 4.3-1"/></symbol>
+    <symbol id="i-mail" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5.5" width="18" height="13" rx="3"/><path d="M3.6 8l7.2 5a2 2 0 0 0 2.4 0l7.2-5"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="10.5" width="15" height="10" rx="3"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></symbol>
+    <symbol id="i-logout" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2v-2"/><path d="M10 12h10"/><path d="M17 9l3 3-3 3"/></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 8v.01"/></symbol>
+    <symbol id="i-empty" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="14" rx="3"/><path d="M3 11h18M8 3v4M16 3v4"/></symbol>
+    <symbol id="i-arch" viewBox="0 0 48 48" fill="none"><path d="M15 36V23a9 9 0 0 1 18 0v13" stroke="#C49A2C" stroke-width="2.2" stroke-linecap="round"/><circle cx="24" cy="24.5" r="2.6" fill="#C49A2C"/></symbol>
+  </defs>
+</svg>
+
+<!-- شاشة الدخول -->
+<div class="login" id="loginScreen">
+  <aside class="login-visual">
+    <div class="lv-inner">
+      <div class="brandmark lg"><svg><use href="#i-arch"/></svg></div>
+      <h1>معهد المنارة</h1>
+      <p class="sub">لتخريج الدعاة</p>
+      <blockquote>«مَن سَلَكَ طَرِيقًا يَبْتَغِي فِيهِ عِلْمًا سَهَّلَ اللهُ لَهُ طَرِيقًا إِلَى الجَنَّة»</blockquote>
+    </div>
+  </aside>
+  <div class="login-form-wrap">
+    <form class="login-card" id="loginForm" novalidate>
+      <div class="login-head mobile-brand">
+        <div class="brandmark"><svg><use href="#i-arch"/></svg></div>
+        <div><h1>معهد المنارة</h1><p>لتخريج الدعاة</p></div>
+      </div>
+      <h2>أهلًا بعودتك</h2>
+      <p class="sub">سجّل الدخول لمتابعة رحلتك العلمية في المعهد</p>
+      <label class="field">
+        <span>البريد الإلكتروني أو رقم الهاتف</span>
+        <div class="input-wrap"><svg class="fi"><use href="#i-mail"/></svg><input type="text" id="loginId" autocomplete="username" placeholder="example@manara.edu"></div>
+      </label>
+      <label class="field">
+        <span>كلمة المرور</span>
+        <div class="input-wrap">
+          <svg class="fi"><use href="#i-lock"/></svg>
+          <input type="password" id="loginPass" autocomplete="current-password" placeholder="••••••••">
+          <button type="button" class="eye" id="togglePass" aria-label="إظهار كلمة المرور"><svg><use href="#i-eye" id="eyeUse"/></svg></button>
+        </div>
+      </label>
+      <div class="login-row">
+        <label class="check-line"><input type="checkbox" id="rememberMe"><span class="box"><svg><use href="#i-check"/></svg></span> تذكر الدخول</label>
+        <a href="#" class="link" id="forgotLink">نسيت كلمة المرور؟</a>
+      </div>
+      <button type="submit" class="btn-primary" id="loginBtn">تسجيل الدخول</button>
+      <div class="demo-box">
+        <div class="dtitle"><svg><use href="#i-info"/></svg> نموذج معاينة — لا يوجد حساب فعلي</div>
+        <button type="button" class="demo-btn" id="demoLogin"><svg><use href="#i-user"/></svg> الدخول كطالب تجريبي</button>
+      </div>
+      <p class="hint">هذا نموذج تصميمي للواجهة فقط، والبيانات توضيحية ولا تمثل بيانات حقيقية.</p>
+    </form>
+  </div>
+</div>
+
+<!-- التطبيق -->
+<div class="app" id="app" aria-hidden="true">
+  <header class="topbar">
+    <div class="shell topbar-in">
+      <button class="brand-group" id="menuBtn" aria-expanded="false" aria-haspopup="true">
+        <span class="menu-icon"><svg><use href="#i-menu"/></svg></span>
+        <span class="brand-txt">
+          <span class="b1">معهد المنارة</span>
+          <span class="b2">لتخريج الدعاة</span>
+        </span>
+      </button>
+      <div class="topbar-actions">
+        <button class="icon-btn" data-sheet="announcements" aria-label="الإعلانات"><svg><use href="#i-bell"/></svg></button>
+      </div>
+    </div>
+  </header>
+
+  <div class="dd-backdrop" id="ddBackdrop"></div>
+  <nav class="dropdown" id="dropdown" aria-hidden="true">
+    <div class="dd-head">
+      <div class="dd-avatar">ط</div>
+      <div class="dd-info"><b>الطالب الكريم</b><span>معهد المنارة · المرحلة التكوينية</span></div>
+    </div>
+    <div class="dd-list">
+      <button class="dd-item" data-sheet="profile"><svg><use href="#i-user"/></svg><span>الملف الشخصي</span></button>
+      <div class="dd-sep"></div>
+      <button class="dd-item" data-sheet="quran"><svg><use href="#i-quran"/></svg><span>القرآن الكريم</span></button>
+      <button class="dd-item" data-sheet="sunnah"><svg><use href="#i-sunnah"/></svg><span>السنة النبوية</span></button>
+      <button class="dd-item" data-sheet="tasks"><svg><use href="#i-tasks"/></svg><span>المهام والتكليفات</span></button>
+      <button class="dd-item" data-sheet="schedule"><svg><use href="#i-calendar"/></svg><span>الجدول الدراسي</span></button>
+      <div class="dd-sep"></div>
+      <button class="dd-item" data-sheet="attendance"><svg><use href="#i-attend"/></svg><span>الحضور والغياب</span></button>
+      <button class="dd-item" data-sheet="exams"><svg><use href="#i-exams"/></svg><span>التقييمات والاختبارات</span></button>
+      <button class="dd-item" data-sheet="announcements"><svg><use href="#i-bell"/></svg><span>الإعلانات والتنبيهات</span></button>
+      <div class="dd-sep"></div>
+      <button class="dd-item danger" id="menuLogout"><svg><use href="#i-logout"/></svg><span>تسجيل الخروج</span></button>
+    </div>
+  </nav>
+
+  <main class="home">
+    <section class="stages-bar">
+      <div class="sb-top">
+        <span class="sb-title">رحلتك العلمية</span>
+        <span class="sb-pct">الإنجاز الإجمالي <b>38%</b></span>
+      </div>
+      <div class="sb-track">
+        <div class="sb-line"><i style="width:38%"></i></div>
+        <div class="sb-nodes">
+          <div class="sb-node done"><svg><use href="#i-check"/></svg></div>
+          <div class="sb-node current">2</div>
+          <div class="sb-node">3</div>
+        </div>
+      </div>
+      <div class="sb-names">
+        <span class="done">التحضيرية</span>
+        <span class="current">التكوينية</span>
+        <span>التخصصية</span>
+      </div>
+    </section>
+
+    <article class="stage-card">
+      <div class="sc-head">
+        <div class="sc-icon done"><svg><use href="#i-check"/></svg></div>
+        <div class="sc-title"><h3>المرحلة التحضيرية</h3><p>اختبار تحديد المستوى وتصنيف الطلاب</p></div>
+        <span class="chip chip-green">مكتملة</span>
+      </div>
+      <div class="bar"><i style="width:100%"></i></div>
+      <div class="sc-meta"><span>3 مستويات معتمدة</span><b>100%</b></div>
+      <button class="sc-cta" data-sheet="prep-details"><span>عرض التفاصيل</span><svg><use href="#i-chev-l"/></svg></button>
+    </article>
+
+    <article class="stage-card stage-card--current">
+      <div class="sc-head">
+        <div class="sc-icon current">2</div>
+        <div class="sc-title"><h3>المرحلة التكوينية</h3><p>4 سنوات · 12 فصلًا · 9 أقسام علمية</p></div>
+        <span class="chip chip-gold">جارٍ الآن</span>
+      </div>
+      <div class="bar gold"><i style="width:15%"></i></div>
+      <div class="sc-meta"><span>السنة الأولى · الفصل الأول</span><b>15%</b></div>
+      <button class="sc-cta" data-sheet="form-details"><span>عرض التفاصيل</span><svg><use href="#i-chev-l"/></svg></button>
+    </article>
+
+    <article class="stage-card stage-card--next">
+      <div class="sc-head">
+        <div class="sc-icon">3</div>
+        <div class="sc-title"><h3>المرحلة التخصصية</h3><p>تبدأ بعد اجتياز المرحلة التكوينية</p></div>
+        <span class="chip chip-line">قادمة</span>
+      </div>
+      <div class="bar"><i style="width:0%"></i></div>
+      <div class="sc-meta"><span>لا توجد بيانات مسجلة</span><b>—</b></div>
+      <button class="sc-cta" data-sheet="spec-details"><span>عرض التفاصيل</span><svg><use href="#i-chev-l"/></svg></button>
+    </article>
+
+    <section class="card">
+      <div class="card-head"><h3>مهامي الآن</h3><span class="counter" id="taskCounter">1 من 4</span></div>
+      <div class="demo-flag">نموذج توضيحي لبنية المهام</div>
+      <ul id="homeTasks">
+        <li class="task is-done">
+          <button class="tcheck" aria-pressed="true" aria-label="إتمام"><svg><use href="#i-check"/></svg></button>
+          <div class="task-body"><p class="ttitle">قراءة الجزء الأول من القرآن</p><p class="tmeta">فهم القرآن · مستمر</p></div>
+          <span class="chip chip-green">مكتملة</span>
+        </li>
+        <li class="task">
+          <button class="tcheck" aria-pressed="false" aria-label="إتمام"><svg><use href="#i-check"/></svg></button>
+          <div class="task-body"><p class="ttitle">حفظ الجزء الأول من القرآن</p><p class="tmeta">حفظ القرآن · مستمر</p></div>
+          <span class="chip chip-gold">جارٍ</span>
+        </li>
+        <li class="task">
+          <button class="tcheck" aria-pressed="false" aria-label="إتمام"><svg><use href="#i-check"/></svg></button>
+          <div class="task-body"><p class="ttitle">قراءة السيرة النبوية</p><p class="tmeta">السنة وعلومها · فصلان</p></div>
+          <span class="chip chip-line">قادمة</span>
+        </li>
+        <li class="task">
+          <button class="tcheck" aria-pressed="false" aria-label="إتمام"><svg><use href="#i-check"/></svg></button>
+          <div class="task-body"><p class="ttitle">حفظ جزء من السنة</p><p class="tmeta">السنة وعلومها · مستمر</p></div>
+          <span class="chip chip-line">قادمة</span>
+        </li>
+      </ul>
+    </section>
+
+    <section>
+      <div class="quick-head"><h3>الوصول السريع</h3></div>
+      <div class="quick-grid">
+        <button class="tile" data-sheet="quran"><span class="ic"><svg><use href="#i-quran"/></svg></span><span class="t">القرآن الكريم</span></button>
+        <button class="tile" data-sheet="sunnah"><span class="ic"><svg><use href="#i-sunnah"/></svg></span><span class="t">السنة النبوية</span></button>
+        <button class="tile" data-sheet="tasks"><span class="ic"><svg><use href="#i-tasks"/></svg></span><span class="t">المهام</span></button>
+        <button class="tile" data-sheet="schedule"><span class="ic"><svg><use href="#i-calendar"/></svg></span><span class="t">الجدول</span></button>
+        <button class="tile" data-sheet="attendance"><span class="ic"><svg><use href="#i-attend"/></svg></span><span class="t">الحضور</span></button>
+        <button class="tile" data-sheet="exams"><span class="ic"><svg><use href="#i-exams"/></svg></span><span class="t">التقييمات</span></button>
+        <button class="tile" data-sheet="announcements"><span class="ic"><svg><use href="#i-bell"/></svg></span><span class="t">الإعلانات</span></button>
+        <button class="tile" data-sheet="profile"><span class="ic"><svg><use href="#i-user"/></svg></span><span class="t">ملفي</span></button>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div class="backdrop" id="backdrop"></div>
+
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle" aria-hidden="true">
+  <div class="sheet-grab" id="sheetGrab"><i></i></div>
+  <div class="sheet-head" id="sheetHead">
+    <h2 class="sheet-title" id="sheetTitle">العنوان</h2>
+    <button class="sheet-close" id="sheetClose" aria-label="إغلاق"><svg><use href="#i-close"/></svg></button>
+  </div>
+  <div class="sheet-body" id="sheetBody">
+
+    <!-- المرحلة التحضيرية -->
+    <div class="panel" data-panel="prep-details">
+      <div class="info-box">
+        <svg><use href="#i-info"/></svg>
+        <div>يخضع الطالب في بداية الالتحاق إلى اختبار تحديد مستوى، تُبنى عليه تصنيفته إلى أحد المستويات الثلاثة، ثم يُوجَّه إلى المسار المناسب قبل بدء المرحلة التكوينية.</div>
+      </div>
+      <section class="p-sec">
+        <h3 class="p-title">المستويات الثلاثة</h3>
+        <div class="section-card" style="margin-bottom:10px">
+          <div style="padding:14px 16px">
+            <div style="display:flex;align-items:center;gap:11px;margin-bottom:8px">
+              <span class="yb-num">1</span>
+              <div class="sec-info"><b>عرب مجيدون</b><span>قراءةً وكتابةً وحديثًا وسماعًا</span></div>
+            </div>
+            <p style="font-size:12.5px;color:var(--ink-2);line-height:1.75">يبدأون مباشرة في المرحلة التكوينية بعد اجتياز اختبار تحديد المستوى.</p>
+          </div>
+        </div>
+        <div class="section-card" style="margin-bottom:10px">
+          <div style="padding:14px 16px">
+            <div style="display:flex;align-items:center;gap:11px;margin-bottom:8px">
+              <span class="yb-num">2</span>
+              <div class="sec-info"><b>عرب غير مجيدين للعربية</b><span>قراءةً وكتابةً</span></div>
+            </div>
+            <p style="font-size:12.5px;color:var(--ink-2);line-height:1.75">يلتحقون بدورة قراءة وكتابة لتقوية المهارات الأساسية، ثم ينتقلون إلى المرحلة التكوينية.</p>
+          </div>
+        </div>
+        <div class="section-card">
+          <div style="padding:14px 16px">
+            <div style="display:flex;align-items:center;gap:11px;margin-bottom:8px">
+              <span class="yb-num">3</span>
+              <div class="sec-info"><b>غير العرب</b><span>حسب مستوياتهم</span></div>
+            </div>
+            <p style="font-size:12.5px;color:var(--ink-2);line-height:1.75">يبدأون بإتقان اللغة العربية وفق مستوياتهم، تأهيلًا للانتقال إلى المرحلة التكوينية.</p>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- المرحلة التكوينية -->
+    <div class="panel" data-panel="form-details">
+      <div class="tabs" data-tabs="form">
+        <button class="tab on" data-tab="form-subjects">الأقسام والمواد</button>
+        <button class="tab" data-tab="form-plan">الخطة الدراسية</button>
+      </div>
+
+      <!-- تبويب الأقسام والمواد -->
+      <div class="tab-body on" data-tabbody="form-subjects">
+        <div class="demo-flag">مؤشرات النسب توضيحية للعرض البصري فقط</div>
+        <div class="sections-list">
+
+          <!-- قسم القرآن وعلومه -->
+          <details class="section-card" open>
+            <summary>
+              <div class="sec-ring">
+                <svg viewBox="0 0 60 60"><circle class="ring-bg" cx="30" cy="30" r="24"/><circle class="ring-fg" cx="30" cy="30" r="24" style="--p:45"/></svg>
+                <span class="ring-txt">45%</span>
+              </div>
+              <div class="sec-info"><b>القرآن وعلومه</b><span>10 مواد</span></div>
+              <svg class="sec-chev"><use href="#i-chev-d"/></svg>
+            </summary>
+            <div class="sec-body">
+              <div class="subj-line"><div class="subj-info"><b>قراءة القرآن كاملًا مجودًا</b><small>فصل واحد</small></div><span class="subj-pct">60%</span><div class="subj-bar"><div class="bar"><i style="width:60%"></i></div></div></div>
+              <div class="subj-line"><div class="subj-info"><b>فهم القرآن كاملًا وأسباب نزوله والناسخ والمنسوخ منه</b><small>مستمر</small></div><span class="subj-pct">42%</span><div class="subj-bar"><div class="bar"><i style="width:42%"></i></div></div></div>
+              <div class="subj-line"><div class="subj-info"><b>حفظ القرآن كاملًا</b><small>مستمر</small></div><span class="subj-pct">35%</span><div class="subj-bar"><div class="bar gold"><i style="width:35%"></i></div></div></div>
+              <div class="subj-line"><div class="subj-info"><b>إعادة تسميع القرآن الكريم في فترة لا تزيد على شهرين</b><small>فصل واحد</small></div><span class="subj-pct">—</span><div class="subj-bar"><div class="bar"><i style="width:0%"></i></div></div></div>
+              <div class="subj-line"><div class="subj-info"><b>مدخل إلى دراسة علوم القرآن وأصول التفسير والقراءات والتجويد</b><small>فصل واحد</small></div><span class="subj-pct">100%</span><div class="subj-bar"><div class="bar"><i style="width:100%"></i></div></div></div>
+              <div class="subj-line"><div class="subj-info"><b>القراءات وتوجيهها</b><small>فصل واحد</small></div><span class="subj-pct">—</span><div class="subj-bar"><div class="bar"><i style="width:0%"></i></div></div></div>
+              <div class="subj-line"><div class="subj-info"><b>التجويد</b><small>فصل واحد</small></div><span class="subj-pct">100%</span><div class="subj-bar"><div class="bar"><i style="width:100%"></i></div></div></div>
+              <div class="subj-line"><div class="subj-info"><b>علوم القرآن</b><small>فصل واحد</small></div><span class="subj-pct">50%</span><div class="subj-bar"><div class="bar"><i style="width:50%"></i></div></div></div>
+              <div class="subj-line"><div class="subj-info"><b>أصول التفسير</b><small>فصل واحد</small></div><span class="subj-pct">30%</span><div class="subj-bar"><div class="bar"><i style="width:30%"></i></div></div></div>
+              <div class="subj-line"><div class="subj-info"><b>شبه وردود وقضايا معاصرة</b><small>فصل واحد</small></div><span class="subj-pct">—</span><div class="subj-bar"><div class="bar"><i style="width:0%"></i></div></div></div>
+            </div>
+          </details>
+
+          <!-- قسم السنة وعلومها -->
+          <details class="section-card" open>
+            <summary>
+              <div class="sec-ring">
+                <svg viewBox="0 0 60 60"><circle class="ring-bg" cx="30" cy="30" r="24"/><circle class="ring-fg" cx="30" cy="30" r="24" style="--p:42"/></svg>
+                <span class="ring-txt">42%</span>
+              </div>
+              <div class="sec-info"><b>السنة وعلومها</b><span>6 مواد</span></div>
+              <svg class="sec-chev"><use href="#i-chev-d"/></svg>
+            </summary>
+            <div class="sec-body">
+              <div class="subj-line"><div class="subj-info"><b>مدخل إلى دراسة السنة</b><small>فصل واحد</small></div><span class="subj-pct">100%</span><div class="subj-bar"><div class="bar"><i style="width:100%"></i></div></div></div>
+              <div class="subj-line"><div class="subj-info"><b>قراءة وفهم السنة كاملة</b><small>مستمر</small></div><span class="subj-pct">35%</span><div class="subj-bar"><div class="bar"><i style="width:35%"></i></div></div></div>
+              <div class="subj-line"><div class="subj-info"><b>قراءة السيرة النبوية</b><small>فصلان</small></div><span class="subj-pct">50%</span><div class="subj-bar"><div class="bar"><i style="width:50%"></i></div></div></div>
+              <div class="subj-line"><div class="subj-info"><b>حفظ جزء من السنة (في إطار هدف حفظ 700 حديث)</b><small>مستمر</small></div><span class="subj-pct">30%</span><div class="subj-bar"><div class="bar gold"><i style="width:30%"></i></div></div></div>
+              <div class="subj-line"><div class="subj-info"><b>مصطلح الحديث</b><small>فصل واحد</small></div><span class="subj-pct">—</span><div class="subj-bar"><div class="bar"><i style="width:0%"></i></div></div></div>
+              <div class="subj-line"><div class="subj-info"><b>شبه وردود وقضايا معاصرة</b><small>فصل واحد</small></div><span class="subj-pct">—</span><div class="subj-bar"><div class="bar"><i style="width:0%"></i></div></div></div>
+            </div>
+          </details>
+
+          <!-- قسم الإيمان والفرق -->
+          <details class="section-card">
+            <summary>
+              <div class="sec-ring">
+                <svg viewBox="0 0 60 60"><circle class="ring-bg" cx="30" cy="30" r="24"/><circle class="ring-fg" cx="30" cy="30" r="24" style="--p:43"/></svg>
+                <span class="ring-txt">43%</span>
+              </div>
+              <div class="sec-info"><b>الإيمان والفرق والمذاهب والأديان</b><span>3 مواد</span></div>
+              <svg class="sec-chev"><use href="#i-chev-d"/></svg>
+            </summary>
+            <div class="sec-body">
+              <div class="subj-line"><div class="subj-info"><b>العقيدة الإسلامية</b><small>مقرر أساسي</small></div><span class="subj-pct">100%</span><div class="subj-bar"><div class="bar"><i style="width:100%"></i></div></div></div>
+              <div class="subj-line"><div class="subj-info"><b>الفرق والمذاهب</b><small>مقرر أساسي</small></div><span class="subj-pct">30%</span><div class="subj-bar"><div class="bar"><i style="width:30%"></i></div></div></div>
+              <div class="subj-line"><div class="subj-info"><b>الأديان والمذاهب المعاصرة</b><small>مقرر أساسي</small></div><span class="subj-pct">—</span><div class="subj-bar"><div class="bar"><i style="width:0%"></i></div></div></div>
+            </div>
+          </details>
+
+          <!-- قسم الفقه وعلومه -->
+          <details class="section-card">
+            <summary>
+              <div class="sec-ring">
+                <svg viewBox="0 0 60 60"><circle class="ring-bg" cx="30" cy="30" r="24"/><circle class="ring-fg" cx="30" cy="30" r="24" style="--p:23"/></svg>
+                <span class="ring-txt">23%</span>
+              </div>
+              <div class="sec-info"><b>الفقه وعلومه</b><span>6 مواد</span></div>
+              <svg class="sec-chev"><use href="#i-chev-d"/></svg>
+            </summary>
+            <div class="sec-body">
+              <div class="subj-line"><div class="subj-info"><b>الفقه</b><small>مقرر أساسي</small></div><span class="subj-pct">50%</span><div class="subj-bar"><div class="bar"><i style="width:50%"></i></div></div></div>
+              <div class="subj-line"><div class="subj-info"><b>أصول الفقه</b><small>مقرر أساسي</small></div><span class="subj-pct">25%</span><div class="subj-bar"><div class="bar"><i style="width:25%"></i></div></div></div>
+              <div class="subj-line"><div class="subj-info"><b>القواعد الفقهية</b><small>مقرر أساسي</small></div><span class="subj-pct">—</span><div class="subj-bar"><div class="bar"><i style="width:0%"></i></div></div></div>
+              <div class="subj-line"><div class="subj-info"><b>السياسة الشرعية</b><small>مقرر أساسي</small></div><span class="subj-pct">—</span><div class="subj-bar"><div class="bar"><i style="width:0%"></i></div></div></div>
+              <div class="subj-line"><div class="subj-info"><b>فقه النوازل المعاصرة</b><small>مقرر أساسي</small></div><span class="subj-pct">—</span><div class="subj-bar"><div class="bar"><i style="width:0%"></i></div></div></div>
+              <div class="subj-line"><div class="subj-info"><b>الفرائض</b><small>مقرر أساسي</small></div><span class="subj-pct">60%</span><div class="subj-bar"><div class="bar"><i style="width:60%"></i></div></div></div>
+            </div>
+          </details>
+
+          <!-- قسم العربية -->
+          <details class="section-card">
+            <summary>
+              <div class="sec-ring">
+                <svg viewBox="0 0 60 60"><circle class="ring-bg" cx="30" cy="30" r="24"/><circle class="ring-fg" cx="30" cy="30" r="24" style="--p:40"/></svg>
+                <span class="ring-txt">40%</span>
+              </div>
+              <div class="sec-info"><b>اللغة العربية</b><span>مادة واحدة</span></div>
+              <svg class="sec-chev"><use href="#i-chev-d"/></svg>
+            </summary>
+            <div class="sec-body">
+              <div class="subj-line"><div class="subj-info"><b>النحو</b><small>مستويات متعددة</small></div><span class="subj-pct">40%</span><div class="subj-bar"><div class="bar"><i style="width:40%"></i></div></div></div>
+            </div>
+          </details>
+
+          <!-- قسم الفكر والثقافة -->
+          <details class="section-card">
+            <summary>
+              <div class="sec-ring">
+                <svg viewBox="0 0 60 60"><circle class="ring-bg" cx="30" cy="30" r="24"/><circle class="ring-fg" cx="30" cy="30" r="24" style="--p:60"/></svg>
+                <span class="ring-txt">60%</span>
+              </div>
+              <div class="sec-info"><b>الفكر والثقافة</b><span>مادتان وبرنامج</span></div>
+              <svg class="sec-chev"><use href="#i-chev-d"/></svg>
+            </summary>
+            <div class="sec-body">
+              <div class="subj-line"><div class="subj-info"><b>الثقافة الإسلامية</b><small>مقرر أساسي</small></div><span class="subj-pct">100%</span><div class="subj-bar"><div class="bar"><i style="width:100%"></i></div></div></div>
+              <div class="subj-line"><div class="subj-info"><b>برنامج المسلم الواعي</b><small>قراءة إثرائية ومناقشات فكرية</small></div><span class="subj-pct">20%</span><div class="subj-bar"><div class="bar gold"><i style="width:20%"></i></div></div></div>
+            </div>
+          </details>
+
+          <!-- قسم التاريخ وقصص الأنبياء -->
+          <details class="section-card">
+            <summary>
+              <div class="sec-ring">
+                <svg viewBox="0 0 60 60"><circle class="ring-bg" cx="30" cy="30" r="24"/><circle class="ring-fg" cx="30" cy="30" r="24" style="--p:15"/></svg>
+                <span class="ring-txt">15%</span>
+              </div>
+              <div class="sec-info"><b>التاريخ وقصص الأنبياء</b><span>مادتان</span></div>
+              <svg class="sec-chev"><use href="#i-chev-d"/></svg>
+            </summary>
+            <div class="sec-body">
+              <div class="subj-line"><div class="subj-info"><b>التاريخ والثقافة الإسلامية</b><small>مقرر أساسي</small></div><span class="subj-pct">30%</span><div class="subj-bar"><div class="bar"><i style="width:30%"></i></div></div></div>
+              <div class="subj-line"><div class="subj-info"><b>قصص الأنبياء</b><small>مقرر أساسي</small></div><span class="subj-pct">—</span><div class="subj-bar"><div class="bar"><i style="width:0%"></i></div></div></div>
+            </div>
+          </details>
+
+          <!-- قسم المهارات الحياتية وفقه الدعوة -->
+          <details class="section-card">
+            <summary>
+              <div class="sec-ring">
+                <svg viewBox="0 0 60 60"><circle class="ring-bg" cx="30" cy="30" r="24"/><circle class="ring-fg" cx="30" cy="30" r="24" style="--p:27"/></svg>
+                <span class="ring-txt">27%</span>
+              </div>
+              <div class="sec-info"><b>المهارات الحياتية وفقه الدعوة</b><span>6 مواد</span></div>
+              <svg class="sec-chev"><use href="#i-chev-d"/></svg>
+            </summary>
+            <div class="sec-body">
+              <div class="subj-line"><div class="subj-info"><b>مهارات التواصل</b><small>مقرر أساسي</small></div><span class="subj-pct">100%</span><div class="subj-bar"><div class="bar"><i style="width:100%"></i></div></div></div>
+              <div class="subj-line"><div class="subj-info"><b>مهارات التخطيط</b><small>مقرر أساسي</small></div><span class="subj-pct">40%</span><div class="subj-bar"><div class="bar"><i style="width:40%"></i></div></div></div>
+              <div class="subj-line"><div class="subj-info"><b>إدارة الأسرة</b><small>مقرر أساسي</small></div><span class="subj-pct">—</span><div class="subj-bar"><div class="bar"><i style="width:0%"></i></div></div></div>
+              <div class="subj-line"><div class="subj-info"><b>الإدارة المالية</b><small>مقرر أساسي</small></div><span class="subj-pct">—</span><div class="subj-bar"><div class="bar"><i style="width:0%"></i></div></div></div>
+              <div class="subj-line"><div class="subj-info"><b>الرشادة في التصرفات</b><small>مقرر أساسي</small></div><span class="subj-pct">—</span><div class="subj-bar"><div class="bar"><i style="width:0%"></i></div></div></div>
+              <div class="subj-line"><div class="subj-info"><b>فقه الدعوة</b><small>مقرر أساسي</small></div><span class="subj-pct">20%</span><div class="subj-bar"><div class="bar"><i style="width:20%"></i></div></div></div>
+            </div>
+          </details>
+
+          <!-- قسم التزكية -->
+          <details class="section-card">
+            <summary>
+              <div class="sec-ring">
+                <svg viewBox="0 0 60 60"><circle class="ring-bg" cx="30" cy="30" r="24"/><circle class="ring-fg" cx="30" cy="30" r="24" style="--p:40"/></svg>
+                <span class="ring-txt">40%</span>
+              </div>
+              <div class="sec-info"><b>التزكية نظرية وعملية</b><span>مادتان</span></div>
+              <svg class="sec-chev"><use href="#i-chev-d"/></svg>
+            </summary>
+            <div class="sec-body">
+              <div class="subj-line"><div class="subj-info"><b>التزكية النظرية</b><small>الجانب النظري</small></div><span class="subj-pct">50%</span><div class="subj-bar"><div class="bar"><i style="width:50%"></i></div></div></div>
+              <div class="subj-line"><div class="subj-info"><b>التزكية العملية</b><small>التطبيق العملي</small></div><span class="subj-pct">30%</span><div class="subj-bar"><div class="bar"><i style="width:30%"></i></div></div></div>
+            </div>
+          </details>
+
+        </div>
+      </div>
+
+      <!-- تبويب الخطة الدراسية -->
+      <div class="tab-body" data-tabbody="form-plan">
+        <div class="info-box">
+          <svg><use href="#i-info"/></svg>
+          <div>جدول المواد موزَّعاً على الفصول الدراسية. علامة (✓) تعني أن المادة تُدرَّس في ذلك الفصل. افتح أي سنة لعرض جدولها الكامل.</div>
+        </div>
+        <div class="warn-box">
+          <svg><use href="#i-info"/></svg>
+          <div>توزيع المواد على السنوات والفصول وفق الاقتراح التنظيمي لعرض الصورة الكاملة، ويُعتمد نهائيًا وفق الجدول الأكاديمي الرسمي للمعهد. المواد الموسومة بـ«مستمر» تمتد على الفصول الاثني عشر كاملة.</div>
+        </div>
+
+        <!-- ============ السنة الأولى ============ -->
+        <details class="year-box" open>
+          <summary>
+            <span class="yb-num">1</span>
+            <div class="yb-info"><b>السنة الأولى</b><span>14 مادة موزعة على 8 أقسام</span></div>
+            <svg class="yb-chev"><use href="#i-chev-d"/></svg>
+          </summary>
+          <div class="yb-body">
+            <table class="plan-table">
+              <thead><tr><th>المادة</th><th>الفصل الأول</th><th>الفصل الثاني</th><th>الفصل الصيفي</th></tr></thead>
+              <tbody>
+                <tr class="dept-row"><td colspan="4">القرآن وعلومه</td></tr>
+                <tr><td>قراءة القرآن كاملًا مجودًا</td><td><span class="mark">✓</span></td><td></td><td></td></tr>
+                <tr><td>فهم القرآن كاملًا <span class="cont-tag">مستمر</span></td><td><span class="mark">✓</span></td><td><span class="mark">✓</span></td><td><span class="mark">✓</span></td></tr>
+                <tr><td>حفظ القرآن كاملًا <span class="cont-tag">مستمر</span></td><td><span class="mark">✓</span></td><td><span class="mark">✓</span></td><td><span class="mark">✓</span></td></tr>
+                <tr><td>مدخل إلى علوم القرآن وأصول التفسير والقراءات والتجويد</td><td></td><td><span class="mark">✓</span></td><td></td></tr>
+              </tbody>
+              <tbody>
+                <tr class="dept-row"><td colspan="4">السنة وعلومها</td></tr>
+                <tr><td>مدخل إلى دراسة السنة</td><td><span class="mark">✓</span></td><td></td><td></td></tr>
+                <tr><td>قراءة وفهم السنة كاملة <span class="cont-tag">مستمر</span></td><td><span class="mark">✓</span></td><td><span class="mark">✓</span></td><td><span class="mark">✓</span></td></tr>
+                <tr><td>حفظ جزء من السنة <span class="cont-tag">مستمر</span></td><td><span class="mark">✓</span></td><td><span class="mark">✓</span></td><td><span class="mark">✓</span></td></tr>
+                <tr><td>قراءة السيرة النبوية</td><td><span class="mark">✓</span></td><td><span class="mark">✓</span></td><td></td></tr>
+              </tbody>
+              <tbody>
+                <tr class="dept-row"><td colspan="4">الإيمان والفرق والمذاهب والأديان</td></tr>
+                <tr><td>العقيدة الإسلامية</td><td><span class="mark">✓</span></td><td></td><td></td></tr>
+              </tbody>
+              <tbody>
+                <tr class="dept-row"><td colspan="4">الفقه وعلومه</td></tr>
+                <tr><td>الفقه</td><td><span class="mark">✓</span></td><td><span class="mark">✓</span></td><td></td></tr>
+                <tr><td>الفرائض</td><td></td><td></td><td><span class="mark">✓</span></td></tr>
+              </tbody>
+              <tbody>
+                <tr class="dept-row"><td colspan="4">اللغة العربية</td></tr>
+                <tr><td>النحو</td><td><span class="mark">✓</span></td><td><span class="mark">✓</span></td><td><span class="mark">✓</span></td></tr>
+              </tbody>
+              <tbody>
+                <tr class="dept-row"><td colspan="4">الفكر والثقافة</td></tr>
+                <tr><td>الثقافة الإسلامية</td><td></td><td></td><td><span class="mark">✓</span></td></tr>
+              </tbody>
+              <tbody>
+                <tr class="dept-row"><td colspan="4">التزكية نظرية وعملية</td></tr>
+                <tr><td>التزكية النظرية</td><td></td><td></td><td><span class="mark">✓</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </details>
+
+        <!-- ============ السنة الثانية ============ -->
+        <details class="year-box">
+          <summary>
+            <span class="yb-num">2</span>
+            <div class="yb-info"><b>السنة الثانية</b><span>11 مادة موزعة على 8 أقسام</span></div>
+            <svg class="yb-chev"><use href="#i-chev-d"/></svg>
+          </summary>
+          <div class="yb-body">
+            <table class="plan-table">
+              <thead><tr><th>المادة</th><th>الفصل الأول</th><th>الفصل الثاني</th><th>الفصل الصيفي</th></tr></thead>
+              <tbody>
+                <tr class="dept-row"><td colspan="4">القرآن وعلومه</td></tr>
+                <tr><td>فهم القرآن كاملًا <span class="cont-tag">مستمر</span></td><td><span class="mark">✓</span></td><td><span class="mark">✓</span></td><td><span class="mark">✓</span></td></tr>
+                <tr><td>حفظ القرآن كاملًا <span class="cont-tag">مستمر</span></td><td><span class="mark">✓</span></td><td><span class="mark">✓</span></td><td><span class="mark">✓</span></td></tr>
+                <tr><td>التجويد</td><td><span class="mark">✓</span></td><td></td><td></td></tr>
+                <tr><td>علوم القرآن</td><td></td><td><span class="mark">✓</span></td><td></td></tr>
+              </tbody>
+              <tbody>
+                <tr class="dept-row"><td colspan="4">السنة وعلومها</td></tr>
+                <tr><td>قراءة وفهم السنة كاملة <span class="cont-tag">مستمر</span></td><td><span class="mark">✓</span></td><td><span class="mark">✓</span></td><td><span class="mark">✓</span></td></tr>
+                <tr><td>حفظ جزء من السنة <span class="cont-tag">مستمر</span></td><td><span class="mark">✓</span></td><td><span class="mark">✓</span></td><td><span class="mark">✓</span></td></tr>
+              </tbody>
+              <tbody>
+                <tr class="dept-row"><td colspan="4">الإيمان والفرق والمذاهب والأديان</td></tr>
+                <tr><td>الفرق والمذاهب</td><td><span class="mark">✓</span></td><td></td><td></td></tr>
+              </tbody>
+              <tbody>
+                <tr class="dept-row"><td colspan="4">الفقه وعلومه</td></tr>
+                <tr><td>أصول الفقه</td><td><span class="mark">✓</span></td><td></td><td></td></tr>
+                <tr><td>القواعد الفقهية</td><td></td><td><span class="mark">✓</span></td><td></td></tr>
+              </tbody>
+              <tbody>
+                <tr class="dept-row"><td colspan="4">اللغة العربية</td></tr>
+                <tr><td>النحو (تكملة)</td><td><span class="mark">✓</span></td><td><span class="mark">✓</span></td><td></td></tr>
+              </tbody>
+              <tbody>
+                <tr class="dept-row"><td colspan="4">الفكر والثقافة</td></tr>
+                <tr><td>برنامج المسلم الواعي</td><td></td><td></td><td><span class="mark">✓</span></td></tr>
+              </tbody>
+              <tbody>
+                <tr class="dept-row"><td colspan="4">التاريخ وقصص الأنبياء</td></tr>
+                <tr><td>التاريخ والثقافة الإسلامية</td><td></td><td><span class="mark">✓</span></td><td></td></tr>
+              </tbody>
+              <tbody>
+                <tr class="dept-row"><td colspan="4">المهارات الحياتية وفقه الدعوة</td></tr>
+                <tr><td>مهارات التواصل</td><td><span class="mark">✓</span></td><td></td><td></td></tr>
+                <tr><td>مهارات التخطيط</td><td></td><td></td><td><span class="mark">✓</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </details>
+
+        <!-- ============ السنة الثالثة ============ -->
+        <details class="year-box">
+          <summary>
+            <span class="yb-num">3</span>
+            <div class="yb-info"><b>السنة الثالثة</b><span>12 مادة موزعة على 8 أقسام</span></div>
+            <svg class="yb-chev"><use href="#i-chev-d"/></svg>
+          </summary>
+          <div class="yb-body">
+            <table class="plan-table">
+              <thead><tr><th>المادة</th><th>الفصل الأول</th><th>الفصل الثاني</th><th>الفصل الصيفي</th></tr></thead>
+              <tbody>
+                <tr class="dept-row"><td colspan="4">القرآن وعلومه</td></tr>
+                <tr><td>فهم القرآن كاملًا <span class="cont-tag">مستمر</span></td><td><span class="mark">✓</span></td><td><span class="mark">✓</span></td><td><span class="mark">✓</span></td></tr>
+                <tr><td>حفظ القرآن كاملًا <span class="cont-tag">مستمر</span></td><td><span class="mark">✓</span></td><td><span class="mark">✓</span></td><td><span class="mark">✓</span></td></tr>
+                <tr><td>أصول التفسير</td><td><span class="mark">✓</span></td><td></td><td></td></tr>
+              </tbody>
+              <tbody>
+                <tr class="dept-row"><td colspan="4">السنة وعلومها</td></tr>
+                <tr><td>قراءة وفهم السنة كاملة <span class="cont-tag">مستمر</span></td><td><span class="mark">✓</span></td><td><span class="mark">✓</span></td><td><span class="mark">✓</span></td></tr>
+                <tr><td>حفظ جزء من السنة <span class="cont-tag">مستمر</span></td><td><span class="mark">✓</span></td><td><span class="mark">✓</span></td><td><span class="mark">✓</span></td></tr>
+                <tr><td>مصطلح الحديث</td><td><span class="mark">✓</span></td><td></td><td></td></tr>
+              </tbody>
+              <tbody>
+                <tr class="dept-row"><td colspan="4">الإيمان والفرق والمذاهب والأديان</td></tr>
+                <tr><td>الأديان والمذاهب المعاصرة</td><td></td><td><span class="mark">✓</span></td><td></td></tr>
+              </tbody>
+              <tbody>
+                <tr class="dept-row"><td colspan="4">الفقه وعلومه</td></tr>
+                <tr><td>السياسة الشرعية</td><td></td><td><span class="mark">✓</span></td><td></td></tr>
+                <tr><td>فقه النوازل المعاصرة</td><td></td><td></td><td><span class="mark">✓</span></td></tr>
+              </tbody>
+              <tbody>
+                <tr class="dept-row"><td colspan="4">اللغة العربية</td></tr>
+                <tr><td>النحو (تكملة)</td><td><span class="mark">✓</span></td><td></td><td></td></tr>
+              </tbody>
+              <tbody>
+                <tr class="dept-row"><td colspan="4">التاريخ وقصص الأنبياء</td></tr>
+                <tr><td>قصص الأنبياء</td><td></td><td><span class="mark">✓</span></td><td></td></tr>
+              </tbody>
+              <tbody>
+                <tr class="dept-row"><td colspan="4">المهارات الحياتية وفقه الدعوة</td></tr>
+                <tr><td>إدارة الأسرة</td><td><span class="mark">✓</span></td><td></td><td></td></tr>
+                <tr><td>الإدارة المالية</td><td></td><td><span class="mark">✓</span></td><td></td></tr>
+                <tr><td>فقه الدعوة</td><td></td><td></td><td><span class="mark">✓</span></td></tr>
+              </tbody>
+              <tbody>
+                <tr class="dept-row"><td colspan="4">التزكية نظرية وعملية</td></tr>
+                <tr><td>التزكية العملية</td><td><span class="mark">✓</span></td><td></td><td></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </details>
+
+        <!-- ============ السنة الرابعة ============ -->
+        <details class="year-box">
+          <summary>
+            <span class="yb-num">4</span>
+            <div class="yb-info"><b>السنة الرابعة</b><span>10 مواد موزعة على 6 أقسام</span></div>
+            <svg class="yb-chev"><use href="#i-chev-d"/></svg>
+          </summary>
+          <div class="yb-body">
+            <table class="plan-table">
+              <thead><tr><th>المادة</th><th>الفصل الأول</th><th>الفصل الثاني</th><th>الفصل الصيفي</th></tr></thead>
+              <tbody>
+                <tr class="dept-row"><td colspan="4">القرآن وعلومه</td></tr>
+                <tr><td>فهم القرآن كاملًا <span class="cont-tag">مستمر</span></td><td><span class="mark">✓</span></td><td><span class="mark">✓</span></td><td><span class="mark">✓</span></td></tr>
+                <tr><td>حفظ القرآن كاملًا <span class="cont-tag">مستمر</span></td><td><span class="mark">✓</span></td><td><span class="mark">✓</span></td><td><span class="mark">✓</span></td></tr>
+                <tr><td>القراءات وتوجيهها</td><td><span class="mark">✓</span></td><td></td><td></td></tr>
+                <tr><td>شبه وردود وقضايا معاصرة</td><td></td><td><span class="mark">✓</span></td><td></td></tr>
+                <tr><td>إعادة تسميع القرآن في فترة لا تزيد على شهرين</td><td></td><td></td><td><span class="mark">✓</span></td></tr>
+              </tbody>
+              <tbody>
+                <tr class="dept-row"><td colspan="4">السنة وعلومها</td></tr>
+                <tr><td>قراءة وفهم السنة كاملة <span class="cont-tag">مستمر</span></td><td><span class="mark">✓</span></td><td><span class="mark">✓</span></td><td><span class="mark">✓</span></td></tr>
+                <tr><td>حفظ جزء من السنة <span class="cont-tag">مستمر</span></td><td><span class="mark">✓</span></td><td><span class="mark">✓</span></td><td><span class="mark">✓</span></td></tr>
+              </tbody>
+              <tbody>
+                <tr class="dept-row"><td colspan="4">الفقه وعلومه</td></tr>
+                <tr><td>القواعد الفقهية (تكملة)</td><td></td><td><span class="mark">✓</span></td><td></td></tr>
+              </tbody>
+              <tbody>
+                <tr class="dept-row"><td colspan="4">المهارات الحياتية وفقه الدعوة</td></tr>
+                <tr><td>الرشادة في التصرفات</td><td><span class="mark">✓</span></td><td></td><td></td></tr>
+              </tbody>
+              <tbody>
+                <tr class="dept-row"><td colspan="4">التزكية نظرية وعملية</td></tr>
+                <tr><td>التزكية العملية (تكملة)</td><td></td><td><span class="mark">✓</span></td><td></td></tr>
+              </tbody>
+              <tbody>
+                <tr class="dept-row"><td colspan="4">اختبار التخرج</td></tr>
+                <tr><td>الاختبار الشامل قبل التخرج</td><td></td><td></td><td><span class="mark mark-gold">✓</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </details>
+
+        <div class="plan-caption">
+          <svg><use href="#i-info"/></svg>
+          <div>علامة (✓) تعني أن المادة تُدرَّس في ذلك الفصل. المواد الموسومة بـ«مستمر» تمتد على الفصول الاثني عشر كاملة. المواد الختامية كالاختبار الشامل معلَّمة بالذهبي.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- المرحلة التخصصية -->
+    <div class="panel" data-panel="spec-details">
+      <div class="info-box">
+        <svg><use href="#i-info"/></svg>
+        <div>المرحلة التخصصية هي المرحلة الثالثة في المعهد، وتبدأ بعد إتمام المرحلة التكوينية بنجاح. التفاصيل التفصيلية لهذه المرحلة تُعرض عند الالتحاق بها.</div>
+      </div>
+      <section class="p-sec">
+        <h3 class="p-title">حالة الإنجاز</h3>
+        <div class="empty">
+          <svg><use href="#i-empty"/></svg>
+          <b>لا توجد بيانات مسجلة</b>
+          <span>تُعرض هنا حالة الطالب ونسبة إنجازه عند بدء المرحلة التخصصية.</span>
+        </div>
+      </section>
+    </div>
+
+    <!-- القرآن -->
+    <div class="panel" data-panel="quran">
+      <div class="info-box">
+        <svg><use href="#i-info"/></svg>
+        <div>قسم القرآن الكريم من أعظم ما يعتني به المعهد، ويشمل: القراءة المجودة، والفهم، والحفظ، والمراجعة، وعلوم القرآن والتجويد.</div>
+      </div>
+      <section class="p-sec">
+        <h3 class="p-title">عناصر البرنامج</h3>
+        <div class="section-card" style="margin-bottom:8px"><div style="padding:11px 14px;font-size:13px">قراءة القرآن كاملًا مجودًا</div></div>
+        <div class="section-card" style="margin-bottom:8px"><div style="padding:11px 14px;font-size:13px">فهم القرآن كاملًا وأسباب نزوله والناسخ والمنسوخ منه</div></div>
+        <div class="section-card" style="margin-bottom:8px"><div style="padding:11px 14px;font-size:13px">حفظ القرآن كاملًا</div></div>
+        <div class="section-card" style="margin-bottom:8px"><div style="padding:11px 14px;font-size:13px">إعادة تسميع القرآن الكريم في فترة لا تزيد على شهرين</div></div>
+        <div class="section-card" style="margin-bottom:8px"><div style="padding:11px 14px;font-size:13px">مدخل إلى دراسة علوم القرآن وأصول التفسير والقراءات والتجويد</div></div>
+        <div class="section-card" style="margin-bottom:8px"><div style="padding:11px 14px;font-size:13px">القراءات وتوجيهها</div></div>
+        <div class="section-card" style="margin-bottom:8px"><div style="padding:11px 14px;font-size:13px">التجويد</div></div>
+        <div class="section-card" style="margin-bottom:8px"><div style="padding:11px 14px;font-size:13px">علوم القرآن</div></div>
+        <div class="section-card" style="margin-bottom:8px"><div style="padding:11px 14px;font-size:13px">أصول التفسير</div></div>
+        <div class="section-card"><div style="padding:11px 14px;font-size:13px">شبه وردود وقضايا معاصرة</div></div>
+      </section>
+      <section class="p-sec">
+        <h3 class="p-title">مؤشر الحفظ</h3>
+        <div class="demo-flag">شكل توضيحي — يظهر بعد تفعيل الحساب</div>
+        <div id="juzGrid" style="display:grid;grid-template-columns:repeat(6,1fr);gap:6px"></div>
+      </section>
+    </div>
+
+    <!-- السنة -->
+    <div class="panel" data-panel="sunnah">
+      <div class="info-box">
+        <svg><use href="#i-info"/></svg>
+        <div>قسم السنة وعلومها يعتني بقراءة السنة كاملة وفهمها، وحفظ جزء منها في إطار هدف حفظ سبعمائة حديث، مع دراسة المصطلح والسيرة.</div>
+      </div>
+      <section class="p-sec">
+        <h3 class="p-title">عناصر البرنامج</h3>
+        <div class="section-card" style="margin-bottom:8px"><div style="padding:11px 14px;font-size:13px">مدخل إلى دراسة السنة</div></div>
+        <div class="section-card" style="margin-bottom:8px"><div style="padding:11px 14px;font-size:13px">قراءة وفهم السنة كاملة</div></div>
+        <div class="section-card" style="margin-bottom:8px"><div style="padding:11px 14px;font-size:13px">قراءة السيرة النبوية</div></div>
+        <div class="section-card" style="margin-bottom:8px"><div style="padding:11px 14px;font-size:13px">حفظ جزء من السنة (هدف 700 حديث)</div></div>
+        <div class="section-card" style="margin-bottom:8px"><div style="padding:11px 14px;font-size:13px">مصطلح الحديث</div></div>
+        <div class="section-card"><div style="padding:11px 14px;font-size:13px">شبه وردود وقضايا معاصرة</div></div>
+      </section>
+      <section class="p-sec">
+        <h3 class="p-title">هدف الحفظ</h3>
+        <div class="empty">
+          <svg><use href="#i-empty"/></svg>
+          <b>700 حديث نبوي</b>
+          <span>هو هدف الحفظ خلال المرحلة التكوينية. يُعرض تقدم الطالب بعد تفعيل الحساب.</span>
+        </div>
+      </section>
+    </div>
+
+    <!-- المهام -->
+    <div class="panel" data-panel="tasks">
+      <div class="demo-flag">نموذج توضيحي لبنية المهام</div>
+      <div class="filter-tabs" id="taskTabs">
+        <button class="filter-tab on" data-filter="current">الحالية</button>
+        <button class="filter-tab" data-filter="done">المكتملة</button>
+      </div>
+      <ul id="allTasks">
+        <li class="task" data-state="current"><button class="tcheck" aria-pressed="false" aria-label="إتمام"><svg><use href="#i-check"/></svg></button><div class="task-body"><p class="ttitle">قراءة الجزء الأول من القرآن</p><p class="tmeta">فهم القرآن · مستمر</p></div><span class="chip chip-gold">جارٍ</span></li>
+        <li class="task" data-state="current"><button class="tcheck" aria-pressed="false" aria-label="إتمام"><svg><use href="#i-check"/></svg></button><div class="task-body"><p class="ttitle">حفظ الجزء الأول من القرآن</p><p class="tmeta">حفظ القرآن · مستمر</p></div><span class="chip chip-gold">جارٍ</span></li>
+        <li class="task" data-state="current"><button class="tcheck" aria-pressed="false" aria-label="إتمام"><svg><use href="#i-check"/></svg></button><div class="task-body"><p class="ttitle">قراءة السيرة النبوية</p><p class="tmeta">السنة وعلومها · فصلان</p></div><span class="chip chip-line">قادمة</span></li>
+        <li class="task" data-state="current"><button class="tcheck" aria-pressed="false" aria-label="إتمام"><svg><use href="#i-check"/></svg></button><div class="task-body"><p class="ttitle">حفظ جزء من السنة</p><p class="tmeta">السنة وعلومها · مستمر</p></div><span class="chip chip-line">قادمة</span></li>
+        <li class="task is-done" data-state="done"><button class="tcheck" aria-pressed="true" aria-label="إتمام"><svg><use href="#i-check"/></svg></button><div class="task-body"><p class="ttitle">قراءة الجزء الأول من القرآن</p><p class="tmeta">فهم القرآن · تم</p></div><span class="chip chip-green">مكتملة</span></li>
+      </ul>
+    </div>
+
+    <div class="panel" data-panel="schedule">
+      <div class="empty">
+        <svg><use href="#i-empty"/></svg>
+        <b>لا توجد بيانات جدول مسجلة</b>
+        <span>يُعرض الجدول الدراسي الأسبوعي للطالب بعد تفعيل الحساب وربطه بالخطة الدراسية الرسمية للمعهد.</span>
+      </div>
+    </div>
+
+    <div class="panel" data-panel="exams">
+      <div class="info-box">
+        <svg><use href="#i-info"/></svg>
+        <div>يعتمد المعهد على الاختبار الشامل قبل التخرج لكل ما أُخذ خلال السنوات الأربع، إضافة إلى تقييمات المواد الدراسية.</div>
+      </div>
+      <section class="p-sec">
+        <h3 class="p-title">حالة التقييمات</h3>
+        <div class="empty"><svg><use href="#i-empty"/></svg><b>لا توجد نتائج مسجلة</b><span>تُعرض نتائج المواد والاختبارات هنا بعد تفعيل الحساب الأكاديمي.</span></div>
+      </section>
+      <section class="p-sec">
+        <h3 class="p-title">الاختبار الشامل قبل التخرج</h3>
+        <p class="p-lead">يُعقد اختبار شامل قبل التخرج يشمل جميع ما أُخذ خلال السنوات الأربع، وذلك حرصًا من المعهد على عدم نسيان الطالب لتحصيله العلمي.</p>
+      </section>
+    </div>
+
+    <div class="panel" data-panel="attendance">
+      <div class="empty"><svg><use href="#i-empty"/></svg><b>لا توجد سجلات حضور مسجلة</b><span>يُعرض سجل الحضور والغياب للطالب بعد تفعيل الحساب وربطه بحلقات المعهد.</span></div>
+    </div>
+
+    <div class="panel" data-panel="announcements">
+      <div class="empty"><svg><use href="#i-empty"/></svg><b>لا توجد إعلانات منشورة حالياً</b><span>تُعرض هنا إعلانات المعهد والتنبيهات والرسائل الموجَّهة للطالب.</span></div>
+    </div>
+
+    <div class="panel" data-panel="profile">
+      <div class="profile-head">
+        <div class="avatar">ط</div>
+        <div><h3>الطالب الكريم</h3><p>معهد المنارة لتخريج الدعاة</p></div>
+      </div>
+      <section class="p-sec">
+        <h3 class="p-title">المعلومات الأكاديمية</h3>
+        <div class="info-row"><span class="k">الرقم الأكاديمي</span><span class="v muted">—</span></div>
+        <div class="info-row"><span class="k">البريد الإلكتروني</span><span class="v muted">—</span></div>
+        <div class="info-row"><span class="k">رقم الجوال</span><span class="v muted">—</span></div>
+        <div class="info-row"><span class="k">تاريخ الالتحاق</span><span class="v muted">—</span></div>
+        <div class="info-row"><span class="k">المرحلة الحالية</span><span class="v">المرحلة التكوينية</span></div>
+        <div class="info-row"><span class="k">السنة الدراسية</span><span class="v">السنة الأولى</span></div>
+      </section>
+      <section class="p-sec">
+        <h3 class="p-title">إعدادات التنبيهات</h3>
+        <div class="switch-row"><span class="sl">تنبيهات المهام<span>تذكير بالمهام الدراسية</span></span><button class="switch on" data-switch aria-label="تنبيهات المهام"></button></div>
+        <div class="switch-row"><span class="sl">إعلانات المعهد<span>استقبال الإعلانات والفعاليات</span></span><button class="switch on" data-switch aria-label="إعلانات المعهد"></button></div>
+        <div class="switch-row"><span class="sl">رسائل الحلقة<span>إشعارات من مشرف الحلقة</span></span><button class="switch" data-switch aria-label="رسائل الحلقة"></button></div>
+      </section>
+      <section class="p-sec">
+        <button class="btn-ghost" id="logoutBtn"><svg><use href="#i-logout"/></svg> تسجيل الخروج</button>
+      </section>
+    </div>
+
+  </div>
+</div>
+
+<div class="toasts" id="toasts"></div>
+
+<script>
+(function(){
+  'use strict';
+  const $  = (s, c) => (c || document).querySelector(s);
+  const $$ = (s, c) => Array.prototype.slice.call((c || document).querySelectorAll(s));
+  const toastsEl = $('#toasts');
+  function toast(msg){
+    const el = document.createElement('div');
+    el.className = 'toast';
+    el.textContent = msg;
+    toastsEl.appendChild(el);
+    requestAnimationFrame(() => el.classList.add('in'));
+    setTimeout(() => { el.classList.remove('in'); setTimeout(() => el.remove(), 320); }, 2200);
+  }
+
+  const loginScreen = $('#loginScreen');
+  const loginForm   = $('#loginForm');
+  const loginBtn    = $('#loginBtn');
+  const passInput   = $('#loginPass');
+  const togglePass  = $('#togglePass');
+  let passVisible = false;
+
+  togglePass.addEventListener('click', function(){
+    passVisible = !passVisible;
+    passInput.type = passVisible ? 'text' : 'password';
+    togglePass.querySelector('use').setAttribute('href', passVisible ? '#i-eye-off' : '#i-eye');
+  });
+
+  function enterApp(){
+    loginBtn.classList.add('loading');
+    loginBtn.disabled = true;
+    setTimeout(function(){
+      loginBtn.classList.remove('loading');
+      loginBtn.disabled = false;
+      loginScreen.classList.add('is-out');
+      document.body.classList.add('logged');
+      $('#app').setAttribute('aria-hidden','false');
+      setTimeout(() => { loginScreen.style.display = 'none'; }, 500);
+      toast('مرحبًا بك في بوابة المعهد');
+    }, 700);
+  }
+
+  loginForm.addEventListener('submit', function(e){
+    e.preventDefault();
+    const id = $('#loginId').value.trim();
+    const pw = passInput.value.trim();
+    if(!id || !pw){ toast('يرجى إكمال الحقول أو استخدام الدخول التجريبي'); return; }
+    enterApp();
+  });
+  $('#demoLogin').addEventListener('click', enterApp);
+  $('#forgotLink').addEventListener('click', function(e){ e.preventDefault(); toast('سيُرسل رابط الاستعادة إلى بريدك المسجّل'); });
+
+  const menuBtn     = $('#menuBtn');
+  const dropdown    = $('#dropdown');
+  const ddBackdrop  = $('#ddBackdrop');
+
+  function openMenu(){ dropdown.classList.add('open'); ddBackdrop.classList.add('open'); dropdown.setAttribute('aria-hidden','false'); menuBtn.setAttribute('aria-expanded','true'); }
+  function closeMenu(){ dropdown.classList.remove('open'); ddBackdrop.classList.remove('open'); dropdown.setAttribute('aria-hidden','true'); menuBtn.setAttribute('aria-expanded','false'); }
+  menuBtn.addEventListener('click', function(e){ e.stopPropagation(); dropdown.classList.contains('open') ? closeMenu() : openMenu(); });
+  ddBackdrop.addEventListener('click', closeMenu);
+  document.addEventListener('keydown', function(e){ if(e.key === 'Escape') closeMenu(); });
+  document.addEventListener('click', function(e){ if(!dropdown.contains(e.target) && !menuBtn.contains(e.target)) closeMenu(); });
+  $('#menuLogout').addEventListener('click', function(){ closeMenu(); doLogout(); });
+
+  const sheet     = $('#sheet');
+  const backdrop  = $('#backdrop');
+  const sheetBody = $('#sheetBody');
+  const sheetTitle= $('#sheetTitle');
+  const sheetHead = $('#sheetHead');
+  const sheetGrab = $('#sheetGrab');
+
+  const TITLES = {
+    'prep-details':'المرحلة التحضيرية','form-details':'المرحلة التكوينية','spec-details':'المرحلة التخصصية',
+    quran:'القرآن الكريم',sunnah:'السنة النبوية',tasks:'المهام والتكليفات',schedule:'الجدول الدراسي',
+    exams:'التقييمات والاختبارات',attendance:'الحضور والغياب',announcements:'الإعلانات والتنبيهات',profile:'الملف الشخصي'
+  };
+  let isOpen = false;
+
+  function openSheet(name){
+    const panel = $('.panel[data-panel="' + name + '"]');
+    if(!panel) return;
+    $$('.panel').forEach(p => p.classList.remove('active'));
+    panel.classList.add('active');
+    sheetTitle.textContent = TITLES[name] || '';
+    panel.querySelectorAll('.tabs[data-tabs]').forEach(function(tabs){
+      const firstTab = tabs.querySelector('.tab');
+      tabs.querySelectorAll('.tab').forEach(t => t.classList.remove('on'));
+      if(firstTab) firstTab.classList.add('on');
+    });
+    panel.querySelectorAll('.tab-body').forEach(function(tb, i){ tb.classList.toggle('on', i === 0); });
+    sheetBody.scrollTop = 0;
+    sheet.classList.add('open');
+    sheet.setAttribute('aria-hidden','false');
+    backdrop.classList.add('open');
+    document.body.classList.add('sheet-open');
+    isOpen = true;
+  }
+  function closeSheet(){
+    sheet.classList.remove('open');
+    sheet.setAttribute('aria-hidden','true');
+    backdrop.classList.remove('open');
+    document.body.classList.remove('sheet-open');
+    isOpen = false;
+  }
+  document.addEventListener('click', function(e){
+    const trigger = e.target.closest('[data-sheet]');
+    if(trigger){ e.preventDefault(); closeMenu(); openSheet(trigger.dataset.sheet); }
+  });
+  $('#sheetClose').addEventListener('click', closeSheet);
+  backdrop.addEventListener('click', closeSheet);
+  document.addEventListener('keydown', function(e){ if(e.key === 'Escape' && isOpen) closeSheet(); });
+
+  $$('.tabs[data-tabs]').forEach(function(tabs){
+    const panel = tabs.closest('.panel');
+    tabs.querySelectorAll('.tab').forEach(function(tab){
+      tab.addEventListener('click', function(){
+        tabs.querySelectorAll('.tab').forEach(t => t.classList.remove('on'));
+        tab.classList.add('on');
+        panel.querySelectorAll('.tab-body').forEach(tb => tb.classList.remove('on'));
+        const target = panel.querySelector('[data-tabbody="' + tab.dataset.tab + '"]');
+        if(target) target.classList.add('on');
+      });
+    });
+  });
+
+  let dragStartY = 0, dragY = 0, dragging = false;
+  function dragStart(e){
+    if(e.target.closest('.sheet-close')) return;
+    dragging = true; dragStartY = e.clientY; dragY = 0;
+    sheet.style.transition = 'none';
+    if(sheetHead.setPointerCapture){ try{ sheetHead.setPointerCapture(e.pointerId); }catch(err){} }
+  }
+  function dragMove(e){
+    if(!dragging) return;
+    dragY = Math.max(0, e.clientY - dragStartY);
+    sheet.style.transform = 'translateY(' + dragY + 'px)';
+    backdrop.style.opacity = String(1 - Math.min(dragY / 500, 0.55));
+  }
+  function dragEnd(){
+    if(!dragging) return;
+    dragging = false;
+    sheet.style.transition = '';
+    sheet.style.transform = '';
+    backdrop.style.opacity = '';
+    if(dragY > 110) closeSheet();
+    dragY = 0;
+  }
+  [sheetHead, sheetGrab].forEach(function(el){
+    el.addEventListener('pointerdown', dragStart);
+    el.addEventListener('pointermove', dragMove);
+    el.addEventListener('pointerup', dragEnd);
+    el.addEventListener('pointercancel', dragEnd);
+    el.addEventListener('pointerleave', dragEnd);
+  });
+
+  const homeTasks = $$('#homeTasks .task');
+  const taskCounter = $('#taskCounter');
+  function updateHomeCounter(){
+    const done = homeTasks.filter(t => t.classList.contains('is-done')).length;
+    taskCounter.textContent = done + ' من ' + homeTasks.length;
+  }
+  function bindTask(li){
+    const btn = li.querySelector('.tcheck');
+    if(!btn || btn.dataset.bound) return;
+    btn.dataset.bound = '1';
+    btn.addEventListener('click', function(){
+      const willDone = !li.classList.contains('is-done');
+      li.classList.toggle('is-done', willDone);
+      btn.setAttribute('aria-pressed', String(willDone));
+      const chip = li.querySelector('.chip');
+      if(chip){
+        chip.className = 'chip ' + (willDone ? 'chip-green' : 'chip-gold');
+        chip.textContent = willDone ? 'مكتملة' : 'جارٍ';
+      }
+      if(li.closest('#homeTasks')) updateHomeCounter();
+      if(willDone) toast('أحسنت! تم إنجاز المهمة');
+    });
+  }
+  $$('.task').forEach(bindTask);
+  updateHomeCounter();
+
+  const taskTabs = $$('#taskTabs .filter-tab');
+  const allTasks = $$('#allTasks .task');
+  taskTabs.forEach(function(tab){
+    tab.addEventListener('click', function(){
+      taskTabs.forEach(t => t.classList.remove('on'));
+      tab.classList.add('on');
+      const f = tab.dataset.filter;
+      allTasks.forEach(function(li){ li.style.display = (li.dataset.state === f) ? '' : 'none'; });
+    });
+  });
+
+  (function buildJuz(){
+    const grid = $('#juzGrid');
+    if(!grid) return;
+    for(let i = 1; i <= 30; i++){
+      const d = document.createElement('div');
+      d.textContent = i;
+      d.style.cssText = 'aspect-ratio:1;border-radius:9px;display:grid;place-content:center;font-size:11px;font-weight:500;background:var(--line-2);color:var(--muted)';
+      grid.appendChild(d);
+    }
+  })();
+
+  $$('[data-switch]').forEach(function(sw){
+    sw.addEventListener('click', function(){ sw.classList.toggle('on'); });
+  });
+
+  function doLogout(){
+    closeSheet();
+    setTimeout(function(){
+      loginScreen.style.display = '';
+      document.body.classList.remove('logged');
+      $('#app').setAttribute('aria-hidden','true');
+      requestAnimationFrame(() => loginScreen.classList.remove('is-out'));
+      toast('تم تسجيل الخروج');
+    }, 320);
+  }
+  $('#logoutBtn').addEventListener('click', doLogout);
+
+})();
+</script>
+</body>
+</html>

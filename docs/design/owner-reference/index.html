@@ -1,0 +1,1381 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#4F5D2F">
+<title>لوحة المدير – معهد المنارة</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --olive: #4F5D2F;
+  --olive-dark: #3a4522;
+  --olive-soft: #6a7a45;
+  --gold: #C49A2C;
+  --gold-light: #e0bc5a;
+  --ivory: #F7F3E8;
+  --ivory-dark: #efe9d6;
+  --white: #ffffff;
+  --text: #2a2f1f;
+  --text-soft: #6b7059;
+  --text-mute: #a09d8c;
+  --border: #e6e0cd;
+  --shadow-sm: 0 1px 2px rgba(79,93,47,0.05);
+  --shadow: 0 4px 16px rgba(79,93,47,0.07);
+  --shadow-lg: 0 12px 40px rgba(79,93,47,0.14);
+  --radius: 18px;
+  --radius-sm: 12px;
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html, body {
+  font-family: 'Tajawal', -apple-system, BlinkMacSystemFont, sans-serif;
+  background: var(--ivory);
+  color: var(--text);
+  direction: rtl;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: hidden;
+}
+
+body {
+  min-height: 100vh;
+  padding-bottom: calc(96px + var(--safe-bottom));
+}
+
+/* ============ TOP BAR ============ */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: rgba(247, 243, 232, 0.88);
+  backdrop-filter: blur(18px) saturate(150%);
+  -webkit-backdrop-filter: blur(18px) saturate(150%);
+  border-bottom: 1px solid var(--border);
+  padding: 10px 14px;
+}
+
+.topbar-inner {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: 960px;
+  margin: 0 auto;
+}
+
+.logo-mark {
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+  background: linear-gradient(135deg, var(--olive), var(--olive-soft));
+  display: grid;
+  place-items: center;
+  color: var(--gold);
+  font-weight: 800;
+  font-size: 17px;
+  flex-shrink: 0;
+  box-shadow: 0 4px 10px rgba(79, 93, 47, 0.22);
+  letter-spacing: -0.5px;
+}
+
+.page-title {
+  flex: 1;
+  text-align: center;
+  font-weight: 700;
+  font-size: 14px;
+  color: var(--olive-dark);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.manager-block {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+  cursor: pointer;
+  padding: 4px 6px 4px 8px;
+  border-radius: 12px;
+  transition: background .2s;
+}
+.manager-block:active { background: var(--ivory-dark); }
+
+.avatar {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, var(--olive) 30%, var(--gold) 130%);
+  display: grid;
+  place-items: center;
+  color: white;
+  font-weight: 700;
+  font-size: 13px;
+  flex-shrink: 0;
+  box-shadow: 0 3px 8px rgba(79, 93, 47, 0.2);
+}
+
+.manager-info {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.15;
+  text-align: right;
+}
+.manager-name {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--olive-dark);
+}
+.manager-role {
+  font-size: 9.5px;
+  color: var(--text-soft);
+  margin-top: 1px;
+}
+
+.icon-btn {
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+  background: var(--white);
+  border: 1px solid var(--border);
+  display: grid;
+  place-items: center;
+  color: var(--olive-dark);
+  cursor: pointer;
+  position: relative;
+  flex-shrink: 0;
+  transition: all .2s;
+  padding: 0;
+}
+.icon-btn:active { transform: scale(0.92); }
+
+.icon-btn .dot {
+  position: absolute;
+  top: 9px;
+  left: 10px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--gold);
+  border: 2px solid var(--ivory);
+}
+
+/* ============ MAIN ============ */
+main {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 16px 14px 8px;
+}
+
+/* ============ WELCOME ============ */
+.welcome {
+  background: linear-gradient(135deg, var(--olive) 0%, var(--olive-dark) 100%);
+  border-radius: var(--radius);
+  padding: 20px 20px 22px;
+  color: white;
+  position: relative;
+  overflow: hidden;
+  margin-bottom: 16px;
+  box-shadow: 0 8px 24px rgba(79, 93, 47, 0.22);
+}
+
+.welcome::before {
+  content: '';
+  position: absolute;
+  top: -60px;
+  left: -60px;
+  width: 200px;
+  height: 200px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(196, 154, 44, 0.28), transparent 70%);
+  pointer-events: none;
+}
+.welcome::after {
+  content: '';
+  position: absolute;
+  bottom: -70px;
+  right: -40px;
+  width: 180px;
+  height: 180px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(196, 154, 44, 0.14), transparent 70%);
+  pointer-events: none;
+}
+
+.welcome > * { position: relative; z-index: 1; }
+
+.welcome-label {
+  display: inline-block;
+  font-size: 10.5px;
+  font-weight: 600;
+  padding: 4px 10px;
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 999px;
+  margin-bottom: 12px;
+  color: rgba(255, 255, 255, 0.92);
+  letter-spacing: 0.3px;
+}
+
+.welcome h2 {
+  font-size: 20px;
+  font-weight: 800;
+  margin-bottom: 6px;
+  letter-spacing: -0.3px;
+  line-height: 1.3;
+}
+
+.welcome p {
+  font-size: 13px;
+  opacity: 0.82;
+  line-height: 1.6;
+  font-weight: 400;
+}
+
+.welcome .date {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 16px;
+  padding: 6px 12px;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 999px;
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.88);
+  font-weight: 500;
+}
+.welcome .date svg { width: 13px; height: 13px; opacity: 0.9; }
+
+/* ============ KPI GRID ============ */
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  margin-bottom: 22px;
+}
+
+.kpi-card {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 13px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  box-shadow: var(--shadow-sm);
+  transition: box-shadow .2s;
+}
+
+.kpi-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.kpi-label {
+  font-size: 11.5px;
+  color: var(--text-soft);
+  font-weight: 500;
+}
+
+.kpi-icon {
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  background: var(--ivory-dark);
+  display: grid;
+  place-items: center;
+  color: var(--olive);
+  flex-shrink: 0;
+}
+.kpi-icon svg { width: 15px; height: 15px; }
+
+.kpi-value {
+  font-size: 22px;
+  font-weight: 800;
+  color: var(--olive-dark);
+  letter-spacing: -0.6px;
+  line-height: 1;
+}
+
+.kpi-trend {
+  font-size: 10px;
+  color: var(--olive-soft);
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  font-weight: 500;
+}
+.kpi-trend svg { width: 10px; height: 10px; }
+
+/* ============ SECTION HEADER ============ */
+.section-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin: 4px 4px 12px;
+}
+
+.section-header h3 {
+  font-size: 15.5px;
+  font-weight: 700;
+  color: var(--olive-dark);
+  letter-spacing: -0.2px;
+}
+
+.section-header .hint {
+  font-size: 11px;
+  color: var(--text-soft);
+  font-weight: 500;
+}
+
+/* ============ DEPARTMENTS ============ */
+.dept-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.dept-card {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px;
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  cursor: pointer;
+  transition: all 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
+  box-shadow: var(--shadow-sm);
+  position: relative;
+  overflow: hidden;
+}
+
+.dept-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(120deg, rgba(196, 154, 44, 0.06), transparent 50%);
+  opacity: 0;
+  transition: opacity 0.3s;
+  pointer-events: none;
+}
+
+.dept-card:active {
+  transform: scale(0.985);
+  border-color: var(--gold);
+  box-shadow: 0 2px 10px rgba(196, 154, 44, 0.15);
+}
+.dept-card:active::before { opacity: 1; }
+
+.dept-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  background: linear-gradient(135deg, var(--ivory-dark), var(--ivory));
+  color: var(--olive);
+  border: 1px solid var(--border);
+  transition: transform .2s;
+}
+.dept-icon svg { width: 22px; height: 22px; }
+
+.dept-card.primary .dept-icon {
+  background: linear-gradient(135deg, var(--olive), var(--olive-soft));
+  color: var(--gold);
+  border-color: transparent;
+  box-shadow: 0 5px 14px rgba(79, 93, 47, 0.28);
+}
+
+.dept-body {
+  flex: 1;
+  min-width: 0;
+  text-align: right;
+}
+
+.dept-title {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 4px;
+}
+
+.dept-title h4 {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--olive-dark);
+  letter-spacing: -0.15px;
+}
+
+.dept-badge {
+  font-size: 9.5px;
+  padding: 2px 7px;
+  background: var(--gold);
+  color: white;
+  border-radius: 999px;
+  font-weight: 700;
+  line-height: 1.5;
+  flex-shrink: 0;
+}
+.dept-badge.soft {
+  background: var(--ivory-dark);
+  color: var(--olive-dark);
+  border: 1px solid var(--border);
+}
+
+.dept-desc {
+  font-size: 11.5px;
+  color: var(--text-soft);
+  line-height: 1.5;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-weight: 400;
+}
+
+.dept-chevron {
+  color: var(--text-mute);
+  flex-shrink: 0;
+  transition: transform .2s;
+}
+.dept-chevron svg { width: 16px; height: 16px; display: block; }
+.dept-card:active .dept-chevron { transform: translateX(-3px); color: var(--gold); }
+
+/* ============ BOTTOM NAV ============ */
+.bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(18px) saturate(150%);
+  -webkit-backdrop-filter: blur(18px) saturate(150%);
+  border-top: 1px solid var(--border);
+  padding: 8px 6px calc(8px + var(--safe-bottom));
+  z-index: 60;
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  max-width: 960px;
+  margin: 0 auto;
+  border-radius: 22px 22px 0 0;
+  box-shadow: 0 -6px 24px rgba(79, 93, 47, 0.06);
+}
+
+.nav-item {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 7px 4px;
+  border-radius: 12px;
+  color: var(--text-soft);
+  font-size: 10px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s;
+  border: none;
+  background: transparent;
+  font-family: inherit;
+  min-height: 48px;
+}
+.nav-item svg { width: 20px; height: 20px; transition: transform .2s; }
+.nav-item.active {
+  color: var(--olive);
+  background: var(--ivory);
+  font-weight: 700;
+}
+.nav-item.active svg { transform: scale(1.05); }
+
+/* ============ OVERLAY ============ */
+.overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(35, 42, 20, 0.46);
+  backdrop-filter: blur(2px);
+  -webkit-backdrop-filter: blur(2px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+  z-index: 80;
+}
+.overlay.active {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* ============ BOTTOM SHEET ============ */
+.sheet {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: var(--ivory);
+  border-radius: 26px 26px 0 0;
+  z-index: 90;
+  transform: translateY(100%);
+  transition: transform 0.4s cubic-bezier(0.32, 0.72, 0, 1);
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 -12px 44px rgba(0, 0, 0, 0.18);
+  max-width: 960px;
+  margin: 0 auto;
+  will-change: transform;
+}
+.sheet.active { transform: translateY(0); }
+.sheet.small { max-height: 44vh; }
+.sheet.medium { max-height: 70vh; }
+.sheet.large { max-height: 92vh; }
+
+.sheet-handle {
+  width: 42px;
+  height: 5px;
+  background: #d6cfb8;
+  border-radius: 999px;
+  margin: 10px auto 2px;
+  flex-shrink: 0;
+}
+
+.sheet-header {
+  padding: 8px 18px 14px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+
+.sheet-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: 1;
+  min-width: 0;
+}
+
+.sheet-icon {
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(135deg, var(--olive), var(--olive-soft));
+  color: var(--gold);
+  flex-shrink: 0;
+  box-shadow: 0 4px 10px rgba(79, 93, 47, 0.22);
+}
+.sheet-icon svg { width: 20px; height: 20px; }
+
+.sheet-title {
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--olive-dark);
+  letter-spacing: -0.2px;
+}
+.sheet-desc {
+  font-size: 11.5px;
+  color: var(--text-soft);
+  margin-top: 3px;
+  line-height: 1.5;
+}
+
+.sheet-close {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: white;
+  display: grid;
+  place-items: center;
+  color: var(--text-soft);
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: all 0.2s;
+  padding: 0;
+}
+.sheet-close:active {
+  transform: scale(0.9);
+  background: var(--ivory-dark);
+}
+
+.sheet-body {
+  padding: 14px 16px calc(24px + var(--safe-bottom));
+  overflow-y: auto;
+  overflow-x: hidden;
+  flex: 1;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+}
+
+/* ============ SHEET LIST ============ */
+.sheet-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.sheet-item {
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 13px 14px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.sheet-item:active {
+  transform: scale(0.98);
+  border-color: var(--gold);
+  background: #fffdf6;
+}
+
+.sheet-item-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  background: var(--ivory-dark);
+  display: grid;
+  place-items: center;
+  color: var(--olive);
+  flex-shrink: 0;
+}
+.sheet-item-icon svg { width: 18px; height: 18px; }
+
+.sheet-item-body { flex: 1; text-align: right; min-width: 0; }
+.sheet-item-title {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--olive-dark);
+}
+.sheet-item-sub {
+  font-size: 11px;
+  color: var(--text-soft);
+  margin-top: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.sheet-item-arrow {
+  color: #c4bca2;
+  flex-shrink: 0;
+  display: flex;
+}
+.sheet-item-arrow svg { width: 16px; height: 16px; }
+
+/* ============ SHEET STATS ============ */
+.sheet-stat {
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 13px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+.sheet-stat-label {
+  font-size: 12.5px;
+  color: var(--text-soft);
+  font-weight: 500;
+}
+.sheet-stat-value {
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--olive-dark);
+  letter-spacing: -0.3px;
+}
+.sheet-stat-value.gold { color: var(--gold); }
+
+.sheet-subhead {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--olive-dark);
+  margin: 10px 4px 10px;
+}
+
+/* ============ NOTIFICATIONS ============ */
+.notif-item {
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 12px 14px;
+  display: flex;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+.notif-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--gold);
+  margin-top: 6px;
+  flex-shrink: 0;
+  box-shadow: 0 0 0 3px rgba(196, 154, 44, 0.15);
+}
+
+.notif-body { flex: 1; min-width: 0; }
+.notif-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--olive-dark);
+  margin-bottom: 3px;
+}
+.notif-text {
+  font-size: 11.5px;
+  color: var(--text-soft);
+  line-height: 1.6;
+}
+.notif-time {
+  font-size: 10px;
+  color: var(--text-mute);
+  margin-top: 6px;
+  font-weight: 500;
+}
+
+/* ============ RESPONSIVE ============ */
+@media (max-width: 359px) {
+  .manager-info { display: none; }
+}
+
+@media (min-width: 640px) {
+  .topbar { padding: 12px 20px; }
+  .page-title { font-size: 15px; }
+  .manager-name { font-size: 12.5px; }
+  .manager-role { font-size: 10.5px; }
+
+  main { padding: 22px 20px 10px; }
+
+  .welcome { padding: 26px 26px 28px; border-radius: 22px; }
+  .welcome h2 { font-size: 24px; }
+  .welcome p { font-size: 14px; }
+
+  .kpi-grid {
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-bottom: 26px;
+  }
+  .kpi-card { padding: 16px; }
+  .kpi-value { font-size: 26px; }
+  .kpi-label { font-size: 12.5px; }
+
+  .dept-list {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+  }
+  .dept-card { padding: 16px; }
+  .dept-title h4 { font-size: 14.5px; }
+  .dept-desc { font-size: 12px; }
+
+  .section-header h3 { font-size: 17px; }
+
+  .bottom-nav {
+    padding: 10px 16px calc(10px + var(--safe-bottom));
+  }
+  .nav-item {
+    flex-direction: row;
+    gap: 7px;
+    padding: 10px 14px;
+    font-size: 12px;
+    min-height: auto;
+  }
+  .nav-item svg { width: 18px; height: 18px; }
+
+  .sheet {
+    border-radius: 24px 24px 0 0;
+    max-width: 720px;
+    left: 50%;
+    transform: translate(-50%, 100%);
+  }
+  .sheet.active { transform: translate(-50%, 0); }
+
+  .sheet-body { padding: 16px 22px calc(28px + var(--safe-bottom)); }
+  .sheet-list { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  .sheet.small .sheet-list { grid-template-columns: 1fr; }
+}
+
+@media (min-width: 1024px) {
+  main { padding: 28px 24px 12px; }
+  .dept-list { gap: 14px; }
+  .welcome h2 { font-size: 27px; }
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+</style>
+</head>
+<body>
+
+<!-- ============ TOP BAR ============ -->
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="logo-mark" aria-label="معهد المنارة">م</div>
+    <div class="page-title">لوحة المدير</div>
+    <div class="manager-block" onclick="openSheet('account')">
+      <div class="avatar">ع</div>
+      <div class="manager-info">
+        <span class="manager-name">عبدالله المنصوري</span>
+        <span class="manager-role">مدير المعهد</span>
+      </div>
+    </div>
+    <button class="icon-btn" aria-label="الإشعارات" onclick="openSheet('notifications')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" width="18" height="18">
+        <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/>
+        <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>
+      </svg>
+      <span class="dot"></span>
+    </button>
+  </div>
+</header>
+
+<!-- ============ MAIN ============ -->
+<main>
+
+  <!-- Welcome -->
+  <section class="welcome">
+    <span class="welcome-label">لوحة المدير</span>
+    <h2>مرحباً بك، مدير المعهد</h2>
+    <p>نظرة شاملة على إدارة المعهد ومتابعة أعماله</p>
+    <span class="date">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="4" width="18" height="18" rx="2"/>
+        <line x1="16" y1="2" x2="16" y2="6"/>
+        <line x1="8" y1="2" x2="8" y2="6"/>
+        <line x1="3" y1="10" x2="21" y2="10"/>
+      </svg>
+      الفصل الدراسي الأول ١٤٤٦هـ
+    </span>
+  </section>
+
+  <!-- KPIs -->
+  <section class="kpi-grid">
+    <div class="kpi-card">
+      <div class="kpi-top">
+        <span class="kpi-label">إجمالي الطلاب</span>
+        <div class="kpi-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+            <circle cx="9" cy="7" r="4"/>
+            <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+            <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+          </svg>
+        </div>
+      </div>
+      <div class="kpi-value">1,250</div>
+      <div class="kpi-trend">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"/></svg>
+        ٤٥ هذا الشهر
+      </div>
+    </div>
+
+    <div class="kpi-card">
+      <div class="kpi-top">
+        <span class="kpi-label">المدرسون</span>
+        <div class="kpi-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M22 10v6M2 10l10-5 10 5-10 5z"/>
+            <path d="M6 12v5c3 3 9 3 12 0v-5"/>
+          </svg>
+        </div>
+      </div>
+      <div class="kpi-value">48</div>
+      <div class="kpi-trend">في ٦ أقسام</div>
+    </div>
+
+    <div class="kpi-card">
+      <div class="kpi-top">
+        <span class="kpi-label">المشرفون</span>
+        <div class="kpi-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+            <polyline points="9 12 11 14 15 10"/>
+          </svg>
+        </div>
+      </div>
+      <div class="kpi-value">8</div>
+      <div class="kpi-trend">تغطية كاملة</div>
+    </div>
+
+    <div class="kpi-card">
+      <div class="kpi-top">
+        <span class="kpi-label">المقررات</span>
+        <div class="kpi-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
+            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+          </svg>
+        </div>
+      </div>
+      <div class="kpi-value">32</div>
+      <div class="kpi-trend">مقررات معتمدة</div>
+    </div>
+  </section>
+
+  <!-- Departments -->
+  <div class="section-header">
+    <h3>الإدارات المركزية</h3>
+    <span class="hint">٧ مراكز تحكم</span>
+  </div>
+
+  <section class="dept-list">
+
+    <!-- 1. Dashboard -->
+    <article class="dept-card primary" onclick="openSheet('dashboard')">
+      <div class="dept-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="3" width="7" height="9" rx="1.5"/>
+          <rect x="14" y="3" width="7" height="5" rx="1.5"/>
+          <rect x="14" y="12" width="7" height="9" rx="1.5"/>
+          <rect x="3" y="16" width="7" height="5" rx="1.5"/>
+        </svg>
+      </div>
+      <div class="dept-body">
+        <div class="dept-title"><h4>لوحة المؤشرات</h4></div>
+        <div class="dept-desc">حالة المعهد، الإحصائيات، مؤشرات الأداء والتنبيهات</div>
+      </div>
+      <div class="dept-chevron">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+      </div>
+    </article>
+
+    <!-- 2. Users -->
+    <article class="dept-card" onclick="openSheet('users')">
+      <div class="dept-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+          <circle cx="9" cy="7" r="4"/>
+          <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+          <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+        </svg>
+      </div>
+      <div class="dept-body">
+        <div class="dept-title">
+          <h4>إدارة المستخدمين</h4>
+          <span class="dept-badge">1,306</span>
+        </div>
+        <div class="dept-desc">الطلاب، المدرسون، المشرفون، الحسابات والصلاحيات</div>
+      </div>
+      <div class="dept-chevron">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+      </div>
+    </article>
+
+    <!-- 3. Academic -->
+    <article class="dept-card" onclick="openSheet('academic')">
+      <div class="dept-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
+          <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+          <line x1="8" y1="7" x2="16" y2="7"/>
+          <line x1="8" y1="11" x2="14" y2="11"/>
+        </svg>
+      </div>
+      <div class="dept-body">
+        <div class="dept-title"><h4>الإدارة الأكاديمية</h4></div>
+        <div class="dept-desc">المراحل، السنوات، الفصول، المقررات والهيكل الأكاديمي</div>
+      </div>
+      <div class="dept-chevron">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+      </div>
+    </article>
+
+    <!-- 4. Educational -->
+    <article class="dept-card" onclick="openSheet('educational')">
+      <div class="dept-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M22 10v6M2 10l10-5 10 5-10 5z"/>
+          <path d="M6 12v5c3 3 9 3 12 0v-5"/>
+        </svg>
+      </div>
+      <div class="dept-body">
+        <div class="dept-title">
+          <h4>الإدارة التعليمية</h4>
+          <span class="dept-badge soft">٣ تنبيهات</span>
+        </div>
+        <div class="dept-desc">الحضور والغياب، النتائج، التقييمات ومتابعة التقدم</div>
+      </div>
+      <div class="dept-chevron">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+      </div>
+    </article>
+
+    <!-- 5. Reports -->
+    <article class="dept-card" onclick="openSheet('reports')">
+      <div class="dept-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+          <polyline points="14 2 14 8 20 8"/>
+          <line x1="16" y1="13" x2="8" y2="13"/>
+          <line x1="16" y1="17" x2="8" y2="17"/>
+        </svg>
+      </div>
+      <div class="dept-body">
+        <div class="dept-title"><h4>التقارير والإحصائيات</h4></div>
+        <div class="dept-desc">تقارير عامة وأكاديمية وإدارية ومؤشرات الأداء</div>
+      </div>
+      <div class="dept-chevron">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+      </div>
+    </article>
+
+    <!-- 6. Announcements -->
+    <article class="dept-card" onclick="openSheet('announcements')">
+      <div class="dept-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 11l18-8v18l-18-8z"/>
+          <line x1="3" y1="11" x2="3" y2="21"/>
+        </svg>
+      </div>
+      <div class="dept-body">
+        <div class="dept-title">
+          <h4>الإعلانات والإشعارات</h4>
+          <span class="dept-badge">٢ جديد</span>
+        </div>
+        <div class="dept-desc">إدارة الإعلانات العامة والتنبيهات والإشعارات</div>
+      </div>
+      <div class="dept-chevron">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+      </div>
+    </article>
+
+    <!-- 7. Settings -->
+    <article class="dept-card" onclick="openSheet('settings')">
+      <div class="dept-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="3"/>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+        </svg>
+      </div>
+      <div class="dept-body">
+        <div class="dept-title"><h4>إعدادات النظام</h4></div>
+        <div class="dept-desc">الإعدادات العامة، الصلاحيات وسجل العمليات</div>
+      </div>
+      <div class="dept-chevron">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+      </div>
+    </article>
+  </section>
+
+</main>
+
+<!-- ============ BOTTOM NAV ============ -->
+<nav class="bottom-nav">
+  <button class="nav-item active" data-nav="home">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+      <polyline points="9 22 9 12 15 12 15 22"/>
+    </svg>
+    <span>الرئيسية</span>
+  </button>
+  <button class="nav-item" data-nav="users" onclick="openSheet('users')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+      <circle cx="9" cy="7" r="4"/>
+      <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+      <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+    </svg>
+    <span>المستخدمون</span>
+  </button>
+  <button class="nav-item" data-nav="depts">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="3" y="3" width="7" height="7" rx="1.5"/>
+      <rect x="14" y="3" width="7" height="7" rx="1.5"/>
+      <rect x="3" y="14" width="7" height="7" rx="1.5"/>
+      <rect x="14" y="14" width="7" height="7" rx="1.5"/>
+    </svg>
+    <span>الإدارات</span>
+  </button>
+  <button class="nav-item" data-nav="notifications" onclick="openSheet('notifications')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/>
+      <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>
+    </svg>
+    <span>الإشعارات</span>
+  </button>
+  <button class="nav-item" data-nav="account" onclick="openSheet('account')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="8" r="5"/>
+      <path d="M20 21a8 8 0 0 0-16 0"/>
+    </svg>
+    <span>حسابي</span>
+  </button>
+</nav>
+
+<!-- ============ OVERLAY ============ -->
+<div class="overlay" id="overlay" onclick="closeSheet()"></div>
+
+<!-- ============ BOTTOM SHEET ============ -->
+<div class="sheet" id="sheet" role="dialog" aria-modal="true">
+  <div class="sheet-handle"></div>
+  <div class="sheet-header">
+    <div class="sheet-title-wrap">
+      <div class="sheet-icon" id="sheetIcon"></div>
+      <div>
+        <div class="sheet-title" id="sheetTitle"></div>
+        <div class="sheet-desc" id="sheetDesc"></div>
+      </div>
+    </div>
+    <button class="sheet-close" onclick="closeSheet()" aria-label="إغلاق">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16">
+        <line x1="18" y1="6" x2="6" y2="18"/>
+        <line x1="6" y1="6" x2="18" y2="18"/>
+      </svg>
+    </button>
+  </div>
+  <div class="sheet-body" id="sheetBody"></div>
+</div>
+
+<script>
+/* ============ ICON LIBRARY ============ */
+const icons = {
+  chart: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>`,
+  users: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>`,
+  student: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 14a4 4 0 1 0 0-8 4 4 0 0 0 0 8z"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>`,
+  teacher: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>`,
+  shield: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>`,
+  key: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.5" cy="15.5" r="5.5"/><path d="M21 2l-9.6 9.6"/><path d="M15.5 7.5l3 3L22 7l-3-3"/></svg>`,
+  book: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>`,
+  layers: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>`,
+  calendar: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>`,
+  folder: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>`,
+  tree: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="4" r="2"/><circle cx="6" cy="20" r="2"/><circle cx="18" cy="20" r="2"/><path d="M12 6v6M6 14v4M18 14v4M12 12H6M12 12h6"/></svg>`,
+  cap: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>`,
+  check: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>`,
+  chart2: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="20" x2="12" y2="10"/><line x1="18" y1="20" x2="18" y2="4"/><line x1="6" y1="20" x2="6" y2="16"/></svg>`,
+  clipboard: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/></svg>`,
+  file: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>`,
+  megaphone: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l18-8v18l-18-8z"/><line x1="3" y1="11" x2="3" y2="21"/></svg>`,
+  bell: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>`,
+  settings: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>`,
+  history: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v5h5"/><path d="M3.05 13A9 9 0 1 0 6 5.3L3 8"/><path d="M12 7v5l4 2"/></svg>`,
+  user: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/></svg>`,
+  logout: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>`,
+  alert: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>`,
+  chevron: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>`,
+};
+
+/* ============ DATA ============ */
+const depts = {
+  dashboard: {
+    title: 'لوحة المؤشرات',
+    desc: 'نظرة عامة على حالة المعهد ومؤشراته',
+    icon: icons.chart,
+    size: 'medium',
+    content: `
+      <div class="sheet-stat"><span class="sheet-stat-label">متوسط الحضور هذا الأسبوع</span><span class="sheet-stat-value">٩٤٪</span></div>
+      <div class="sheet-stat"><span class="sheet-stat-label">الطلاب المتفوقون (٩٠+)</span><span class="sheet-stat-value gold">٣١٨</span></div>
+      <div class="sheet-stat"><span class="sheet-stat-label">الاختبارات القادمة</span><span class="sheet-stat-value">٧ اختبارات</span></div>
+      <div class="sheet-stat"><span class="sheet-stat-label">المقررات النشطة</span><span class="sheet-stat-value">٢٨ مقرر</span></div>
+      <div class="sheet-subhead">التنبيهات المهمة</div>
+      <div class="notif-item"><div class="notif-dot"></div><div class="notif-body"><div class="notif-title">غياب مرتفع في المستوى الثالث</div><div class="notif-text">١٢ طالباً متغيبون اليوم عن الحصص الصباحية.</div><div class="notif-time">قبل ساعة</div></div></div>
+      <div class="notif-item"><div class="notif-dot"></div><div class="notif-body"><div class="notif-title">موعد تسليم كشوف الدرجات</div><div class="notif-text">يجب اعتماد كشوف الفصل قبل نهاية الأسبوع.</div><div class="notif-time">قبل ٣ ساعات</div></div></div>
+    `
+  },
+  users: {
+    title: 'إدارة المستخدمين',
+    desc: 'الطلاب، المدرسون، المشرفون، الحسابات والصلاحيات',
+    icon: icons.users,
+    size: 'large',
+    content: `
+      <div class="sheet-list">
+        <div class="sheet-item"><div class="sheet-item-icon">${icons.student}</div><div class="sheet-item-body"><div class="sheet-item-title">الطلاب</div><div class="sheet-item-sub">١,٢٥٠ طالباً مسجلاً</div></div><div class="sheet-item-arrow">${icons.chevron}</div></div>
+        <div class="sheet-item"><div class="sheet-item-icon">${icons.teacher}</div><div class="sheet-item-body"><div class="sheet-item-title">المدرسون</div><div class="sheet-item-sub">٤٨ مدرساً في ٦ أقسام</div></div><div class="sheet-item-arrow">${icons.chevron}</div></div>
+        <div class="sheet-item"><div class="sheet-item-icon">${icons.shield}</div><div class="sheet-item-body"><div class="sheet-item-title">المشرفون</div><div class="sheet-item-sub">٨ مشرفين على المراحل</div></div><div class="sheet-item-arrow">${icons.chevron}</div></div>
+        <div class="sheet-item"><div class="sheet-item-icon">${icons.key}</div><div class="sheet-item-body"><div class="sheet-item-title">الحسابات والصلاحيات</div><div class="sheet-item-sub">إدارة بيانات المستخدمين وصلاحياتهم</div></div><div class="sheet-item-arrow">${icons.chevron}</div></div>
+      </div>
+    `
+  },
+  academic: {
+    title: 'الإدارة الأكاديمية',
+    desc: 'المراحل، السنوات، الفصول، المقررات والهيكل الأكاديمي',
+    icon: icons.book,
+    size: 'large',
+    content: `
+      <div class="sheet-list">
+        <div class="sheet-item"><div class="sheet-item-icon">${icons.layers}</div><div class="sheet-item-body"><div class="sheet-item-title">المراحل الدراسية</div><div class="sheet-item-sub">٣ مراحل: تأسيسية، متوسطة، متقدمة</div></div><div class="sheet-item-arrow">${icons.chevron}</div></div>
+        <div class="sheet-item"><div class="sheet-item-icon">${icons.calendar}</div><div class="sheet-item-body"><div class="sheet-item-title">السنوات الدراسية</div><div class="sheet-item-sub">٤ سنوات أكاديمية</div></div><div class="sheet-item-arrow">${icons.chevron}</div></div>
+        <div class="sheet-item"><div class="sheet-item-icon">${icons.folder}</div><div class="sheet-item-body"><div class="sheet-item-title">الفصول الدراسية</div><div class="sheet-item-sub">١٢ فصلاً موزعة على المراحل</div></div><div class="sheet-item-arrow">${icons.chevron}</div></div>
+        <div class="sheet-item"><div class="sheet-item-icon">${icons.book}</div><div class="sheet-item-body"><div class="sheet-item-title">المقررات</div><div class="sheet-item-sub">٣٢ مقرراً معتمداً</div></div><div class="sheet-item-arrow">${icons.chevron}</div></div>
+        <div class="sheet-item"><div class="sheet-item-icon">${icons.tree}</div><div class="sheet-item-body"><div class="sheet-item-title">الهيكل الأكاديمي</div><div class="sheet-item-sub">تنظيم المراحل والمسارات التعليمية</div></div><div class="sheet-item-arrow">${icons.chevron}</div></div>
+      </div>
+    `
+  },
+  educational: {
+    title: 'الإدارة التعليمية',
+    desc: 'الحضور والغياب، النتائج، التقييمات ومتابعة التقدم',
+    icon: icons.cap,
+    size: 'large',
+    content: `
+      <div class="sheet-list">
+        <div class="sheet-item"><div class="sheet-item-icon">${icons.check}</div><div class="sheet-item-body"><div class="sheet-item-title">سير العملية التعليمية</div><div class="sheet-item-sub">متابعة الحصص والجداول</div></div><div class="sheet-item-arrow">${icons.chevron}</div></div>
+        <div class="sheet-item"><div class="sheet-item-icon">${icons.user}</div><div class="sheet-item-body"><div class="sheet-item-title">الحضور والغياب</div><div class="sheet-item-sub">سجل الحضور اليومي والأسبوعي</div></div><div class="sheet-item-arrow">${icons.chevron}</div></div>
+        <div class="sheet-item"><div class="sheet-item-icon">${icons.chart2}</div><div class="sheet-item-body"><div class="sheet-item-title">النتائج والدرجات</div><div class="sheet-item-sub">رصد واعتماد نتائج الطلاب</div></div><div class="sheet-item-arrow">${icons.chevron}</div></div>
+        <div class="sheet-item"><div class="sheet-item-icon">${icons.clipboard}</div><div class="sheet-item-body"><div class="sheet-item-title">الاختبارات والتقييمات</div><div class="sheet-item-sub">إدارة الاختبارات وأدوات التقييم</div></div><div class="sheet-item-arrow">${icons.chevron}</div></div>
+        <div class="sheet-item"><div class="sheet-item-icon">${icons.chart}</div><div class="sheet-item-body"><div class="sheet-item-title">متابعة تقدم الطلاب</div><div class="sheet-item-sub">تقارير التقدم الفردي</div></div><div class="sheet-item-arrow">${icons.chevron}</div></div>
+      </div>
+    `
+  },
+  reports: {
+    title: 'التقارير والإحصائيات',
+    desc: 'تقارير عامة وأكاديمية وإدارية ومؤشرات الأداء',
+    icon: icons.file,
+    size: 'medium',
+    content: `
+      <div class="sheet-list">
+        <div class="sheet-item"><div class="sheet-item-icon">${icons.file}</div><div class="sheet-item-body"><div class="sheet-item-title">التقارير العامة</div><div class="sheet-item-sub">تقارير شاملة عن المعهد</div></div><div class="sheet-item-arrow">${icons.chevron}</div></div>
+        <div class="sheet-item"><div class="sheet-item-icon">${icons.book}</div><div class="sheet-item-body"><div class="sheet-item-title">التقارير الأكاديمية</div><div class="sheet-item-sub">أداء الطلاب والمقررات</div></div><div class="sheet-item-arrow">${icons.chevron}</div></div>
+        <div class="sheet-item"><div class="sheet-item-icon">${icons.clipboard}</div><div class="sheet-item-body"><div class="sheet-item-title">التقارير الإدارية</div><div class="sheet-item-sub">المستخدمون والحضور والعمليات</div></div><div class="sheet-item-arrow">${icons.chevron}</div></div>
+        <div class="sheet-item"><div class="sheet-item-icon">${icons.chart2}</div><div class="sheet-item-body"><div class="sheet-item-title">مؤشرات الأداء</div><div class="sheet-item-sub">مؤشرات KPI الرئيسية</div></div><div class="sheet-item-arrow">${icons.chevron}</div></div>
+      </div>
+    `
+  },
+  announcements: {
+    title: 'الإعلانات والإشعارات',
+    desc: 'إدارة الإعلانات العامة والتنبيهات والإشعارات',
+    icon: icons.megaphone,
+    size: 'medium',
+    content: `
+      <div class="sheet-list">
+        <div class="sheet-item"><div class="sheet-item-icon">${icons.megaphone}</div><div class="sheet-item-body"><div class="sheet-item-title">الإعلانات العامة</div><div class="sheet-item-sub">٣ إعلانات نشطة</div></div><div class="sheet-item-arrow">${icons.chevron}</div></div>
+        <div class="sheet-item"><div class="sheet-item-icon">${icons.alert}</div><div class="sheet-item-body"><div class="sheet-item-title">التنبيهات</div><div class="sheet-item-sub">تنبيهات إدارية وأكاديمية</div></div><div class="sheet-item-arrow">${icons.chevron}</div></div>
+        <div class="sheet-item"><div class="sheet-item-icon">${icons.bell}</div><div class="sheet-item-body"><div class="sheet-item-title">الإشعارات</div><div class="sheet-item-sub">إدارة إشعارات المستخدمين</div></div><div class="sheet-item-arrow">${icons.chevron}</div></div>
+      </div>
+    `
+  },
+  settings: {
+    title: 'إعدادات النظام',
+    desc: 'الإعدادات العامة، الصلاحيات وسجل العمليات',
+    icon: icons.settings,
+    size: 'medium',
+    content: `
+      <div class="sheet-list">
+        <div class="sheet-item"><div class="sheet-item-icon">${icons.settings}</div><div class="sheet-item-body"><div class="sheet-item-title">الإعدادات العامة</div><div class="sheet-item-sub">إعدادات المعهد والنظام</div></div><div class="sheet-item-arrow">${icons.chevron}</div></div>
+        <div class="sheet-item"><div class="sheet-item-icon">${icons.shield}</div><div class="sheet-item-body"><div class="sheet-item-title">الصلاحيات</div><div class="sheet-item-sub">إدارة أدوار المستخدمين</div></div><div class="sheet-item-arrow">${icons.chevron}</div></div>
+        <div class="sheet-item"><div class="sheet-item-icon">${icons.history}</div><div class="sheet-item-body"><div class="sheet-item-title">سجل العمليات</div><div class="sheet-item-sub">تتبع الأنشطة والتغييرات</div></div><div class="sheet-item-arrow">${icons.chevron}</div></div>
+      </div>
+    `
+  },
+  notifications: {
+    title: 'الإشعارات',
+    desc: 'أحدث الإشعارات والتنبيهات الخاصة بك',
+    icon: icons.bell,
+    size: 'medium',
+    content: `
+      <div class="notif-item"><div class="notif-dot"></div><div class="notif-body"><div class="notif-title">تم اعتماد نتائج المستوى الثاني</div><div class="notif-text">قام المشرف الأكاديمي باعتماد نتائج ٢٤٠ طالباً.</div><div class="notif-time">قبل ٢٠ دقيقة</div></div></div>
+      <div class="notif-item"><div class="notif-dot"></div><div class="notif-body"><div class="notif-title">طلب إضافة مقرر جديد</div><div class="notif-text">مقترح مقرر «أصول الدعوة» من قسم التخطيط.</div><div class="notif-time">قبل ساعتين</div></div></div>
+      <div class="notif-item"><div class="notif-dot"></div><div class="notif-body"><div class="notif-title">تنبيه: ٣ طلاب متأخرون في السداد</div><div class="notif-text">يرجى مراجعة الحسابات المالية.</div><div class="notif-time">قبل ٥ ساعات</div></div></div>
+      <div class="notif-item"><div class="notif-dot"></div><div class="notif-body"><div class="notif-title">اجتماع الهيئة التعليمية</div><div class="notif-text">غداً الساعة ١٠ صباحاً في القاعة الرئيسية.</div><div class="notif-time">أمس</div></div></div>
+    `
+  },
+  account: {
+    title: 'حسابي',
+    desc: 'بيانات المدير وإعدادات الحساب',
+    icon: icons.user,
+    size: 'small',
+    content: `
+      <div class="sheet-list">
+        <div class="sheet-item"><div class="sheet-item-icon">${icons.user}</div><div class="sheet-item-body"><div class="sheet-item-title">الملف الشخصي</div><div class="sheet-item-sub">عبدالله المنصوري – مدير المعهد</div></div><div class="sheet-item-arrow">${icons.chevron}</div></div>
+        <div class="sheet-item"><div class="sheet-item-icon">${icons.settings}</div><div class="sheet-item-body"><div class="sheet-item-title">إعدادات الحساب</div><div class="sheet-item-sub">الأمان والتفضيلات</div></div><div class="sheet-item-arrow">${icons.chevron}</div></div>
+        <div class="sheet-item"><div class="sheet-item-icon">${icons.logout}</div><div class="sheet-item-body"><div class="sheet-item-title">تسجيل الخروج</div><div class="sheet-item-sub">إنهاء الجلسة الحالية</div></div><div class="sheet-item-arrow">${icons.chevron}</div></div>
+      </div>
+    `
+  }
+};
+
+/* ============ LOGIC ============ */
+const overlay = document.getElementById('overlay');
+const sheet = document.getElementById('sheet');
+const sheetTitle = document.getElementById('sheetTitle');
+const sheetDesc = document.getElementById('sheetDesc');
+const sheetIcon = document.getElementById('sheetIcon');
+const sheetBody = document.getElementById('sheetBody');
+
+let currentKey = null;
+
+function openSheet(key) {
+  const d = depts[key];
+  if (!d) return;
+
+  const isAlreadyOpen = sheet.classList.contains('active');
+
+  sheetIcon.innerHTML = d.icon;
+  sheetTitle.textContent = d.title;
+  sheetDesc.textContent = d.desc;
+  sheetBody.innerHTML = d.content;
+  sheetBody.scrollTop = 0;
+
+  sheet.classList.remove('small', 'medium', 'large');
+  sheet.classList.add(d.size || 'medium');
+
+  if (!isAlreadyOpen) {
+    overlay.classList.add('active');
+    // Force reflow then animate
+    void sheet.offsetWidth;
+    sheet.classList.add('active');
+    document.body.style.overflow = 'hidden';
+  }
+
+  currentKey = key;
+}
+
+function closeSheet() {
+  overlay.classList.remove('active');
+  sheet.classList.remove('active');
+  document.body.style.overflow = '';
+  currentKey = null;
+}
+
+/* Nav active state */
+document.querySelectorAll('.nav-item').forEach(item => {
+  item.addEventListener('click', function () {
+    const nav = this.dataset.nav;
+    if (nav === 'home' || nav === 'depts') {
+      document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+      this.classList.add('active');
+      if (nav === 'home') {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } else {
+        document.querySelector('.section-header').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }
+  });
+});
+
+/* Escape key closes sheet */
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && currentKey) closeSheet();
+});
+
+/* Prevent body scroll when sheet open */
+document.addEventListener('touchmove', (e) => {
+  if (sheet.classList.contains('active') && e.target.closest('.sheet-body')) return;
+  if (sheet.classList.contains('active') && !e.target.closest('.sheet')) {
+    e.preventDefault();
+  }
+}, { passive: false });
+</script>
+
+</body>
+</html>

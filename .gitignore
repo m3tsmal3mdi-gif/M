@@ -1,3 +1,38 @@
-output/video_final_4k.mp4
-captions/node_modules/
-captions/public/
+# Dependencies
+node_modules/
+.pnpm-store/
+
+# Build output
+dist/
+build/
+.next/
+out/
+.expo/
+.turbo/
+.wrangler/
+coverage/
+*.tsbuildinfo
+
+# Environment and secrets (commit .env.example only)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Logs
+*.log
+npm-debug.log*
+pnpm-debug.log*
+
+# OS and editors
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+
+# Local Claude settings
+.claude/settings.local.json
+.neon
