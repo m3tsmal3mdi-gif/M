@@ -15,6 +15,8 @@ export type StatSource =
   | "plan-subjects"
   /** Terms in the plan entered in the system. */
   | "plan-terms"
+  /** Subjects assigned to the signed-in teacher (P04-02, D-030). */
+  | "my-courses"
   /** Not in the system yet: shows «—». */
   | "none";
 
@@ -54,15 +56,15 @@ export const roleHomes: Record<Exclude<Role, "student">, RoleHomeTexts> = {
   teacher: {
     intro: "هنا يمكنك متابعة مقرراتك وطلابك وإدارة مهامك التعليمية بكل يسر واحترافية.",
     stats: [
-      // Courses and students follow the assignment of courses to teachers (P04-02, D-030).
-      { key: "courses", label: "عدد المقررات", icon: "book", source: "none" },
+      // Courses come from the teacher's assignments (P04-02, D-030); students are not in yet.
+      { key: "courses", label: "عدد المقررات", icon: "book", source: "my-courses" },
       { key: "students", label: "عدد الطلاب", icon: "users", source: "none" },
       { key: "activities", label: "الأنشطة القادمة", icon: "calendar", source: "none" },
     ],
     sectionsTitle: "القائمة الرئيسية",
     layout: "tiles",
     sections: [
-      { key: "courses", title: "مقرراتي", icon: "book", target: null },
+      { key: "courses", title: "مقرراتي", icon: "book", target: { page: "courses" } },
       { key: "students", title: "طلابي", icon: "users", target: null },
       { key: "attendance", title: "الحضور والغياب", icon: "attend", target: null },
       { key: "exams", title: "التقييمات والاختبارات", icon: "tasks", target: null },

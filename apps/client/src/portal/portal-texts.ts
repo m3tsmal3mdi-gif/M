@@ -32,6 +32,9 @@ export const portalTexts = {
     users: "المستخدمون",
     /** P03-03: the students waiting for the owner's acceptance (D-028). */
     registrations: "طلبات التسجيل",
+    /** P04-02 (D-030): assigning subjects to teachers, and the teacher's own subjects. */
+    teaching: "إسناد المقررات",
+    courses: "مقرراتي",
   },
   home: {
     /** From the approved design file (docs/design/login-reference/, D-025). */

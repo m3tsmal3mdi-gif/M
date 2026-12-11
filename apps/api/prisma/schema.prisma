@@ -32,6 +32,9 @@ enum AuditAction {
   /// The owner accepted or rejected a student's registration (D-028).
   registration_accepted
   registration_rejected
+  /// A teacher was assigned to, or removed from, a subject offered in a term (D-030).
+  teaching_assigned
+  teaching_unassigned
 }
 
 enum AuditOutcome {
@@ -57,6 +60,8 @@ model User {
   roles         UserRole[]
   sessions      Session[]
   registration  StudentRegistration?
+  teaching      TeachingAssignment[] @relation("TeachingTeacher")
+  assigned      TeachingAssignment[] @relation("TeachingAssignedBy")
 
   @@map("users")
 }
@@ -279,9 +284,26 @@ model SubjectOffering {
   createdAt DateTime     @default(now()) @map("created_at")
   updatedAt DateTime     @updatedAt @map("updated_at")
 
+  teachers TeachingAssignment[]
+
   @@unique([termId, subjectId])
   @@index([subjectId])
   @@map("subject_offerings")
+}
+
+/// A teacher assigned to a subject offered in a term, by the owner or a supervisor (D-030).
+model TeachingAssignment {
+  offeringId   String          @map("offering_id") @db.Uuid
+  offering     SubjectOffering @relation(fields: [offeringId], references: [id], onDelete: Restrict)
+  teacherId    String          @map("teacher_id") @db.Uuid
+  teacher      User            @relation("TeachingTeacher", fields: [teacherId], references: [id], onDelete: Cascade)
+  assignedById String?         @map("assigned_by_id") @db.Uuid
+  assignedBy   User?           @relation("TeachingAssignedBy", fields: [assignedById], references: [id], onDelete: SetNull)
+  createdAt    DateTime        @default(now()) @map("created_at")
+
+  @@id([offeringId, teacherId])
+  @@index([teacherId])
+  @@map("teaching_assignments")
 }
 
 /// A set book of a subject.

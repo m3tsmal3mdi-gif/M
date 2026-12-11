@@ -1,9 +1,10 @@
 import { useRouter } from "expo-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Image, Pressable, StyleSheet, View } from "react-native";
 
 import patternTile from "../../assets/sign-in/geometric-tile.png";
 import type { Role } from "../auth/roles";
+import { useSession } from "../auth/session";
 import { AppText, BottomSheet } from "../components";
 import { usePlan, type Plan } from "../plan/plan";
 import { hrefOf } from "../portal/navigation";
@@ -14,6 +15,7 @@ import { ProfileDetails } from "../portal/ProfileDetails";
 import { portalTexts } from "../portal/portal-texts";
 import { EmptyRow } from "../student/EmptyRow";
 import { Icon } from "../student/icons";
+import { fetchMyCourses } from "../teaching/teaching-api";
 import { useDeviceClass } from "../theme/layout";
 import {
   borderWidth,
@@ -38,6 +40,7 @@ import { noValue, roleHomes, type Section, type Stat } from "./role-homes";
 export function RoleHome({ role }: { role: Exclude<Role, "student"> }) {
   const { session } = usePortal();
   const { state } = usePlan();
+  const myCourses = useMyCourseCount(role === "teacher");
   const router = useRouter();
   const [open, setOpen] = useState<Section | null>(null);
   const wide = useDeviceClass() !== "phone";
@@ -74,7 +77,7 @@ export function RoleHome({ role }: { role: Exclude<Role, "student"> }) {
 
       <View style={styles.stats} role="list">
         {home.stats.map((stat) => (
-          <StatCard key={stat.key} stat={stat} plan={plan} wide={wide} />
+          <StatCard key={stat.key} stat={stat} plan={plan} myCourses={myCourses} wide={wide} />
         ))}
       </View>
 
@@ -112,8 +115,31 @@ export function RoleHome({ role }: { role: Exclude<Role, "student"> }) {
   );
 }
 
-/** A count from the plan entered in the system, or «—» when the system does not hold it. */
-export function statValue(stat: Stat, plan: Plan | null): string {
+/** How many subjects are assigned to the signed-in teacher; null until known or on failure. */
+function useMyCourseCount(enabled: boolean): number | null {
+  const { request } = useSession();
+  const [count, setCount] = useState<number | null>(null);
+  useEffect(() => {
+    if (!enabled) return;
+    let active = true;
+    fetchMyCourses(request).then(
+      (courses) => {
+        if (active) setCount(courses.length);
+      },
+      () => {
+        if (active) setCount(null);
+      },
+    );
+    return () => {
+      active = false;
+    };
+  }, [enabled, request]);
+  return count;
+}
+
+/** A count from the data entered in the system, or «—» when the system does not hold it. */
+export function statValue(stat: Stat, plan: Plan | null, myCourses: number | null = null): string {
+  if (stat.source === "my-courses") return myCourses === null ? noValue : String(myCourses);
   if (plan === null || stat.source === "none") return noValue;
   if (stat.source === "plan-subjects") {
     return String(plan.departments.reduce((total, entry) => total + entry.subjects.length, 0));
@@ -125,7 +151,17 @@ export function statValue(stat: Stat, plan: Plan | null): string {
   );
 }
 
-function StatCard({ stat, plan, wide }: { stat: Stat; plan: Plan | null; wide: boolean }) {
+function StatCard({
+  stat,
+  plan,
+  myCourses,
+  wide,
+}: {
+  stat: Stat;
+  plan: Plan | null;
+  myCourses: number | null;
+  wide: boolean;
+}) {
   return (
     <View
       style={[styles.stat, wide && styles.statWide]}
@@ -135,7 +171,7 @@ function StatCard({ stat, plan, wide }: { stat: Stat; plan: Plan | null; wide: b
       <View style={styles.statIcon}>
         <Icon name={stat.icon} />
       </View>
-      <AppText style={styles.statValue}>{statValue(stat, plan)}</AppText>
+      <AppText style={styles.statValue}>{statValue(stat, plan, myCourses)}</AppText>
       <AppText variant="caption" tone="muted">
         {stat.label}
       </AppText>

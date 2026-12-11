@@ -87,6 +87,8 @@ function answer(role: HomeRole, planAnswer: unknown = plan) {
       });
     }
     if (path === "/v1/academic/plan") return Promise.resolve(planAnswer);
+    if (path === "/v1/teaching/mine")
+      return Promise.resolve([{ offeringId: "o1" }, { offeringId: "o2" }]);
     return Promise.reject(new Error(`unexpected ${path}`));
   });
 }
@@ -122,6 +124,14 @@ describe("RoleHome (P04-01)", () => {
     expect(screen.getByText("الطلاب، المدرسون، المشرفون، الحسابات والصلاحيات")).toBeTruthy();
   });
 
+  it("counts the teacher's own subjects and opens them (P04-02)", async () => {
+    await renderHome("teacher");
+    expect(await within(screen.getByTestId("stat-courses")).findByText("2")).toBeTruthy();
+    expect(within(screen.getByTestId("stat-students")).getByText("—")).toBeTruthy();
+    await fireEvent.press(screen.getByTestId("section-courses"));
+    expect(mockPush).toHaveBeenCalledWith("/portal/teacher/courses");
+  });
+
   it("leads the owner to the users and the plan pages", async () => {
     await renderHome("owner");
     await fireEvent.press(screen.getByTestId("section-users"));
@@ -148,9 +158,9 @@ describe("RoleHome (P04-01)", () => {
     expect(mockPush).toHaveBeenCalledWith("/portal/supervisor/plan");
   });
 
-  it("invents nothing for the teacher: every count is «—», and the profile shows the session", async () => {
+  it("invents nothing for the teacher: «—» for what is not in, and the profile shows the session", async () => {
     await renderHome("teacher");
-    for (const key of ["courses", "students", "activities"]) {
+    for (const key of ["students", "activities"]) {
       expect(within(screen.getByTestId(`stat-${key}`)).getByText("—")).toBeTruthy();
     }
     expect(
