@@ -1,0 +1,1664 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="إنشاء حساب طالب جديد في معهد المنارة لتخريج الدعاة">
+<title>إنشاء حساب طالب | معهد المنارة</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800&display=swap" rel="stylesheet">
+
+<style>
+/* ============================================================
+   هوية معهد المنارة — المتغيرات الأساسية
+   ============================================================ */
+:root{
+  --olive:#4F5D2F;
+  --olive-dark:#3E4A25;
+  --olive-soft:#EDF0E4;
+  --gold:#C49A2C;
+  --gold-soft:#F5EBCE;
+  --ivory:#F7F3E8;
+  --surface:#FFFDF8;
+  --ink:#28301C;
+  --ink-soft:#3A4326;
+  --muted:#6F7764;
+  --line:#E5DFCC;
+  --line-strong:#D8D1B8;
+  --danger:#B23B2A;
+  --danger-soft:#FBEDEA;
+  --radius:14px;
+  --shadow-card:0 26px 60px -36px rgba(40,48,28,.55), 0 2px 8px rgba(40,48,28,.04);
+}
+
+*,*::before,*::after{box-sizing:border-box}
+
+html{-webkit-text-size-adjust:100%}
+
+body{
+  margin:0;
+  min-height:100vh;
+  font-family:'Tajawal',system-ui,-apple-system,'Segoe UI',Tahoma,sans-serif;
+  font-size:15px;
+  line-height:1.65;
+  color:var(--ink);
+  background-color:var(--ivory);
+  background-image:
+    radial-gradient(circle at 12% -5%, rgba(196,154,44,.13), transparent 42%),
+    radial-gradient(circle at 88% 105%, rgba(79,93,47,.12), transparent 45%);
+  background-attachment:fixed;
+  -webkit-font-smoothing:antialiased;
+  -moz-osx-font-smoothing:grayscale;
+}
+
+/* ============================================================
+   التخطيط العام
+   ============================================================ */
+.page{
+  width:100%;
+  max-width:680px;
+  margin:0 auto;
+  padding:36px 16px 44px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:18px;
+}
+
+.card{
+  position:relative;
+  width:100%;
+  background:var(--surface);
+  border:1px solid rgba(79,93,47,.13);
+  border-radius:22px;
+  box-shadow:var(--shadow-card);
+  padding-top:5px;
+}
+.card::before{
+  content:"";
+  position:absolute;
+  top:0; left:0; right:0;
+  height:5px;
+  border-radius:21px 21px 0 0;
+  background:linear-gradient(90deg,var(--olive) 0%, var(--olive) 35%, var(--gold) 100%);
+}
+
+/* ---------- رأس البطاقة ---------- */
+.card-header{
+  padding:30px 34px 22px;
+  text-align:center;
+}
+
+.brand{
+  display:inline-flex;
+  align-items:center;
+  gap:11px;
+  margin-bottom:18px;
+}
+.brand-mark{
+  width:46px;height:46px;
+  border-radius:14px;
+  background:linear-gradient(155deg,var(--olive) 0%, var(--olive-dark) 100%);
+  display:grid;
+  place-items:center;
+  box-shadow:0 8px 18px -10px rgba(79,93,47,.85);
+  flex:none;
+}
+.brand-text{display:flex;flex-direction:column;text-align:right;line-height:1.3}
+.brand-name{font-size:15px;font-weight:800;color:var(--olive);letter-spacing:.2px}
+.brand-sub{font-size:11.5px;font-weight:400;color:var(--muted)}
+
+.card-title{
+  margin:0 0 8px;
+  font-size:26px;
+  font-weight:800;
+  letter-spacing:-.2px;
+  color:var(--ink);
+}
+.card-desc{
+  margin:0 auto;
+  max-width:430px;
+  font-size:14px;
+  font-weight:400;
+  color:var(--muted);
+  line-height:1.75;
+}
+
+/* ---------- جسم البطاقة ---------- */
+.card-body{
+  padding:6px 34px 34px;
+}
+
+.view{display:none}
+.view.is-active{
+  display:block;
+  animation:viewIn .34s cubic-bezier(.22,.75,.3,1) both;
+}
+@keyframes viewIn{
+  from{opacity:0;transform:translateY(10px)}
+  to{opacity:1;transform:none}
+}
+
+/* ============================================================
+   الأزرار
+   ============================================================ */
+.btn{
+  width:100%;
+  height:52px;
+  border-radius:var(--radius);
+  font-family:inherit;
+  font-size:15.5px;
+  font-weight:700;
+  cursor:pointer;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:11px;
+  transition:background .18s ease, border-color .18s ease, box-shadow .18s ease, transform .1s ease;
+  -webkit-tap-highlight-color:transparent;
+}
+.btn:active{transform:translateY(1px)}
+.btn:focus-visible{outline:none;box-shadow:0 0 0 4px rgba(196,154,44,.35)}
+
+.btn-google{
+  background:#fff;
+  border:1.5px solid var(--line-strong);
+  color:var(--ink);
+  font-weight:500;
+}
+.btn-google:hover{
+  border-color:var(--olive);
+  background:#FCFBF4;
+  box-shadow:0 10px 22px -18px rgba(40,48,28,.9);
+}
+.btn-google svg{flex:none}
+
+.btn-primary{
+  background:var(--olive);
+  border:1.5px solid var(--olive);
+  color:#fff;
+  box-shadow:0 12px 26px -16px rgba(79,93,47,.95);
+}
+.btn-primary:hover{background:var(--olive-dark);border-color:var(--olive-dark)}
+.btn-primary:disabled{opacity:.72;cursor:progress;box-shadow:none}
+
+/* ---------- الفاصل «أو» ---------- */
+.divider{
+  display:flex;
+  align-items:center;
+  gap:14px;
+  margin:18px 0;
+  color:var(--muted);
+  font-size:13px;
+  font-weight:500;
+}
+.divider::before,
+.divider::after{
+  content:"";
+  flex:1;
+  height:1px;
+  background:linear-gradient(90deg,transparent,var(--line-strong),transparent);
+}
+
+/* ---------- رابط العودة ---------- */
+.back-link{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  margin:0 0 14px;
+  padding:7px 11px 7px 13px;
+  border:0;
+  border-radius:10px;
+  background:transparent;
+  font-family:inherit;
+  font-size:13.5px;
+  font-weight:500;
+  color:var(--muted);
+  cursor:pointer;
+  transition:background .16s, color .16s;
+}
+.back-link:hover{background:var(--olive-soft);color:var(--olive)}
+.back-link svg{transition:transform .2s}
+.back-link:hover svg{transform:translateX(-2px)}
+
+/* ============================================================
+   الحقول
+   ============================================================ */
+.form{display:grid;gap:18px}
+
+.field{display:flex;flex-direction:column;gap:7px;min-width:0}
+
+.label{
+  display:flex;
+  align-items:baseline;
+  flex-wrap:wrap;
+  gap:5px;
+  font-size:14px;
+  font-weight:700;
+  color:var(--ink-soft);
+}
+.req{color:var(--gold);font-size:14px;line-height:1}
+.label-note{font-size:12px;font-weight:400;color:var(--muted)}
+
+.control{
+  width:100%;
+  height:50px;
+  padding:0 14px;
+  border:1.5px solid var(--line);
+  border-radius:12px;
+  background:#fff;
+  font-family:inherit;
+  font-size:15px;
+  color:var(--ink);
+  transition:border-color .16s, box-shadow .16s, background .16s;
+  -webkit-appearance:none;
+  appearance:none;
+}
+.control::placeholder{color:#A9AE9E;font-weight:400}
+.control:hover{border-color:var(--line-strong)}
+.control:focus{
+  outline:none;
+  border-color:var(--olive);
+  box-shadow:0 0 0 4px rgba(79,93,47,.10);
+}
+textarea.control{height:auto;padding:12px 14px}
+
+/* حقول التاريخ */
+input[type="date"].control{
+  padding-inline-end:10px;
+  color:var(--ink);
+  min-height:50px;
+}
+input[type="date"].control::-webkit-calendar-picker-indicator{
+  opacity:.55;
+  cursor:pointer;
+  filter:none;
+}
+input[type="date"].control:focus::-webkit-calendar-picker-indicator{opacity:.9}
+
+/* ---------- كلمة المرور ---------- */
+.pass-wrap{position:relative}
+.pass-input{padding-inline-end:50px}
+.pass-toggle{
+  position:absolute;
+  top:50%;
+  inset-inline-end:8px;
+  transform:translateY(-50%);
+  width:36px;height:36px;
+  display:grid;place-items:center;
+  border:0;border-radius:9px;
+  background:transparent;
+  color:var(--muted);
+  cursor:pointer;
+  transition:background .16s, color .16s;
+}
+.pass-toggle:hover{background:var(--olive-soft);color:var(--olive)}
+.pass-toggle:focus-visible{outline:none;box-shadow:0 0 0 3px rgba(196,154,44,.4)}
+.pass-toggle .icon-hide{display:none}
+.pass-toggle.is-on .icon-show{display:none}
+.pass-toggle.is-on .icon-hide{display:block}
+
+.pass-hints{
+  display:flex;
+  flex-wrap:wrap;
+  gap:6px 16px;
+  margin:2px 0 0;
+  padding:0;
+  list-style:none;
+  font-size:12.5px;
+  color:var(--muted);
+}
+.pass-hints li{display:flex;align-items:center;gap:6px;transition:color .2s}
+.pass-hints .dot{
+  width:6px;height:6px;border-radius:50%;
+  background:#CDC7B4;
+  transition:background .2s, transform .2s;
+}
+.pass-hints li.is-ok{color:var(--olive);font-weight:500}
+.pass-hints li.is-ok .dot{background:var(--olive);transform:scale(1.15)}
+
+/* ---------- الجنس ---------- */
+.gender-group{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+
+.gender-card{
+  position:relative;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:9px;
+  height:50px;
+  border:1.5px solid var(--line);
+  border-radius:12px;
+  background:#fff;
+  font-size:15px;
+  font-weight:500;
+  color:var(--ink-soft);
+  cursor:pointer;
+  user-select:none;
+  transition:border-color .16s, background .16s, color .16s, box-shadow .16s;
+  -webkit-tap-highlight-color:transparent;
+}
+.gender-card:hover{border-color:var(--line-strong);background:#FCFBF6}
+.gender-card input{position:absolute;opacity:0;width:0;height:0;pointer-events:none}
+
+.g-dot{
+  width:16px;height:16px;
+  border-radius:50%;
+  border:1.5px solid #C9C3AF;
+  flex:none;
+  position:relative;
+  transition:border-color .16s, background .16s;
+}
+.g-dot::after{
+  content:"";
+  position:absolute;
+  inset:3px;
+  border-radius:50%;
+  background:#fff;
+  transform:scale(0);
+  transition:transform .18s cubic-bezier(.3,1.4,.5,1);
+}
+.gender-card.is-selected{
+  border-color:var(--olive);
+  background:var(--olive-soft);
+  color:var(--olive);
+  font-weight:700;
+  box-shadow:inset 0 0 0 1px var(--olive);
+}
+.gender-card.is-selected .g-dot{background:var(--olive);border-color:var(--olive)}
+.gender-card.is-selected .g-dot::after{transform:scale(1)}
+
+/* ---------- صف مزدوج ---------- */
+.row-2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+
+/* ============================================================
+   القوائم المنسدلة القابلة للبحث
+   ============================================================ */
+.picker{position:relative}
+
+.picker-btn{
+  width:100%;
+  height:50px;
+  display:flex;
+  align-items:center;
+  gap:10px;
+  padding:0 14px;
+  background:#fff;
+  border:1.5px solid var(--line);
+  border-radius:12px;
+  font-family:inherit;
+  font-size:15px;
+  color:var(--ink);
+  cursor:pointer;
+  text-align:right;
+  transition:border-color .16s, box-shadow .16s;
+  -webkit-tap-highlight-color:transparent;
+}
+.picker-btn:hover{border-color:var(--line-strong)}
+.picker.is-open .picker-btn,
+.picker-btn:focus-visible{
+  outline:none;
+  border-color:var(--olive);
+  box-shadow:0 0 0 4px rgba(79,93,47,.10);
+}
+
+.picker-flag{font-size:18px;line-height:1;flex:none;min-width:20px;text-align:center}
+.picker-value{
+  flex:1;
+  min-width:0;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+.picker-value.is-placeholder{color:#A9AE9E}
+.chev{flex:none;color:var(--muted);transition:transform .22s ease}
+.picker.is-open .chev{transform:rotate(180deg)}
+
+.picker-panel{
+  position:absolute;
+  z-index:60;
+  top:calc(100% + 8px);
+  right:0;
+  left:0;
+  background:#fff;
+  border:1px solid var(--line-strong);
+  border-radius:14px;
+  box-shadow:0 22px 46px -24px rgba(40,48,28,.5);
+  overflow:hidden;
+  opacity:0;
+  visibility:hidden;
+  transform:translateY(-6px);
+  transition:opacity .17s ease, transform .17s ease, visibility .17s;
+}
+.picker-panel.is-open{opacity:1;visibility:visible;transform:translateY(0)}
+
+.picker-search{
+  padding:8px;
+  border-bottom:1px solid var(--line);
+  background:#FCFAF3;
+}
+.picker-search input{
+  width:100%;
+  height:38px;
+  padding:0 12px;
+  border:1px solid var(--line);
+  border-radius:9px;
+  background:#fff;
+  font-family:inherit;
+  font-size:14px;
+  color:var(--ink);
+}
+.picker-search input::placeholder{color:#A9AE9E}
+.picker-search input:focus{
+  outline:none;
+  border-color:var(--olive);
+  box-shadow:0 0 0 3px rgba(79,93,47,.10);
+}
+
+.picker-list{
+  position:relative;
+  margin:0;
+  padding:6px;
+  list-style:none;
+  max-height:238px;
+  overflow-y:auto;
+  overscroll-behavior:contain;
+  -webkit-overflow-scrolling:touch;
+}
+.picker-list::-webkit-scrollbar{width:8px}
+.picker-list::-webkit-scrollbar-track{background:transparent}
+.picker-list::-webkit-scrollbar-thumb{background:#DCD5C0;border-radius:8px}
+.picker-list::-webkit-scrollbar-thumb:hover{background:#C9C1A8}
+
+.picker-item{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  padding:9px 11px;
+  border-radius:9px;
+  font-size:14.5px;
+  color:var(--ink-soft);
+  cursor:pointer;
+  transition:background .12s;
+}
+.picker-item:hover{background:var(--ivory)}
+.picker-item.is-selected{background:var(--olive-soft);color:var(--olive);font-weight:700}
+.picker-item .c-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.picker-item .c-dial{
+  font-size:12.5px;
+  color:var(--muted);
+  direction:ltr;
+  font-weight:400;
+  flex:none;
+}
+.picker-item.is-selected .c-dial{color:var(--olive)}
+.picker-empty{
+  padding:18px 12px;
+  text-align:center;
+  font-size:13.5px;
+  color:var(--muted);
+}
+
+/* ---------- حقل الهاتف ---------- */
+.phone-group{
+  display:flex;
+  align-items:center;
+  height:50px;
+  padding:0 6px;
+  border:1.5px solid var(--line);
+  border-radius:12px;
+  background:#fff;
+  transition:border-color .16s, box-shadow .16s;
+}
+.phone-group:hover{border-color:var(--line-strong)}
+.phone-group:focus-within{
+  border-color:var(--olive);
+  box-shadow:0 0 0 4px rgba(79,93,47,.10);
+}
+
+.picker--code{height:100%;display:flex;align-items:center;flex:none}
+.picker--code .picker-btn{
+  width:auto;
+  height:100%;
+  padding:0 8px;
+  border:0;
+  border-radius:10px;
+  background:transparent;
+  gap:6px;
+  font-size:14.5px;
+}
+.picker--code .picker-btn:hover{background:var(--ivory)}
+.picker--code .picker-value{flex:none;direction:ltr}
+.picker--code .chev{width:14px;height:14px}
+.picker--code .picker-panel{
+  left:auto;
+  right:0;
+  width:330px;
+  max-width:calc(100vw - 56px);
+}
+
+.phone-sep{width:1px;height:22px;background:var(--line);flex:none;margin:0 2px}
+
+.phone-input{
+  flex:1;
+  min-width:0;
+  height:100%;
+  padding:0 12px;
+  border:0;
+  background:transparent;
+  font-family:inherit;
+  font-size:15px;
+  color:var(--ink);
+  direction:ltr;
+  text-align:right;
+}
+.phone-input::placeholder{color:#A9AE9E;direction:ltr;text-align:right}
+.phone-input:focus{outline:none}
+
+/* ---------- رسائل الخطأ ---------- */
+.error-msg{
+  display:none;
+  align-items:center;
+  gap:6px;
+  margin:0;
+  font-size:12.5px;
+  font-weight:500;
+  color:var(--danger);
+  line-height:1.5;
+}
+.error-msg::before{
+  content:"";
+  width:5px;height:5px;
+  border-radius:50%;
+  background:var(--danger);
+  flex:none;
+}
+.field.has-error .error-msg{display:flex}
+.field.has-error .control,
+.field.has-error .picker-btn,
+.field.has-error .phone-group,
+.field.has-error .gender-card{
+  border-color:var(--danger);
+}
+.field.has-error .control:focus,
+.field.has-error .picker-btn,
+.field.has-error .phone-group:focus-within{
+  box-shadow:0 0 0 4px rgba(178,59,42,.09);
+}
+
+/* ============================================================
+   حساب Google
+   ============================================================ */
+.google-account{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  padding:12px 14px;
+  margin-bottom:20px;
+  border:1px solid rgba(79,93,47,.16);
+  border-radius:14px;
+  background:linear-gradient(135deg,#F4F6EC 0%,#FBF8EF 100%);
+}
+.ga-logo{
+  width:36px;height:36px;
+  flex:none;
+  display:grid;place-items:center;
+  border-radius:50%;
+  background:#fff;
+  border:1px solid var(--line);
+}
+.ga-text{display:flex;flex-direction:column;min-width:0;flex:1;line-height:1.45}
+.ga-label{font-size:11.5px;color:var(--muted);font-weight:500}
+.ga-email{
+  font-size:13.5px;
+  font-weight:700;
+  color:var(--olive);
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+.demo-badge{
+  flex:none;
+  padding:3px 9px;
+  border-radius:999px;
+  background:var(--gold-soft);
+  color:#8A6B14;
+  font-size:10.5px;
+  font-weight:700;
+  white-space:nowrap;
+}
+
+/* ============================================================
+   شاشة النجاح
+   ============================================================ */
+.success-box{
+  text-align:center;
+  padding:14px 4px 6px;
+}
+.success-icon{
+  width:76px;height:76px;
+  margin:0 auto 20px;
+  border-radius:50%;
+  display:grid;place-items:center;
+  background:var(--olive-soft);
+  color:var(--olive);
+  animation:popIn .45s cubic-bezier(.25,1.5,.5,1) both;
+}
+@keyframes popIn{
+  from{transform:scale(.6);opacity:0}
+  to{transform:scale(1);opacity:1}
+}
+.success-box h2{
+  margin:0 0 10px;
+  font-size:21px;
+  font-weight:800;
+  color:var(--ink);
+}
+.success-box p{
+  margin:0 auto 6px;
+  max-width:380px;
+  font-size:14px;
+  color:var(--muted);
+  line-height:1.8;
+}
+.demo-note{
+  display:inline-block;
+  margin:14px 0 22px !important;
+  padding:8px 14px;
+  border-radius:10px;
+  background:var(--gold-soft);
+  color:#7E6112 !important;
+  font-size:12.5px !important;
+  font-weight:500;
+}
+
+/* ============================================================
+   رابط تسجيل الدخول أسفل الصفحة
+   ============================================================ */
+.login-line{
+  margin:2px 0 0;
+  text-align:center;
+  font-size:13.5px;
+  color:var(--muted);
+}
+.login-line a{
+  color:var(--olive);
+  font-weight:700;
+  text-decoration:none;
+  border-bottom:1.5px solid rgba(196,154,44,.55);
+  padding-bottom:1px;
+  transition:color .16s, border-color .16s;
+}
+.login-line a:hover{color:var(--gold);border-color:var(--gold)}
+
+/* ============================================================
+   التجاوب
+   ============================================================ */
+@media (max-width:600px){
+  .page{padding:20px 14px 34px;gap:16px}
+  .card{border-radius:18px}
+  .card::before{border-radius:17px 17px 0 0}
+  .card-header{padding:24px 20px 16px}
+  .card-body{padding:4px 20px 26px}
+  .card-title{font-size:22px}
+  .card-desc{font-size:13.5px;line-height:1.7}
+  .brand-mark{width:42px;height:42px;border-radius:12px}
+  .brand-name{font-size:14px}
+  .row-2{grid-template-columns:1fr;gap:18px}
+  .btn{height:50px;font-size:15px}
+  .control,.picker-btn,.phone-group{height:48px}
+  .gender-card{height:48px}
+  .picker--code .picker-panel{width:300px;max-width:calc(100vw - 48px)}
+}
+
+@media (max-width:380px){
+  .card-header{padding:22px 16px 14px}
+  .card-body{padding:4px 16px 22px}
+  .google-account{padding:10px 11px;gap:9px}
+  .ga-email{font-size:12.5px}
+  .demo-badge{display:none}
+}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{
+    animation-duration:.01ms !important;
+    animation-iteration-count:1 !important;
+    transition-duration:.01ms !important;
+  }
+}
+</style>
+</head>
+
+<body>
+<div class="page">
+
+  <main class="card" role="main">
+
+    <!-- ================= رأس البطاقة ================= -->
+    <header class="card-header">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none"
+               stroke="#C49A2C" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M6.5 20.5V11a5.5 5.5 0 0 1 11 0v9.5"/>
+            <path d="M4 20.5h16"/>
+            <path d="M12 5.5V3.6"/>
+            <circle cx="12" cy="2.6" r="1"/>
+            <path d="M10.2 20.5v-5.2a1.8 1.8 0 0 1 3.6 0v5.2"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <span class="brand-name">معهد المنارة</span>
+          <span class="brand-sub">لتخريج الدعاة</span>
+        </div>
+      </div>
+
+      <h1 class="card-title">إنشاء حساب طالب</h1>
+      <p class="card-desc">
+        أهلاً بك في معهد المنارة، يرجى إدخال بياناتك لإنشاء حسابك والبدء في رحلتك التعليمية.
+      </p>
+    </header>
+
+    <div class="card-body">
+
+      <!-- ==================================================
+           العرض الأول: اختيار طريقة التسجيل
+           ================================================== -->
+      <section class="view is-active" id="view-choose">
+
+        <button type="button" class="btn btn-google" id="btnGoogle">
+          <svg width="19" height="19" viewBox="0 0 48 48" aria-hidden="true">
+            <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
+            <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
+            <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
+            <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
+          </svg>
+          <span>التسجيل باستخدام حساب Google</span>
+        </button>
+
+        <div class="divider"><span>أو</span></div>
+
+        <button type="button" class="btn btn-primary" id="btnEmail">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none"
+               stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="2.5" y="4.5" width="19" height="15" rx="2.5"/>
+            <path d="m3 7 8.1 5.6a1.6 1.6 0 0 0 1.8 0L21 7"/>
+          </svg>
+          <span>التسجيل باستخدام البريد الإلكتروني</span>
+        </button>
+
+      </section>
+
+      <!-- ==================================================
+           المسار الأول: حساب Google
+           ================================================== -->
+      <section class="view" id="view-google">
+
+        <button type="button" class="back-link" data-back>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+               stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M9 6l6 6-6 6"/>
+          </svg>
+          <span>تغيير طريقة التسجيل</span>
+        </button>
+
+        <div class="google-account">
+          <div class="ga-logo" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 48 48">
+              <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
+              <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
+              <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
+              <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
+            </svg>
+          </div>
+          <div class="ga-text">
+            <span class="ga-label">تم الجلب من حساب Google</span>
+            <span class="ga-email" dir="ltr">s.almohammed@gmail.com</span>
+          </div>
+          <span class="demo-badge">عرض تجريبي</span>
+        </div>
+
+        <form class="form" id="formGoogle" novalidate autocomplete="on">
+
+          <!-- الاسم الكامل -->
+          <div class="field" data-field="name">
+            <label class="label" for="g-name">الاسم الكامل <span class="req" aria-hidden="true">*</span></label>
+            <input class="control" type="text" id="g-name" name="name" autocomplete="name"
+                   placeholder="الاسم الأول واسم العائلة" value="سلمان محمد العمري">
+            <p class="error-msg" role="alert"></p>
+          </div>
+
+          <div class="row-2">
+            <!-- تاريخ الميلاد -->
+            <div class="field" data-field="dob">
+              <label class="label" for="g-dob">تاريخ الميلاد <span class="req" aria-hidden="true">*</span></label>
+              <input class="control" type="date" id="g-dob" name="dob">
+              <p class="error-msg" role="alert"></p>
+            </div>
+
+            <!-- الجنس -->
+            <div class="field" data-field="gender">
+              <span class="label">الجنس <span class="req" aria-hidden="true">*</span></span>
+              <div class="gender-group" role="radiogroup" aria-label="الجنس">
+                <label class="gender-card">
+                  <input type="radio" name="g-gender" value="ذكر">
+                  <span class="g-dot" aria-hidden="true"></span>
+                  <span>ذكر</span>
+                </label>
+                <label class="gender-card">
+                  <input type="radio" name="g-gender" value="أنثى">
+                  <span class="g-dot" aria-hidden="true"></span>
+                  <span>أنثى</span>
+                </label>
+              </div>
+              <p class="error-msg" role="alert"></p>
+            </div>
+          </div>
+
+          <!-- الجنسية -->
+          <div class="field" data-field="nationality">
+            <span class="label">الجنسية <span class="req" aria-hidden="true">*</span></span>
+            <div class="picker" data-type="nationality" id="g-nat">
+              <button type="button" class="picker-btn" aria-haspopup="listbox" aria-expanded="false">
+                <span class="picker-flag" aria-hidden="true">🌐</span>
+                <span class="picker-value is-placeholder">اختر الجنسية</span>
+                <svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                     stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="m6 9 6 6 6-6"/>
+                </svg>
+              </button>
+              <div class="picker-panel">
+                <div class="picker-search">
+                  <input type="text" placeholder="ابحث عن الدولة…" aria-label="بحث عن الجنسية">
+                </div>
+                <ul class="picker-list" role="listbox" aria-label="قائمة الجنسيات"></ul>
+              </div>
+            </div>
+            <p class="error-msg" role="alert"></p>
+          </div>
+
+          <!-- رقم الهاتف -->
+          <div class="field" data-field="phone">
+            <label class="label" for="g-phone">
+              رقم الهاتف <span class="req" aria-hidden="true">*</span>
+              <span class="label-note">(يُفضّل أن يكون عليه واتساب)</span>
+            </label>
+            <div class="phone-group">
+              <div class="picker picker--code" data-type="code" id="g-code">
+                <button type="button" class="picker-btn" aria-haspopup="listbox" aria-expanded="false">
+                  <span class="picker-flag" aria-hidden="true">🌐</span>
+                  <span class="picker-value" dir="ltr"></span>
+                  <svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none"
+                       stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="m6 9 6 6 6-6"/>
+                  </svg>
+                </button>
+                <div class="picker-panel">
+                  <div class="picker-search">
+                    <input type="text" placeholder="ابحث عن الدولة أو المفتاح…" aria-label="بحث عن مفتاح الدولة">
+                  </div>
+                  <ul class="picker-list" role="listbox" aria-label="مفاتيح الاتصال الدولية"></ul>
+                </div>
+              </div>
+              <span class="phone-sep" aria-hidden="true"></span>
+              <input class="phone-input" type="tel" id="g-phone" name="phone"
+                     inputmode="numeric" placeholder="5X XXX XXXX" autocomplete="tel">
+            </div>
+            <p class="error-msg" role="alert"></p>
+          </div>
+
+          <button type="submit" class="btn btn-primary" data-submit>إنشاء الحساب</button>
+        </form>
+      </section>
+
+      <!-- ==================================================
+           المسار الثاني: البريد الإلكتروني
+           ================================================== -->
+      <section class="view" id="view-email">
+
+        <button type="button" class="back-link" data-back>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+               stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M9 6l6 6-6 6"/>
+          </svg>
+          <span>تغيير طريقة التسجيل</span>
+        </button>
+
+        <form class="form" id="formEmail" novalidate autocomplete="on">
+
+          <!-- الاسم الكامل -->
+          <div class="field" data-field="name">
+            <label class="label" for="e-name">الاسم الكامل <span class="req" aria-hidden="true">*</span></label>
+            <input class="control" type="text" id="e-name" name="name" autocomplete="name"
+                   placeholder="الاسم الأول واسم العائلة">
+            <p class="error-msg" role="alert"></p>
+          </div>
+
+          <!-- البريد الإلكتروني -->
+          <div class="field" data-field="email">
+            <label class="label" for="e-email">البريد الإلكتروني <span class="req" aria-hidden="true">*</span></label>
+            <input class="control" type="email" id="e-email" name="email" dir="ltr"
+                   autocomplete="email" placeholder="name@example.com">
+            <p class="error-msg" role="alert"></p>
+          </div>
+
+          <!-- كلمة المرور -->
+          <div class="field" data-field="password">
+            <label class="label" for="e-pass">كلمة المرور <span class="req" aria-hidden="true">*</span></label>
+            <div class="pass-wrap">
+              <input class="control pass-input" type="password" id="e-pass" name="password"
+                     autocomplete="new-password" placeholder="••••••••">
+              <button type="button" class="pass-toggle" aria-label="إظهار كلمة المرور">
+                <svg class="icon-show" width="18" height="18" viewBox="0 0 24 24" fill="none"
+                     stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z"/>
+                  <circle cx="12" cy="12" r="3"/>
+                </svg>
+                <svg class="icon-hide" width="18" height="18" viewBox="0 0 24 24" fill="none"
+                     stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M3 3l18 18"/>
+                  <path d="M10.6 6.2A9.9 9.9 0 0 1 12 6c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4"/>
+                  <path d="M6.2 6.7A16.7 16.7 0 0 0 2 13s3.6 7 10 7a9.7 9.7 0 0 0 4.3-1"/>
+                  <path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/>
+                </svg>
+              </button>
+            </div>
+            <ul class="pass-hints">
+              <li id="hint-length"><span class="dot" aria-hidden="true"></span> 8 أحرف على الأقل</li>
+              <li id="hint-mix"><span class="dot" aria-hidden="true"></span> تحتوي حرفاً ورقماً</li>
+            </ul>
+            <p class="error-msg" role="alert"></p>
+          </div>
+
+          <div class="row-2">
+            <!-- تاريخ الميلاد -->
+            <div class="field" data-field="dob">
+              <label class="label" for="e-dob">تاريخ الميلاد <span class="req" aria-hidden="true">*</span></label>
+              <input class="control" type="date" id="e-dob" name="dob">
+              <p class="error-msg" role="alert"></p>
+            </div>
+
+            <!-- الجنس -->
+            <div class="field" data-field="gender">
+              <span class="label">الجنس <span class="req" aria-hidden="true">*</span></span>
+              <div class="gender-group" role="radiogroup" aria-label="الجنس">
+                <label class="gender-card">
+                  <input type="radio" name="e-gender" value="ذكر">
+                  <span class="g-dot" aria-hidden="true"></span>
+                  <span>ذكر</span>
+                </label>
+                <label class="gender-card">
+                  <input type="radio" name="e-gender" value="أنثى">
+                  <span class="g-dot" aria-hidden="true"></span>
+                  <span>أنثى</span>
+                </label>
+              </div>
+              <p class="error-msg" role="alert"></p>
+            </div>
+          </div>
+
+          <!-- الجنسية -->
+          <div class="field" data-field="nationality">
+            <span class="label">الجنسية <span class="req" aria-hidden="true">*</span></span>
+            <div class="picker" data-type="nationality" id="e-nat">
+              <button type="button" class="picker-btn" aria-haspopup="listbox" aria-expanded="false">
+                <span class="picker-flag" aria-hidden="true">🌐</span>
+                <span class="picker-value is-placeholder">اختر الجنسية</span>
+                <svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                     stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="m6 9 6 6 6-6"/>
+                </svg>
+              </button>
+              <div class="picker-panel">
+                <div class="picker-search">
+                  <input type="text" placeholder="ابحث عن الدولة…" aria-label="بحث عن الجنسية">
+                </div>
+                <ul class="picker-list" role="listbox" aria-label="قائمة الجنسيات"></ul>
+              </div>
+            </div>
+            <p class="error-msg" role="alert"></p>
+          </div>
+
+          <!-- رقم الهاتف -->
+          <div class="field" data-field="phone">
+            <label class="label" for="e-phone">
+              رقم الهاتف <span class="req" aria-hidden="true">*</span>
+              <span class="label-note">(يُفضّل أن يكون عليه واتساب)</span>
+            </label>
+            <div class="phone-group">
+              <div class="picker picker--code" data-type="code" id="e-code">
+                <button type="button" class="picker-btn" aria-haspopup="listbox" aria-expanded="false">
+                  <span class="picker-flag" aria-hidden="true">🌐</span>
+                  <span class="picker-value" dir="ltr"></span>
+                  <svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none"
+                       stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="m6 9 6 6 6-6"/>
+                  </svg>
+                </button>
+                <div class="picker-panel">
+                  <div class="picker-search">
+                    <input type="text" placeholder="ابحث عن الدولة أو المفتاح…" aria-label="بحث عن مفتاح الدولة">
+                  </div>
+                  <ul class="picker-list" role="listbox" aria-label="مفاتيح الاتصال الدولية"></ul>
+                </div>
+              </div>
+              <span class="phone-sep" aria-hidden="true"></span>
+              <input class="phone-input" type="tel" id="e-phone" name="phone"
+                     inputmode="numeric" placeholder="5X XXX XXXX" autocomplete="tel">
+            </div>
+            <p class="error-msg" role="alert"></p>
+          </div>
+
+          <button type="submit" class="btn btn-primary" data-submit>إنشاء الحساب</button>
+        </form>
+      </section>
+
+      <!-- ==================================================
+           شاشة النجاح
+           ================================================== -->
+      <section class="view" id="view-success">
+        <div class="success-box">
+          <div class="success-icon" aria-hidden="true">
+            <svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                 stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="m5 12.5 4.5 4.5L19 7.5"/>
+            </svg>
+          </div>
+          <h2>تم إنشاء الحساب بنجاح</h2>
+          <p>مرحباً بك في معهد المنارة. يمكنك الآن البدء في رحلتك التعليمية.</p>
+          <p class="demo-note">هذه واجهة تجريبية، ولم يتم حفظ أي بيانات أو إنشاء حساب فعلي.</p>
+          <button type="button" class="btn btn-primary" data-back>العودة إلى بداية التسجيل</button>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <p class="login-line">
+    لديك حساب بالفعل؟ <a href="#" onclick="return false;">تسجيل الدخول</a>
+  </p>
+
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ============================================================
+     1) قائمة دول العالم بالعربية + مفاتيح الاتصال
+     ============================================================ */
+  var RAW_COUNTRIES = [
+    ['AF','أفغانستان','+93'],['AL','ألبانيا','+355'],['DE','ألمانيا','+49'],
+    ['AR','الأرجنتين','+54'],['JO','الأردن','+962'],['AE','الإمارات العربية المتحدة','+971'],
+    ['EC','الإكوادور','+593'],['ER','إريتريا','+291'],['ES','إسبانيا','+34'],
+    ['EE','إستونيا','+372'],['IL','إسرائيل','+972'],['SZ','إسواتيني','+268'],
+    ['DZ','الجزائر','+213'],['SV','السلفادور','+503'],['SD','السودان','+249'],
+    ['SE','السويد','+46'],['SO','الصومال','+252'],['CN','الصين','+86'],
+    ['IQ','العراق','+964'],['GA','الغابون','+241'],['GM','غامبيا','+220'],
+    ['GH','غانا','+233'],['GD','غرينادا','+1473'],['GT','غواتيمالا','+502'],
+    ['GN','غينيا','+224'],['GW','غينيا بيساو','+245'],['GQ','غينيا الاستوائية','+240'],
+    ['GY','غيانا','+592'],['FR','فرنسا','+33'],['VE','فنزويلا','+58'],
+    ['FI','فنلندا','+358'],['VN','فيتنام','+84'],['FJ','فيجي','+679'],
+    ['CY','قبرص','+357'],['QA','قطر','+974'],['KZ','كازاخستان','+7'],
+    ['HR','كرواتيا','+385'],['KH','كمبوديا','+855'],['CA','كندا','+1'],
+    ['CU','كوبا','+53'],['KR','كوريا الجنوبية','+82'],['KP','كوريا الشمالية','+850'],
+    ['CR','كوستاريكا','+506'],['CO','كولومبيا','+57'],['CG','الكونغو','+242'],
+    ['CD','الكونغو الديمقراطية','+243'],['KW','الكويت','+965'],['KI','كيريباتي','+686'],
+    ['KE','كينيا','+254'],['LV','لاتفيا','+371'],['LA','لاوس','+856'],
+    ['LB','لبنان','+961'],['LU','لوكسمبورغ','+352'],['LY','ليبيا','+218'],
+    ['LR','ليبيريا','+231'],['LT','ليتوانيا','+370'],['LI','ليختنشتاين','+423'],
+    ['LS','ليسوتو','+266'],['MG','مدغشقر','+261'],['EG','مصر','+20'],
+    ['MK','مقدونيا الشمالية','+389'],['MW','مالاوي','+265'],['MV','المالديف','+960'],
+    ['MT','مالطا','+356'],['ML','مالي','+223'],['MY','ماليزيا','+60'],
+    ['MH','جزر مارشال','+692'],['MA','المغرب','+212'],['MN','منغوليا','+976'],
+    ['MR','موريتانيا','+222'],['MU','موريشيوس','+230'],['MZ','موزمبيق','+258'],
+    ['MD','مولدوفا','+373'],['MC','موناكو','+377'],['ME','الجبل الأسود','+382'],
+    ['MX','المكسيك','+52'],['FM','ميكرونيزيا','+691'],['MM','ميانمار','+95'],
+    ['NA','ناميبيا','+264'],['NR','ناورو','+674'],['NP','نيبال','+977'],
+    ['NO','النرويج','+47'],['NZ','نيوزيلندا','+64'],['NI','نيكاراغوا','+505'],
+    ['NE','النيجر','+227'],['NG','نيجيريا','+234'],['AT','النمسا','+43'],
+    ['IN','الهند','+91'],['ID','إندونيسيا','+62'],['IR','إيران','+98'],
+    ['IE','أيرلندا','+353'],['IS','آيسلندا','+354'],['IT','إيطاليا','+39'],
+    ['PG','بابوا غينيا الجديدة','+675'],['PY','باراغواي','+595'],['PK','باكستان','+92'],
+    ['PW','بالاو','+680'],['BB','بربادوس','+1246'],['BR','البرازيل','+55'],
+    ['PT','البرتغال','+351'],['BE','بلجيكا','+32'],['BG','بلغاريا','+359'],
+    ['BZ','بليز','+501'],['BD','بنغلاديش','+880'],['PA','بنما','+507'],
+    ['BH','البحرين','+973'],['BJ','بنين','+229'],['BT','بوتان','+975'],
+    ['BW','بوتسوانا','+267'],['BF','بوركينا فاسو','+226'],['BI','بوروندي','+257'],
+    ['BA','البوسنة والهرسك','+387'],['BO','بوليفيا','+591'],['PE','بيرو','+51'],
+    ['BY','بيلاروسيا','+375'],['TH','تايلاند','+66'],['TW','تايوان','+886'],
+    ['TJ','طاجيكستان','+992'],['TZ','تنزانيا','+255'],['TG','توغو','+228'],
+    ['TO','تونغا','+676'],['TV','توفالو','+688'],['TN','تونس','+216'],
+    ['TR','تركيا','+90'],['TM','تركمانستان','+993'],['TT','ترينيداد وتوباغو','+1868'],
+    ['TD','تشاد','+235'],['CL','تشيلي','+56'],['CZ','التشيك','+420'],
+    ['DK','الدنمارك','+45'],['DO','الدومينيكان','+1809'],['DM','دومينيكا','+1767'],
+    ['RW','رواندا','+250'],['RO','رومانيا','+40'],['RU','روسيا','+7'],
+    ['ZM','زامبيا','+260'],['ZW','زيمبابوي','+263'],['CI','ساحل العاج','+225'],
+    ['WS','ساموا','+685'],['SM','سان مارينو','+378'],['ST','ساو تومي وبرينسيبي','+239'],
+    ['SK','سلوفاكيا','+421'],['SI','سلوفينيا','+386'],['SG','سنغافورة','+65'],
+    ['SN','السنغال','+221'],['SR','سورينام','+597'],['SY','سوريا','+963'],
+    ['SL','سيراليون','+232'],['SC','سيشل','+248'],['RS','صربيا','+381'],
+    ['LK','سريلانكا','+94'],['ZA','جنوب أفريقيا','+27'],['SS','جنوب السودان','+211'],
+    ['CH','سويسرا','+41'],['SB','جزر سليمان','+677'],['CV','الرأس الأخضر','+238'],
+    ['CF','أفريقيا الوسطى','+236'],['VA','الفاتيكان','+379'],['VU','فانواتو','+678'],
+    ['GB','المملكة المتحدة','+44'],['US','الولايات المتحدة','+1'],['UY','أوروغواي','+598'],
+    ['UZ','أوزبكستان','+998'],['UG','أوغندا','+256'],['UA','أوكرانيا','+380'],
+    ['AO','أنغولا','+244'],['AD','أندورا','+376'],['AG','أنتيغوا وبربودا','+1268'],
+    ['OM','عُمان','+968'],['PS','فلسطين','+970'],['PH','الفلبين','+63'],
+    ['PL','بولندا','+48'],['HN','هندوراس','+504'],['HU','هنغاريا','+36'],
+    ['NL','هولندا','+31'],['HT','هايتي','+509'],['YE','اليمن','+967'],
+    ['GR','اليونان','+30'],['JP','اليابان','+81'],['SA','المملكة العربية السعودية','+966'],
+    ['KM','جزر القمر','+269'],['DJ','جيبوتي','+253'],['LA','لاوس','+856']
+  ];
+
+  var COUNTRIES = RAW_COUNTRIES
+    .map(function (r) { return { code: r[0], name: r[1], dial: r[2] }; })
+    .filter(function (c, i, arr) { return arr.findIndex(function (x) { return x.code === c.code; }) === i; })
+    .sort(function (a, b) { return a.name.localeCompare(b.name, 'ar'); });
+
+  function flagEmoji(code) {
+    if (!code || code.length !== 2) return '🌐';
+    return code.toUpperCase().replace(/./g, function (ch) {
+      return String.fromCodePoint(127397 + ch.charCodeAt(0));
+    });
+  }
+
+  /* تطبيع النص العربي للبحث */
+  function normalize(str) {
+    return (str || '').toString().toLowerCase()
+      .replace(/[أإآٱ]/g, 'ا')
+      .replace(/ى/g, 'ي')
+      .replace(/ة/g, 'ه')
+      .replace(/[\u064B-\u0652\u0670]/g, '')
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+
+  /* ============================================================
+     2) أدوات مساعدة عامة
+     ============================================================ */
+  var $  = function (sel, root) { return (root || document).querySelector(sel); };
+  var $$ = function (sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); };
+
+  function setError(field, msg) {
+    if (!field) return;
+    field.classList.add('has-error');
+    var p = field.querySelector('.error-msg');
+    if (p) p.textContent = msg;
+  }
+  function clearError(field) {
+    if (!field) return;
+    field.classList.remove('has-error');
+    var p = field.querySelector('.error-msg');
+    if (p) p.textContent = '';
+  }
+
+  /* ============================================================
+     3) مكوّن القائمة المنسدلة القابلة للبحث
+     ============================================================ */
+  var openPickerClose = null;
+
+  function initPicker(root, options) {
+    options = options || {};
+    var btn        = root.querySelector('.picker-btn');
+    var valueEl    = root.querySelector('.picker-value');
+    var flagEl     = root.querySelector('.picker-flag');
+    var panel      = root.querySelector('.picker-panel');
+    var searchEl   = root.querySelector('.picker-search input');
+    var listEl     = root.querySelector('.picker-list');
+    var showDial   = options.showDial !== false;
+    var current    = null;
+
+    function renderList(query) {
+      var q = normalize(query);
+      var items = COUNTRIES.filter(function (c) {
+        if (!q) return true;
+        if (normalize(c.name).indexOf(q) !== -1) return true;
+        var digits = c.dial.replace('+', '');
+        var qDigits = q.replace('+', '').replace(/[^\d]/g, '');
+        if (qDigits && digits.indexOf(qDigits) === 0) return true;
+        return c.code.toLowerCase() === q;
+      });
+
+      if (!items.length) {
+        listEl.innerHTML = '<li class="picker-empty">لا توجد نتائج مطابقة</li>';
+        return;
+      }
+
+      listEl.innerHTML = items.map(function (c) {
+        var sel = current && current.code === c.code;
+        return '<li class="picker-item' + (sel ? ' is-selected' : '') + '"' +
+               ' role="option" aria-selected="' + (sel ? 'true' : 'false') + '"' +
+               ' data-code="' + c.code + '">' +
+                 '<span class="flag" aria-hidden="true">' + flagEmoji(c.code) + '</span>' +
+                 '<span class="c-name">' + c.name + '</span>' +
+                 (showDial ? '<span class="c-dial">' + c.dial + '</span>' : '') +
+               '</li>';
+      }).join('');
+
+      var selEl = listEl.querySelector('.is-selected');
+      if (selEl) {
+        listEl.scrollTop = Math.max(0, selEl.offsetTop - listEl.clientHeight / 2 + selEl.offsetHeight / 2);
+      }
+    }
+
+    function paint() {
+      root.dataset.value = current ? current.code : '';
+      if (flagEl) flagEl.textContent = current ? flagEmoji(current.code) : '🌐';
+      if (valueEl) {
+        if (current) {
+          valueEl.textContent = (options.display === 'dial') ? current.dial : current.name;
+          valueEl.classList.remove('is-placeholder');
+        } else {
+          valueEl.textContent = options.placeholder || 'اختر';
+          valueEl.classList.add('is-placeholder');
+        }
+      }
+    }
+
+    function open() {
+      if (openPickerClose && openPickerClose !== close) openPickerClose();
+      openPickerClose = close;
+      root.classList.add('is-open');
+      panel.classList.add('is-open');
+      btn.setAttribute('aria-expanded', 'true');
+      if (searchEl) searchEl.value = '';
+      renderList('');
+      setTimeout(function () {
+        if (searchEl && window.matchMedia('(min-width: 760px)').matches) {
+          searchEl.focus({ preventScroll: true });
+        }
+      }, 60);
+    }
+
+    function close() {
+      root.classList.remove('is-open');
+      panel.classList.remove('is-open');
+      btn.setAttribute('aria-expanded', 'false');
+      if (openPickerClose === close) openPickerClose = null;
+    }
+
+    function select(country, silent) {
+      current = country;
+      paint();
+      close();
+      if (!silent && typeof options.onSelect === 'function') options.onSelect(country);
+    }
+
+    btn.addEventListener('click', function (e) {
+      e.stopPropagation();
+      if (panel.classList.contains('is-open')) close(); else open();
+    });
+
+    if (searchEl) {
+      searchEl.addEventListener('input', function () { renderList(searchEl.value); });
+      searchEl.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') { close(); btn.focus(); }
+      });
+    }
+
+    listEl.addEventListener('click', function (e) {
+      var li = e.target.closest('.picker-item');
+      if (!li) return;
+      var c = COUNTRIES.filter(function (x) { return x.code === li.dataset.code; })[0];
+      if (c) select(c);
+    });
+
+    document.addEventListener('click', function (e) {
+      if (!root.contains(e.target)) close();
+    });
+
+    root.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && panel.classList.contains('is-open')) {
+        close();
+        btn.focus();
+      }
+    });
+
+    /* القيمة الابتدائية */
+    if (options.initial) {
+      var init = COUNTRIES.filter(function (x) { return x.code === options.initial; })[0];
+      if (init) { current = init; paint(); }
+    } else {
+      paint();
+    }
+
+    return {
+      get: function () { return current; },
+      clear: function () { current = null; paint(); }
+    };
+  }
+
+  /* ============================================================
+     4) تهيئة عناصر الصفحة
+     ============================================================ */
+  var natPickers  = [];
+  var codePickers = [];
+
+  function setupPickers(prefix) {
+    var natRoot  = document.getElementById(prefix + '-nat');
+    var codeRoot = document.getElementById(prefix + '-code');
+    var phoneInput = document.getElementById(prefix + '-phone');
+
+    if (natRoot) {
+      natPickers.push(initPicker(natRoot, {
+        placeholder: 'اختر الجنسية',
+        showDial: false,
+        onSelect: function () { clearError(natRoot.closest('.field')); }
+      }));
+    }
+
+    if (codeRoot) {
+      codePickers.push(initPicker(codeRoot, {
+        placeholder: 'المفتاح',
+        display: 'dial',
+        showDial: true,
+        initial: 'SA',
+        onSelect: function (c) {
+          if (phoneInput) {
+            phoneInput.placeholder = c.code === 'SA' ? '5X XXX XXXX' : '';
+            phoneInput.focus({ preventScroll: true });
+          }
+        }
+      }));
+    }
+  }
+
+  setupPickers('g');
+  setupPickers('e');
+
+  /* حدود تاريخ الميلاد (منع التاريخ المستقبلي) */
+  (function setDateLimits() {
+    var now = new Date();
+    var iso = now.getFullYear() + '-' +
+              String(now.getMonth() + 1).padStart(2, '0') + '-' +
+              String(now.getDate()).padStart(2, '0');
+    $$('input[type="date"]').forEach(function (el) {
+      el.max = iso;
+      el.min = '1900-01-01';
+    });
+  })();
+
+  /* ============================================================
+     5) التنقل بين الشاشات
+     ============================================================ */
+  function showView(id) {
+    $$('.view').forEach(function (v) {
+      v.classList.toggle('is-active', v.id === id);
+    });
+    if (window.scrollY > 30) {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  }
+
+  document.getElementById('btnGoogle').addEventListener('click', function () { showView('view-google'); });
+  document.getElementById('btnEmail').addEventListener('click', function () { showView('view-email'); });
+  $$('[data-back]').forEach(function (b) {
+    b.addEventListener('click', function () { showView('view-choose'); });
+  });
+
+  /* ============================================================
+     6) بطاقات الجنس
+     ============================================================ */
+  $$('.gender-group').forEach(function (group) {
+    $$('input[type="radio"]', group).forEach(function (input) {
+      input.addEventListener('change', function () {
+        $$('.gender-card', group).forEach(function (card) {
+          card.classList.toggle('is-selected', card.querySelector('input').checked);
+        });
+        clearError(group.closest('.field'));
+      });
+    });
+  });
+
+  /* ============================================================
+     7) إظهار / إخفاء كلمة المرور
+     ============================================================ */
+  $$('.pass-toggle').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var input = btn.parentElement.querySelector('input');
+      var show = input.type === 'password';
+      input.type = show ? 'text' : 'password';
+      btn.classList.toggle('is-on', show);
+      btn.setAttribute('aria-label', show ? 'إخفاء كلمة المرور' : 'إظهار كلمة المرور');
+      input.focus({ preventScroll: true });
+    });
+  });
+
+  /* ============================================================
+     8) متطلبات كلمة المرور المباشرة
+     ============================================================ */
+  var passInput = document.getElementById('e-pass');
+  if (passInput) {
+    passInput.addEventListener('input', function () {
+      var v = passInput.value;
+      var lenOk = v.length >= 8;
+      var mixOk = /[A-Za-z\u0600-\u06FF]/.test(v) && /\d/.test(v);
+      document.getElementById('hint-length').classList.toggle('is-ok', lenOk);
+      document.getElementById('hint-mix').classList.toggle('is-ok', mixOk);
+    });
+  }
+
+  /* ============================================================
+     9) إزالة رسائل الخطأ عند التعديل
+     ============================================================ */
+  function bindClearOnInput(form) {
+    $$('.control, .phone-input', form).forEach(function (el) {
+      el.addEventListener('input', function () { clearError(el.closest('.field')); });
+      el.addEventListener('change', function () { clearError(el.closest('.field')); });
+    });
+  }
+  bindClearOnInput(document.getElementById('formGoogle'));
+  bindClearOnInput(document.getElementById('formEmail'));
+
+  /* ============================================================
+     10) التحقق من النماذج
+     ============================================================ */
+  var EMAIL_RE = /^[^\s@]+@[^\s@]+\.[A-Za-z]{2,}$/;
+  var NAME_RE  = /^[\u0600-\u06FFa-zA-Z\u0750-\u077F\s'’\-.]+$/;
+
+  function validateGoogle(form) {
+    var ok = true, firstBad = null;
+    function fail(name, msg) {
+      var f = form.querySelector('.field[data-field="' + name + '"]');
+      setError(f, msg);
+      if (!firstBad) firstBad = f;
+      ok = false;
+    }
+    function pass(name) {
+      clearError(form.querySelector('.field[data-field="' + name + '"]'));
+    }
+
+    /* الاسم */
+    var name = form.querySelector('[name="name"]').value.trim();
+    if (!name) fail('name', 'الرجاء إدخال الاسم الكامل');
+    else if (name.length < 3) fail('name', 'الاسم قصير جداً');
+    else if (!NAME_RE.test(name)) fail('name', 'الرجاء إدخال اسم صحيح');
+    else pass('name');
+
+    /* تاريخ الميلاد */
+    var dob = form.querySelector('[name="dob"]').value;
+    if (!dob) fail('dob', 'الرجاء تحديد تاريخ الميلاد');
+    else {
+      var d = new Date(dob + 'T00:00:00');
+      var today = new Date(); today.setHours(23, 59, 59, 999);
+      if (isNaN(d.getTime())) fail('dob', 'تاريخ غير صالح');
+      else if (d > today) fail('dob', 'لا يمكن اختيار تاريخ مستقبلي');
+      else pass('dob');
+    }
+
+    /* الجنس */
+    var gender = form.querySelector('input[name="g-gender"]:checked');
+    if (!gender) fail('gender', 'الرجاء تحديد الجنس'); else pass('gender');
+
+    /* الجنسية */
+    var natRoot = form.querySelector('.picker[data-type="nationality"]');
+    if (!natRoot.dataset.value) fail('nationality', 'الرجاء اختيار الجنسية');
+    else pass('nationality');
+
+    /* الهاتف */
+    var phone = form.querySelector('.phone-input').value.replace(/\D/g, '');
+    if (!phone) fail('phone', 'الرجاء إدخال رقم الهاتف');
+    else if (phone.length < 6) fail('phone', 'رقم الهاتف قصير جداً');
+    else if (phone.length > 15) fail('phone', 'رقم الهاتف طويل جداً');
+    else pass('phone');
+
+    return { ok: ok, firstBad: firstBad };
+  }
+
+  function validateEmail(form) {
+    var ok = true, firstBad = null;
+    function fail(name, msg) {
+      var f = form.querySelector('.field[data-field="' + name + '"]');
+      setError(f, msg);
+      if (!firstBad) firstBad = f;
+      ok = false;
+    }
+    function pass(name) {
+      clearError(form.querySelector('.field[data-field="' + name + '"]'));
+    }
+
+    /* الاسم */
+    var name = form.querySelector('[name="name"]').value.trim();
+    if (!name) fail('name', 'الرجاء إدخال الاسم الكامل');
+    else if (name.length < 3) fail('name', 'الاسم قصير جداً');
+    else if (!NAME_RE.test(name)) fail('name', 'الرجاء إدخال اسم صحيح');
+    else pass('name');
+
+    /* البريد */
+    var email = form.querySelector('[name="email"]').value.trim();
+    if (!email) fail('email', 'الرجاء إدخال البريد الإلكتروني');
+    else if (!EMAIL_RE.test(email)) fail('email', 'صيغة البريد الإلكتروني غير صحيحة');
+    else pass('email');
+
+    /* كلمة المرور */
+    var pw = form.querySelector('[name="password"]').value;
+    if (!pw) fail('password', 'الرجاء إدخال كلمة المرور');
+    else if (pw.length < 8) fail('password', 'كلمة المرور يجب أن تكون 8 أحرف على الأقل');
+    else if (!(/[A-Za-z\u0600-\u06FF]/.test(pw) && /\d/.test(pw)))
+      fail('password', 'يجب أن تحتوي على حرف ورقم على الأقل');
+    else pass('password');
+
+    /* تاريخ الميلاد */
+    var dob = form.querySelector('[name="dob"]').value;
+    if (!dob) fail('dob', 'الرجاء تحديد تاريخ الميلاد');
+    else {
+      var d = new Date(dob + 'T00:00:00');
+      var today = new Date(); today.setHours(23, 59, 59, 999);
+      if (isNaN(d.getTime())) fail('dob', 'تاريخ غير صالح');
+      else if (d > today) fail('dob', 'لا يمكن اختيار تاريخ مستقبلي');
+      else pass('dob');
+    }
+
+    /* الجنس */
+    var gender = form.querySelector('input[name="e-gender"]:checked');
+    if (!gender) fail('gender', 'الرجاء تحديد الجنس'); else pass('gender');
+
+    /* الجنسية */
+    var natRoot = form.querySelector('.picker[data-type="nationality"]');
+    if (!natRoot.dataset.value) fail('nationality', 'الرجاء اختيار الجنسية');
+    else pass('nationality');
+
+    /* الهاتف */
+    var phone = form.querySelector('.phone-input').value.replace(/\D/g, '');
+    if (!phone) fail('phone', 'الرجاء إدخال رقم الهاتف');
+    else if (phone.length < 6) fail('phone', 'رقم الهاتف قصير جداً');
+    else if (phone.length > 15) fail('phone', 'رقم الهاتف طويل جداً');
+    else pass('phone');
+
+    return { ok: ok, firstBad: firstBad };
+  }
+
+  /* ============================================================
+     11) إعادة تعيين الواجهة بعد النجاح
+     ============================================================ */
+  function resetAll() {
+    var fg = document.getElementById('formGoogle');
+    var fe = document.getElementById('formEmail');
+    fg.reset();
+    fe.reset();
+
+    /* إعادة الاسم التلقائي في مسار Google */
+    document.getElementById('g-name').value = '';
+
+    /* إعادة القوائم */
+    natPickers.forEach(function (p) { p.clear(); });
+
+    /* إزالة حالات الخطأ */
+    $$('.field').forEach(clearError);
+
+    /* إعادة بطاقات الجنس */
+    $$('.gender-card').forEach(function (c) { c.classList.remove('is-selected'); });
+
+    /* إعادة كلمة المرور */
+    var pass = document.getElementById('e-pass');
+    if (pass) {
+      pass.type = 'password';
+      var t = pass.parentElement.querySelector('.pass-toggle');
+      if (t) { t.classList.remove('is-on'); t.setAttribute('aria-label', 'إظهار كلمة المرور'); }
+    }
+    var hl = document.getElementById('hint-length');
+    var hm = document.getElementById('hint-mix');
+    if (hl) hl.classList.remove('is-ok');
+    if (hm) hm.classList.remove('is-ok');
+  }
+
+  /* ============================================================
+     12) إرسال النماذج
+     ============================================================ */
+  function handleSubmit(form, validator) {
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+
+      var result = validator(form);
+
+      if (!result.ok) {
+        if (result.firstBad) {
+          result.firstBad.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          var focusable = result.firstBad.querySelector('.control, .phone-input, .picker-btn, input');
+          if (focusable) setTimeout(function () { focusable.focus({ preventScroll: true }); }, 320);
+        }
+        return;
+      }
+
+      var submitBtn = form.querySelector('[data-submit]');
+      var original = submitBtn.textContent;
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'جارٍ إنشاء الحساب…';
+
+      setTimeout(function () {
+        submitBtn.disabled = false;
+        submitBtn.textContent = original;
+        resetAll();
+        showView('view-success');
+      }, 950);
+    });
+  }
+
+  handleSubmit(document.getElementById('formGoogle'), validateGoogle);
+  handleSubmit(document.getElementById('formEmail'), validateEmail);
+
+  /* ============================================================
+     13) لمسات أخيرة
+     ============================================================ */
+  /* منع إرسال النموذج بمفتاح Enter داخل حقل البحث بالقوائم */
+  $$('.picker-search input').forEach(function (inp) {
+    inp.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') e.preventDefault();
+    });
+  });
+
+  /* السماح فقط بالأرقام والمسافات في حقل الهاتف */
+  $$('.phone-input').forEach(function (inp) {
+    inp.addEventListener('input', function () {
+      var cleaned = inp.value.replace(/[^\d\s\-]/g, '');
+      if (cleaned !== inp.value) inp.value = cleaned;
+    });
+  });
+
+})();
+</script>
+</body>
+</html>
