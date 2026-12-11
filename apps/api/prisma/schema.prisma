@@ -21,6 +21,12 @@ enum AuditAction {
   role_granted
   role_revoked
   access_denied
+  /// Changes to the academic structure (T02-01). The record changed is named by entityType and
+  /// entityId.
+  academic_created
+  academic_updated
+  academic_deleted
+  academic_reordered
 }
 
 enum AuditOutcome {
@@ -35,6 +41,8 @@ model User {
   /// Lower-cased. Used once, to link the Google account on the first sign-in; afterwards the
   /// account is matched by its stable Google subject only.
   email         String         @unique
+  /// The name on the user's Google account, refreshed at each sign-in; shown in the portal.
+  name          String?        @db.VarChar(200)
   createdAt     DateTime       @default(now()) @map("created_at")
   updatedAt     DateTime       @updatedAt @map("updated_at")
   googleAccount GoogleAccount?
@@ -61,7 +69,8 @@ model UserRole {
   userId      String   @map("user_id") @db.Uuid
   user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   role        Role
-  /// The owner who granted it. Kept as a plain id so the record survives that user's removal.
+  /// The owner who granted it; null for the initial owner (D-020). Kept as a plain id so the
+  /// record survives that user's removal.
   grantedById String?  @map("granted_by_id") @db.Uuid
   grantedAt   DateTime @default(now()) @map("granted_at")
 
@@ -96,19 +105,146 @@ model AuditEvent {
   occurredAt   DateTime     @default(now()) @map("occurred_at")
   action       AuditAction
   outcome      AuditOutcome
-  /// Who performed the operation; null when the caller could not be identified.
+  /// Who performed the operation; null when the caller could not be identified, or when the system
+  /// acted on its own (the initial owner, D-020).
   actorUserId  String?      @map("actor_user_id") @db.Uuid
   /// The user the operation applied to (role grants and revocations).
   targetUserId String?      @map("target_user_id") @db.Uuid
   /// The role concerned: chosen at sign-in, granted, revoked, or held when access was denied.
   role         Role?
-  /// Stable reason code of a failure, such as ROLE_NOT_HELD.
+  /// Stable reason code of a failure, such as ROLE_NOT_HELD, or of an operation without an actor,
+  /// such as INITIAL_OWNER.
   reason       String?
   /// Route pattern of a denied request, such as "DELETE /v1/access/users/:userId/roles/:role".
   route        String?
   requestId    String?      @map("request_id")
+  /// Kind of record the operation changed, such as "academic_stage" (academic operations).
+  entityType   String?      @map("entity_type")
+  /// Id of that record; for a reordering, the parent whose children were reordered (null at the
+  /// top level).
+  entityId     String?      @map("entity_id") @db.Uuid
 
   @@index([occurredAt])
   @@index([actorUserId])
   @@map("audit_events")
+}
+
+// ---------------------------------------------------------------------------------------------
+// Academic structure (articles 31 to 35, D-022). Only the shape is defined here: every stage,
+// year, term, department, subject, offering and book is entered from the screens by the owner or
+// the supervisor (D-021). Nothing academic is written in the code, the migrations or a seed
+// (article 33, Q-03). Each level has a name, a position among its siblings and an optional note;
+// no level has a fixed count. A record with children cannot be deleted (onDelete: Restrict).
+// ---------------------------------------------------------------------------------------------
+
+/// A stage of the institute.
+model AcademicStage {
+  id        String         @id @default(uuid()) @db.Uuid
+  name      String
+  /// Order among the stages, from 0. Set on creation (last) and by reordering.
+  position  Int
+  note      String?
+  createdAt DateTime       @default(now()) @map("created_at")
+  updatedAt DateTime       @updatedAt @map("updated_at")
+  years     AcademicYear[]
+
+  @@index([position])
+  @@map("academic_stages")
+}
+
+/// A year within a stage.
+model AcademicYear {
+  id        String         @id @default(uuid()) @db.Uuid
+  stageId   String         @map("stage_id") @db.Uuid
+  stage     AcademicStage  @relation(fields: [stageId], references: [id], onDelete: Restrict)
+  name      String
+  position  Int
+  note      String?
+  createdAt DateTime       @default(now()) @map("created_at")
+  updatedAt DateTime       @updatedAt @map("updated_at")
+  terms     AcademicTerm[]
+
+  @@index([stageId, position])
+  @@map("academic_years")
+}
+
+/// A term within a year.
+model AcademicTerm {
+  id        String            @id @default(uuid()) @db.Uuid
+  yearId    String            @map("year_id") @db.Uuid
+  year      AcademicYear      @relation(fields: [yearId], references: [id], onDelete: Restrict)
+  name      String
+  position  Int
+  note      String?
+  createdAt DateTime          @default(now()) @map("created_at")
+  updatedAt DateTime          @updatedAt @map("updated_at")
+  offerings SubjectOffering[]
+
+  @@index([yearId, position])
+  @@map("academic_terms")
+}
+
+/// A department grouping subjects, independent of stages and years.
+model Department {
+  id        String    @id @default(uuid()) @db.Uuid
+  name      String
+  position  Int
+  note      String?
+  createdAt DateTime  @default(now()) @map("created_at")
+  updatedAt DateTime  @updatedAt @map("updated_at")
+  subjects  Subject[]
+
+  @@index([position])
+  @@map("departments")
+}
+
+/// A subject within a department. It is taught in the terms it is offered in.
+model Subject {
+  id           String            @id @default(uuid()) @db.Uuid
+  departmentId String            @map("department_id") @db.Uuid
+  department   Department        @relation(fields: [departmentId], references: [id], onDelete: Restrict)
+  name         String
+  position     Int
+  note         String?
+  createdAt    DateTime          @default(now()) @map("created_at")
+  updatedAt    DateTime          @updatedAt @map("updated_at")
+  offerings    SubjectOffering[]
+  books        Book[]
+
+  @@index([departmentId, position])
+  @@map("subjects")
+}
+
+/// A subject offered in a term. Its name is the subject's; a subject is offered at most once in
+/// a term.
+model SubjectOffering {
+  id        String       @id @default(uuid()) @db.Uuid
+  termId    String       @map("term_id") @db.Uuid
+  term      AcademicTerm @relation(fields: [termId], references: [id], onDelete: Restrict)
+  subjectId String       @map("subject_id") @db.Uuid
+  subject   Subject      @relation(fields: [subjectId], references: [id], onDelete: Restrict)
+  /// Order among the subjects offered in the term.
+  position  Int
+  note      String?
+  createdAt DateTime     @default(now()) @map("created_at")
+  updatedAt DateTime     @updatedAt @map("updated_at")
+
+  @@unique([termId, subjectId])
+  @@index([subjectId])
+  @@map("subject_offerings")
+}
+
+/// A set book of a subject.
+model Book {
+  id        String   @id @default(uuid()) @db.Uuid
+  subjectId String   @map("subject_id") @db.Uuid
+  subject   Subject  @relation(fields: [subjectId], references: [id], onDelete: Restrict)
+  name      String
+  position  Int
+  note      String?
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@index([subjectId, position])
+  @@map("books")
 }

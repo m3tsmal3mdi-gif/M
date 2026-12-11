@@ -25,6 +25,7 @@ const config: AppConfig = {
   logLevel: "error",
   googleClientIds: [TEST_CLIENT_ID],
   trustProxyHops: 0,
+  initialOwnerEmail: null,
 };
 
 describe("GoogleIdTokenVerifier (simulated keys, no connection to Google)", () => {
@@ -48,6 +49,7 @@ describe("GoogleIdTokenVerifier (simulated keys, no connection to Google)", () =
     assert.deepEqual(await verifier.verify(token), {
       subject: "1234",
       verifiedEmail: "name@example.org",
+      name: null,
     });
   });
 

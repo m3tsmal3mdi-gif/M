@@ -10,10 +10,10 @@ import {
   BottomSheet,
   Button,
   defaultStateTitles,
-  Screen,
   StatePanel,
   TextField,
 } from "../components";
+import { PortalPage as Screen } from "../portal/PortalPage";
 import { useDeviceClass } from "../theme/layout";
 import { borderWidth, colors, focusRing, fontFamily, radius, shadow, space } from "../theme/tokens";
 import {
@@ -21,6 +21,7 @@ import {
   grantRole,
   revokeRole,
   USERS_PAGE_SIZE,
+  type Requester,
   type UserPage,
   type UserSummary,
 } from "./users-api";
@@ -46,10 +47,11 @@ interface PendingRevoke {
  * (article 38); this screen only hides itself from other interfaces.
  */
 export function UsersScreen() {
-  const { state, token } = useSession();
+  const { state, request } = useSession();
   const router = useRouter();
 
-  if (state.status === "checking") {
+  // The portal shell shows a failed session check before this screen renders.
+  if (state.status === "checking" || state.status === "failed") {
     return <Screen title={t.title} status="loading" stateMessage={t.checkingSession} />;
   }
   if (state.status === "signed-out") return <Redirect href="/" />;
@@ -69,10 +71,10 @@ export function UsersScreen() {
       />
     );
   }
-  return <UsersManager token={token} />;
+  return <UsersManager request={request} />;
 }
 
-function UsersManager({ token }: { token: string | null }) {
+function UsersManager({ request }: { request: Requester }) {
   const deviceClass = useDeviceClass();
   const [searchText, setSearchText] = useState("");
   const [search, setSearch] = useState("");
@@ -98,7 +100,7 @@ function UsersManager({ token }: { token: string | null }) {
     // Ignores answers to a query that is no longer the current one.
     const lifecycle = { active: true };
     setList({ status: "loading" });
-    fetchUsers({ search, page }, token)
+    fetchUsers({ search, page }, request)
       .then((result) => {
         if (!lifecycle.active) return;
         const pages = pageCount(result.total);
@@ -123,7 +125,7 @@ function UsersManager({ token }: { token: string | null }) {
     return () => {
       lifecycle.active = false;
     };
-  }, [search, page, reloads, token]);
+  }, [search, page, reloads, request]);
 
   const reload = () => {
     setReloads((count) => count + 1);
@@ -139,7 +141,6 @@ function UsersManager({ token }: { token: string | null }) {
             placeholder={t.searchPlaceholder}
             value={searchText}
             onChangeText={setSearchText}
-            inputMode="email"
             autoCapitalize="none"
             testID="users-search"
           />
@@ -173,7 +174,7 @@ function UsersManager({ token }: { token: string | null }) {
 
       <GrantSheet
         visible={granting}
-        token={token}
+        request={request}
         onClose={() => {
           setGranting(false);
         }}
@@ -185,7 +186,7 @@ function UsersManager({ token }: { token: string | null }) {
       />
       <RevokeSheet
         pending={pendingRevoke}
-        token={token}
+        request={request}
         onClose={() => {
           setPendingRevoke(null);
         }}
@@ -294,9 +295,18 @@ function UserCard({
 }) {
   return (
     <View style={styles.card} testID={`user-${user.userId}`}>
-      <AppText style={styles.email} selectable>
-        {user.email}
-      </AppText>
+      {user.name === null ? (
+        <AppText style={styles.email} selectable>
+          {user.email}
+        </AppText>
+      ) : (
+        <>
+          <AppText style={styles.email}>{user.name}</AppText>
+          <AppText variant="caption" tone="muted" selectable>
+            {user.email}
+          </AppText>
+        </>
+      )}
       <AppText variant="caption" tone="muted">
         {user.lastSignInAt === null ? t.neverSignedIn : t.lastSignIn(formatDate(user.lastSignInAt))}
       </AppText>
@@ -352,12 +362,12 @@ const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 function GrantSheet({
   visible,
-  token,
+  request,
   onClose,
   onGranted,
 }: {
   visible: boolean;
-  token: string | null;
+  request: Requester;
   onClose: () => void;
   onGranted: (email: string, role: Role) => void;
 }) {
@@ -385,7 +395,7 @@ function GrantSheet({
     setFailure(null);
     if (emailError !== undefined || role === null) return;
     setBusy(true);
-    grantRole(trimmed, role, token)
+    grantRole(trimmed, role, request)
       .then(() => {
         onGranted(trimmed, role);
       })
@@ -480,12 +490,12 @@ function RoleOption({
 
 function RevokeSheet({
   pending,
-  token,
+  request,
   onClose,
   onRevoked,
 }: {
   pending: PendingRevoke | null;
-  token: string | null;
+  request: Requester;
   onClose: () => void;
   onRevoked: (revoked: PendingRevoke) => void;
 }) {
@@ -518,7 +528,7 @@ function RevokeSheet({
             onPress={() => {
               setBusy(true);
               setFailure(null);
-              revokeRole(pending.user.userId, pending.role, token)
+              revokeRole(pending.user.userId, pending.role, request)
                 .then(() => {
                   onRevoked(pending);
                 })

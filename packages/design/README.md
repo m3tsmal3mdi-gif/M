@@ -21,22 +21,22 @@ const title = {
 
 ## الرموز
 
-الأسماء ملزمة بـ«عقد الرموز» في بطاقة المهمة T01-03، ولا تتغير إلا عبر المدير. وأضافت المهمة T01-07 المجموعات `borderWidth` و`focusRing` و`opacity`، وأضافت المهمة T01-10 (تصميم الدخول، D-024) المجموعتين `size` و`motion` وأسماء جديدة في `colors` و`radius` و`shadow` و`opacity` دون تغيير قيمة موجودة.
+الأسماء ملزمة بـ«عقد الرموز» في بطاقة المهمة T01-03، ولا تتغير إلا عبر المدير. وأضافت المهمة T01-07 المجموعات `borderWidth` و`focusRing` و`opacity`، وأضافت المهمة T01-10 (تصميم الدخول، D-024) المجموعتين `size` و`motion` وأسماء جديدة في `colors` و`radius` و`shadow` و`opacity` دون تغيير قيمة موجودة. وأضافت المهمة T01-12 (هيكل البوابة) `size.headerLogo` و`size.sideNav`.
 
-| المجموعة | الأسماء | القيمة |
-|---|---|---|
-| `colors` | `primary`، `onPrimary`، `primarySurface`، `accent`، `onAccent`، `background`، `surface`، `text`، `textMuted`، `border`، `borderStrong`، `focus`، `success`، `successSurface`، `warning`، `warningSurface`، `danger`، `dangerSurface`، `info`، `infoSurface`، `ornament` | `#RRGGBB` |
-| `fontFamily` | `regular`، `medium`، `bold` | `'Tajawal-Regular'`، `'Tajawal-Medium'`، `'Tajawal-Bold'` |
-| `fontSize` و`lineHeight` | `xs`، `sm`، `md`، `lg`، `xl`، `xxl` | بكسل. `lineHeight.md` لـ `fontSize.md` وهكذا |
-| `space` | `xs`، `sm`، `md`، `lg`، `xl`، `xxl` | بكسل |
-| `radius` | `sm`، `md`، `lg`، `xl`، `full` | بكسل |
-| `shadow` | `none`، `sm`، `md`، `lg` | نص لخاصية `boxShadow` |
-| `breakpoints` | `tablet`، `desktop` | أقل عرض للشاشة بالبكسل. ما دون `tablet` هاتف |
-| `borderWidth` | `thin` | بكسل: حدود الحقول والأزرار والأقسام |
-| `focusRing` | `width`، `offset` | بكسل: سُمك إطار التركيز ومسافته من العنصر، ولونه `colors.focus` |
-| `opacity` | `pressed`، `disabled`، `backdrop`، `ornament` | بين 0 و1: أثر الضغط، والعنصر المعطَّل أو المنشغل، والغطاء خلف النافذة السفلية، والزخرفة الكوفية |
-| `size` | `icon`، `logo`، `brandPanel`، `form` | بكسل: الأيقونة، وقطر الشعار، وأقل عرض للوحة الهوية، وأقصى عرض لبطاقة النموذج |
-| `motion` | `enterDuration` | مللي ثانية: ظهور البطاقة. تُلغى الحركة حين يطلب المستخدم تقليلها |
+| المجموعة                 | الأسماء                                                                                                                                                                                                                                                                 | القيمة                                                                                                                        |
+| ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| `colors`                 | `primary`، `onPrimary`، `primarySurface`، `accent`، `onAccent`، `background`، `surface`، `text`، `textMuted`، `border`، `borderStrong`، `focus`، `success`، `successSurface`، `warning`، `warningSurface`، `danger`، `dangerSurface`، `info`، `infoSurface`، `ornament` | `#RRGGBB`                                                                                                                     |
+| `fontFamily`             | `regular`، `medium`، `bold`                                                                                                                                                                                                                                             | `'Tajawal-Regular'`، `'Tajawal-Medium'`، `'Tajawal-Bold'`                                                                     |
+| `fontSize` و`lineHeight` | `xs`، `sm`، `md`، `lg`، `xl`، `xxl`                                                                                                                                                                                                                                     | بكسل. `lineHeight.md` لـ `fontSize.md` وهكذا                                                                                  |
+| `space`                  | `xs`، `sm`، `md`، `lg`، `xl`، `xxl`                                                                                                                                                                                                                                     | بكسل                                                                                                                          |
+| `radius`                 | `sm`، `md`، `lg`، `xl`، `full`                                                                                                                                                                                                                                          | بكسل                                                                                                                          |
+| `shadow`                 | `none`، `sm`، `md`، `lg`                                                                                                                                                                                                                                                | نص لخاصية `boxShadow`                                                                                                         |
+| `breakpoints`            | `tablet`، `desktop`                                                                                                                                                                                                                                                     | أقل عرض للشاشة بالبكسل. ما دون `tablet` هاتف                                                                                  |
+| `borderWidth`            | `thin`                                                                                                                                                                                                                                                                  | بكسل: حدود الحقول والأزرار والأقسام                                                                                           |
+| `focusRing`              | `width`، `offset`                                                                                                                                                                                                                                                       | بكسل: سُمك إطار التركيز ومسافته من العنصر، ولونه `colors.focus`                                                                |
+| `opacity`                | `pressed`، `disabled`، `backdrop`، `ornament`                                                                                                                                                                                                                           | بين 0 و1: أثر الضغط، والعنصر المعطَّل أو المنشغل، والغطاء خلف النافذة السفلية، والزخرفة الكوفية                                 |
+| `size`                   | `icon`، `headerLogo`، `logo`، `sideNav`، `brandPanel`، `form`                                                                                                                                                                                                           | بكسل: الأيقونة، وقطر الشعار في رأس البوابة، وقطر الشعار، وعرض التنقل الجانبي، وأقل عرض للوحة الهوية، وأقصى عرض لبطاقة النموذج |
+| `motion`                 | `enterDuration`                                                                                                                                                                                                                                                         | مللي ثانية: ظهور البطاقة. تُلغى الحركة حين يطلب المستخدم تقليلها                                                               |
 
 والنوع `DesignTokens` يصف شكل المجموعات كلها.
 
@@ -54,9 +54,9 @@ const title = {
 
 ## الأوامر
 
-| الأمر | الوظيفة |
-|---|---|
-| `pnpm --filter @almanarah/design typecheck` | فحص الأنواع |
-| `pnpm --filter @almanarah/design test` | الاختبارات: قيم الهوية، وقواعد الاشتقاق، ونسب التباين (4.5:1 للنص)، وتطابق الأسماء مع العقد |
+| الأمر                                       | الوظيفة                                                                                     |
+| ------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| `pnpm --filter @almanarah/design typecheck` | فحص الأنواع                                                                                 |
+| `pnpm --filter @almanarah/design test`      | الاختبارات: قيم الهوية، وقواعد الاشتقاق، ونسب التباين (4.5:1 للنص)، وتطابق الأسماء مع العقد |
 
 تعمل الاختبارات بمشغّل Node المدمج (`node --test`) على ملفات TypeScript مباشرة، دون أداة اختبار إضافية.

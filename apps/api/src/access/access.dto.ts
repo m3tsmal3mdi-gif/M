@@ -53,7 +53,7 @@ export const USERS_PAGE_SIZE_DEFAULT = 20;
 
 export class ListUsersQuery {
   @ApiPropertyOptional({
-    description: "جزء من البريد، بلا تمييز بين الحروف الكبيرة والصغيرة. فارغاً يعرض الجميع",
+    description: "جزء من البريد أو الاسم، بلا تمييز بين الحروف الكبيرة والصغيرة. فارغاً يعرض الجميع",
     maxLength: 254,
   })
   @IsOptional()
@@ -88,6 +88,13 @@ export class UserSummaryView {
 
   @ApiProperty({ example: "name@example.org" })
   readonly email!: string;
+
+  @ApiProperty({
+    type: String,
+    nullable: true,
+    description: "الاسم من حساب Google، أو null قبل أول دخول",
+  })
+  readonly name!: string | null;
 
   @ApiProperty({ enum: ROLES, isArray: true, description: "بترتيب الدستور" })
   readonly roles!: Role[];

@@ -9,7 +9,13 @@ import { createTestDatabase, seedUser, type TestDatabase } from "../support/test
 import { ALLOWED_ORIGIN, type ErrorBody, startTestApp, type TestApp } from "./test-app";
 
 interface UserPage {
-  items: { userId: string; email: string; roles: string[]; lastSignInAt: string | null }[];
+  items: {
+    userId: string;
+    email: string;
+    name: string | null;
+    roles: string[];
+    lastSignInAt: string | null;
+  }[];
   page: number;
   pageSize: number;
   total: number;
@@ -110,6 +116,24 @@ describe("access: the users list (owner only)", () => {
     assert.equal((await listAs(token, "?q=%25")).total, 0);
     assert.equal((await listAs(token, "?q=nobody")).items.length, 0);
     assert.equal((await listAs(token, "?q=")).total, 4);
+  });
+
+  it("shows the name from Google and searches by it", async () => {
+    const { token } = await ownerSession();
+    const named = await seedUser(db.prisma, { roles: [Role.teacher], email: "t1@example.org" });
+    await db.prisma.user.update({ where: { id: named.id }, data: { name: "سالم الأحمد" } });
+    await seedUser(db.prisma, { roles: [], email: "t2@example.org" });
+
+    const all = await listAs(token);
+    assert.equal(all.items.find(({ email }) => email === "t1@example.org")?.name, "سالم الأحمد");
+    assert.equal(all.items.find(({ email }) => email === "t2@example.org")?.name, null);
+
+    const found = await listAs(token, `?q=${encodeURIComponent("الأحمد")}`);
+    assert.deepEqual(
+      found.items.map(({ email }) => email),
+      ["t1@example.org"],
+    );
+    assert.equal(found.total, 1);
   });
 
   it("splits the list into pages", async () => {

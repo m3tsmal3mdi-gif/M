@@ -34,12 +34,14 @@ const ownerSession = { userId: "u0", role: "owner", roles: ["owner"], expiresAt:
 const teacher = {
   userId: "u1",
   email: "teacher@example.org",
+  name: "سالم الأحمد",
   roles: ["teacher", "student"],
   lastSignInAt: "2026-12-09T08:30:00.000Z",
 };
 const newcomer = {
   userId: "u2",
   email: "new@example.org",
+  name: null,
   roles: [],
   lastSignInAt: null,
 };
@@ -97,6 +99,9 @@ describe("UsersScreen", () => {
     expect(screen.getByText("لا أدوار")).toBeOnTheScreen();
 
     const card = within(screen.getByTestId("user-u1"));
+    expect(card.getByText("سالم الأحمد")).toBeOnTheScreen();
+    expect(card.getByText("teacher@example.org")).toBeOnTheScreen();
+    expect(within(screen.getByTestId("user-u2")).getByText("new@example.org")).toBeOnTheScreen();
     expect(card.getByText("المعلم")).toBeOnTheScreen();
     expect(card.getByText("الطالب")).toBeOnTheScreen();
     expect(

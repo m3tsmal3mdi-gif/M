@@ -5,13 +5,8 @@ import { AuditReason, AuditService } from "../audit/audit.service";
 import { ApiException } from "../common/errors/api-error";
 import { ErrorCode } from "../common/errors/error-codes";
 import { PrismaService } from "../database/prisma.service";
+import { lockRoleChanges } from "./role-change-lock";
 import { ROLES } from "./roles";
-
-/**
- * Key of the PostgreSQL advisory lock that serialises role changes, so two owners revoking each
- * other at the same moment cannot leave the system without an owner.
- */
-const ROLE_CHANGE_LOCK = 0x5_10_05;
 
 export interface RoleChange {
   readonly actorUserId: string;
@@ -33,7 +28,7 @@ type Outcome =
   | { readonly kind: "last-owner" };
 
 export interface UsersQuery {
-  /** Part of the email, matched without regard to case. Empty lists everyone. */
+  /** Part of the email or the name, matched without regard to case. Empty lists everyone. */
   readonly search: string;
   readonly page: number;
   readonly pageSize: number;
@@ -42,6 +37,8 @@ export interface UsersQuery {
 export interface UserSummary {
   readonly userId: string;
   readonly email: string;
+  /** The name from the user's Google account, or null before their first sign-in. */
+  readonly name: string | null;
   readonly roles: Role[];
   readonly lastSignInAt: Date | null;
 }
@@ -68,7 +65,12 @@ export class AccessService {
     const where: Prisma.UserWhereInput =
       query.search === ""
         ? {}
-        : { email: { contains: escapeLike(query.search), mode: "insensitive" } };
+        : {
+            OR: [
+              { email: { contains: escapeLike(query.search), mode: "insensitive" } },
+              { name: { contains: escapeLike(query.search), mode: "insensitive" } },
+            ],
+          };
     const [total, users] = await this.prisma.$transaction([
       this.prisma.user.count({ where }),
       this.prisma.user.findMany({
@@ -76,7 +78,7 @@ export class AccessService {
         orderBy: [{ email: "asc" }, { id: "asc" }],
         skip: (query.page - 1) * query.pageSize,
         take: query.pageSize,
-        select: { id: true, email: true, roles: { select: { role: true } } },
+        select: { id: true, email: true, name: true, roles: { select: { role: true } } },
       }),
     ]);
     const ids = users.map(({ id }) => id);
@@ -102,6 +104,7 @@ export class AccessService {
         return {
           userId: user.id,
           email: user.email,
+          name: user.name,
           roles: ROLES.filter((role) => held.has(role)),
           lastSignInAt: lastSignIn.get(user.id) ?? null,
         };
@@ -207,10 +210,6 @@ type Tx = Prisma.TransactionClient;
  */
 function escapeLike(text: string): string {
   return text.replace(/[\\%_]/g, (character) => `\\${character}`);
-}
-
-async function lockRoleChanges(tx: Tx): Promise<void> {
-  await tx.$executeRaw`SELECT pg_advisory_xact_lock(${ROLE_CHANGE_LOCK})`;
 }
 
 async function userExists(tx: Tx, userId: string): Promise<boolean> {

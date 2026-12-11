@@ -25,6 +25,12 @@ export interface AppConfig {
    * the connection itself.
    */
   readonly trustProxyHops: number;
+  /**
+   * Email of the institute's official account that becomes the first owner (D-020), lower-cased.
+   * At startup, if no user holds the owner role, this person is registered if needed and granted
+   * it. Null when unset: nothing happens.
+   */
+  readonly initialOwnerEmail: string | null;
 }
 
 /** Injection token for {@link AppConfig}. */

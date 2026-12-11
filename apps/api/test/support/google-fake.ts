@@ -17,6 +17,7 @@ export interface FakeTokenClaims {
   sub?: string;
   email?: string;
   email_verified?: boolean;
+  name?: string;
   aud?: string;
   iss?: string;
   /** Seconds relative to now. Defaults to one hour ahead. */

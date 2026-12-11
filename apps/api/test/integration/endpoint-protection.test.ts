@@ -42,7 +42,8 @@ describe("every endpoint is protected", () => {
       // Path parameters are filled with valid values, so validation is not what refuses them.
       const url = path
         .replace("{userId}", "3f1c2a9e-8d4b-4c1e-9a57-0b6f2d3e4a10")
-        .replace("{role}", "teacher");
+        .replace("{role}", "teacher")
+        .replace("{id}", "3f1c2a9e-8d4b-4c1e-9a57-0b6f2d3e4a10");
       const response = await fetch(`${server.baseUrl}${url}`, { method });
       assert.equal(response.status, 401, `${method} ${path}`);
     }

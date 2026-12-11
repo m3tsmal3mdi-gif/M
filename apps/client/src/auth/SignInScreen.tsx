@@ -1,4 +1,4 @@
-import { Redirect, useRouter } from "expo-router";
+import { Redirect, useLocalSearchParams, useRouter } from "expo-router";
 import { useState } from "react";
 import { StyleSheet, View } from "react-native";
 
@@ -9,7 +9,7 @@ import { colors, fontFamily, fontSize, lineHeight, radius, space } from "../them
 import { ApiError, NetworkError } from "./api";
 import { isGoogleConfigured, useGoogleIdToken } from "./google";
 import { RoleChoice } from "./RoleChoice";
-import type { Role } from "./roles";
+import { isRole, type Role } from "./roles";
 import { useSession } from "./session";
 import { SignInLayout } from "./SignInLayout";
 import { signInTexts } from "./sign-in-texts";
@@ -28,10 +28,13 @@ interface Outcome {
  * design (D-024); every text is in sign-in-texts.ts.
  */
 export function SignInScreen() {
-  const { state, signIn } = useSession();
+  const { state, signIn, recheck } = useSession();
   const router = useRouter();
   const deviceClass = useDeviceClass();
-  const [role, setRole] = useState<Role | null>(null);
+  // `/?role=teacher` opens with that interface chosen: switching interfaces from the portal
+  // signs out and comes here (D-013, T01-12). It is only a preselection; the server decides.
+  const { role: requested } = useLocalSearchParams<{ role?: string }>();
+  const [role, setRole] = useState<Role | null>(isRole(requested) ? requested : null);
   const [busy, setBusy] = useState(false);
   const [outcome, setOutcome] = useState<Outcome | null>(null);
   const [hint, setHint] = useState<string | null>(null);
@@ -57,6 +60,16 @@ export function SignInScreen() {
         title={defaultStateTitles.loading}
         message={texts.states.checkingSession}
         action={undefined}
+      />
+    );
+  } else if (state.status === "failed") {
+    // The API answered the session check with something that is not a session (T01-12).
+    content = (
+      <StatePanel
+        status="error"
+        title={texts.states.failedTitle}
+        message={texts.states.unexpected}
+        action={{ label: texts.states.retry, onPress: recheck }}
       />
     );
   } else if (outcome !== null) {

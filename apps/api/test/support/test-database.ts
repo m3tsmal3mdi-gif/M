@@ -44,7 +44,9 @@ export async function createTestDatabase(): Promise<TestDatabase> {
     prisma,
     reset: async () => {
       await prisma.$executeRawUnsafe(
-        'TRUNCATE "audit_events", "sessions", "user_roles", "google_accounts", "users"',
+        'TRUNCATE "audit_events", "sessions", "user_roles", "google_accounts", "users", ' +
+          '"books", "subject_offerings", "subjects", "departments", "academic_terms", ' +
+          '"academic_years", "academic_stages"',
       );
     },
     drop: async () => {
@@ -62,8 +64,8 @@ export interface SeededUser {
 }
 
 /**
- * Registers a user directly in the database, as the institute would. There is no seeding
- * mechanism in the application until the owner decides Q-14.
+ * Registers a user directly in the database, as the institute would. The application itself
+ * only seeds the initial owner (INITIAL_OWNER_EMAIL, D-020).
  */
 export async function seedUser(
   prisma: PrismaClient,
