@@ -57,7 +57,7 @@ describe("SignInLayout", () => {
     expect(screen.getByText("محتوى البطاقة")).toBeOnTheScreen();
   });
 
-  it("draws the Kufic pattern in the ornament colour, hidden from screen readers", async () => {
+  it("draws the geometric pattern in the ornament colour, hidden from screen readers", async () => {
     await renderLayout();
     const pattern = screen.getByTestId("sign-in-pattern", { includeHiddenElements: true });
     expect(pattern.props.resizeMode).toBe("repeat");

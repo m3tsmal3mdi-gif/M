@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Image, Pressable, StyleSheet, View } from "react-native";
 
-import kuficTile from "../../assets/sign-in/kufic-tile.png";
+import patternTile from "../../assets/sign-in/geometric-tile.png";
 import { AppText, defaultStateTitles } from "../components";
 import { PlanStateView } from "../plan/PlanStateView";
 import { stageCounts, usePlan, type Plan, type PlanStage } from "../plan/plan";
@@ -126,12 +126,12 @@ export function StudentHome() {
   );
 }
 
-/** The olive card at the top: the stages of the plan in order, on the kufic pattern. */
+/** The olive card at the top: the stages of the plan in order, on the geometric pattern. */
 function Journey({ plan }: { plan: Plan }) {
   return (
     <View style={styles.journey} testID="student-journey">
       <Image
-        source={kuficTile}
+        source={patternTile}
         resizeMode="repeat"
         style={styles.pattern}
         aria-hidden

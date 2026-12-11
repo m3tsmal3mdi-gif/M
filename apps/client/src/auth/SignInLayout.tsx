@@ -2,7 +2,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { Animated, Easing, Image, Platform, ScrollView, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import kuficTile from "../../assets/sign-in/kufic-tile.png";
+import patternTile from "../../assets/sign-in/geometric-tile.png";
 import logo from "../../assets/sign-in/logo-almanarah.jpg";
 import { AppText, useWebPageBackground } from "../components";
 import { useDeviceClass, type DeviceClass } from "../theme/layout";
@@ -28,7 +28,7 @@ export interface SignInLayoutProps {
 }
 
 /**
- * The approved sign-in layout (D-024): the olive identity panel with the Kufic pattern, and the
+ * The approved sign-in layout (D-024): the olive identity panel with the geometric pattern, and the
  * ivory panel holding the sign-in card. Side by side on desktops; stacked on tablets and phones,
  * with the card rising over the identity panel, as in docs/design/login-reference/.
  */
@@ -67,7 +67,7 @@ function BrandPanel({ deviceClass, topInset }: { deviceClass: DeviceClass; topIn
       style={[styles.brand, padding, { paddingTop: padding.paddingTop + topInset }]}
     >
       <Image
-        source={kuficTile}
+        source={patternTile}
         resizeMode="repeat"
         style={styles.pattern}
         testID="sign-in-pattern"
