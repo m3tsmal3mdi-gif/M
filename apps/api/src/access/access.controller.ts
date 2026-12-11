@@ -1,4 +1,4 @@
-import { Body, Controller, Delete, Param, Put, Res } from "@nestjs/common";
+import { Body, Controller, Delete, Get, Param, Put, Query, Res } from "@nestjs/common";
 import {
   ApiBearerAuth,
   ApiConflictResponse,
@@ -8,6 +8,7 @@ import {
   ApiOkResponse,
   ApiOperation,
   ApiTags,
+  ApiBadRequestResponse,
   ApiUnauthorizedResponse,
 } from "@nestjs/swagger";
 import type { Response } from "express";
@@ -17,15 +18,21 @@ import { requestIdOf } from "../common/http/request-id";
 import { CurrentSession } from "../identity/request-session";
 import { SESSION_COOKIE } from "../identity/session-token";
 import type { AuthenticatedSession } from "../identity/session.service";
-import { GrantRoleInput, UserRoleParams, UserRolesView } from "./access.dto";
+import {
+  GrantRoleInput,
+  ListUsersQuery,
+  UserPageView,
+  UserRoleParams,
+  UserRolesView,
+  USERS_PAGE_SIZE_DEFAULT,
+} from "./access.dto";
 import { AccessService } from "./access.service";
 import { Role } from "./roles";
 import { Roles } from "./roles.decorator";
 
 /**
- * Granting roles by email and revoking them by user id. In phase 01 only the owner may do either
- * (D-017). Both
- * operations are idempotent, so a repeated request cannot apply a change twice (article 48).
+ * The users list, granting roles by email and revoking them by user id. In phase 01 only the
+ * owner may do any of these (D-017). Grant and revoke are idempotent, so a repeated request cannot apply a change twice (article 48).
  */
 @ApiTags("access")
 @ApiBearerAuth()
@@ -36,6 +43,31 @@ import { Roles } from "./roles.decorator";
 @Roles(Role.owner)
 export class AccessController {
   constructor(private readonly access: AccessService) {}
+
+  @Get("users")
+  @ApiOperation({
+    summary: "قائمة المستخدمين بأدوارهم وآخر دخول (المالك فقط)",
+    description: "مرتبة بالبريد، مقسمة إلى صفحات، مع بحث بجزء من البريد. للقراءة فقط.",
+  })
+  @ApiOkResponse({ type: UserPageView })
+  @ApiBadRequestResponse({
+    type: ApiErrorResponse,
+    description: "معاملات البحث أو الصفحة غير صحيحة",
+  })
+  async list(@Query() query: ListUsersQuery): Promise<UserPageView> {
+    const page = query.page ?? 1;
+    const pageSize = query.pageSize ?? USERS_PAGE_SIZE_DEFAULT;
+    const result = await this.access.listUsers({ search: query.q ?? "", page, pageSize });
+    return {
+      page,
+      pageSize,
+      total: result.total,
+      items: result.items.map((user) => ({
+        ...user,
+        lastSignInAt: user.lastSignInAt?.toISOString() ?? null,
+      })),
+    };
+  }
 
   @Put("roles")
   @ApiOperation({

@@ -29,7 +29,7 @@ export class NetworkError extends Error {
 
 const fallbackMessage = "حدث خطأ غير متوقع. حاول مرة أخرى لاحقاً.";
 
-interface RequestOptions {
+export interface RequestOptions {
   method?: "GET" | "POST" | "PUT" | "DELETE";
   body?: unknown;
   /** Session token of the iOS and Android apps. The web client relies on its HttpOnly cookie. */
