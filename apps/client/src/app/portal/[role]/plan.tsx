@@ -1,6 +1,6 @@
-import { NotBuiltPage } from "../../../portal/NotBuiltPage";
+import { PlanPage } from "../../../plan/PlanPage";
 
-/** /portal/<role>/plan: the study plan. Built by T02-02; until then «لا توجد بيانات». */
+/** /portal/<role>/plan: the study plan, read-only for every interface. */
 export default function PortalPlan() {
-  return <NotBuiltPage item="plan" />;
+  return <PlanPage />;
 }

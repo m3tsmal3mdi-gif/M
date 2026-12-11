@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Image, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import kuficTile from "../../assets/sign-in/kufic-tile.png";
+import patternTile from "../../assets/sign-in/geometric-tile.png";
 import logo from "../../assets/sign-in/logo-almanarah.jpg";
 import { roleNames, type Role } from "../auth/roles";
 import type { Session } from "../auth/session";
@@ -40,7 +40,7 @@ export function interfaceName(role: Role): string {
 
 /**
  * The portal's single header (T01-12): the olive identity band of the approved design (D-024)
- * with its Kufic pattern, the logo and the institute's name; then the user's name and current
+ * with its geometric pattern, the logo and the institute's name; then the user's name and current
  * interface, switching between interfaces when the user has more than one (D-013), and sign-out.
  */
 export function PortalHeader({
@@ -65,7 +65,7 @@ export function PortalHeader({
       ]}
     >
       <Image
-        source={kuficTile}
+        source={patternTile}
         resizeMode="repeat"
         style={styles.pattern}
         // Decorative: the institute's name is written out beside the logo.
