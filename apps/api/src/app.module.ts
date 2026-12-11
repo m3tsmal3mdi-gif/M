@@ -8,6 +8,7 @@ import { ConfigModule } from "./config/config.module";
 import { DatabaseModule } from "./database/database.module";
 import { HealthModule } from "./health/health.module";
 import { IdentityModule } from "./identity/identity.module";
+import { SupervisionModule } from "./supervision/supervision.module";
 import { TeachingModule } from "./teaching/teaching.module";
 
 /**
@@ -28,6 +29,7 @@ export class AppModule {
         // Registers the global authentication and roles guards.
         AccessModule,
         AcademicModule,
+        SupervisionModule,
         TeachingModule,
       ],
     };

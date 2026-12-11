@@ -173,6 +173,9 @@ export class AccessService {
         if (change.role === Role.teacher) {
           await this.unassignAll(tx, change);
         }
+        if (change.role === Role.supervisor) {
+          await this.removeScopes(tx, change);
+        }
       }
       return { kind: "done", roles: await rolesOf(tx, change.userId) };
     });
@@ -196,6 +199,27 @@ export class AccessService {
           ...auditOf(AuditAction.teaching_unassigned, change, AuditOutcome.success),
           entityType: "subject_offering",
           entityId: offeringId,
+        },
+        tx,
+      );
+    }
+  }
+
+  /** Someone who is no longer a supervisor supervises nothing (D-031): their scope goes too. */
+  private async removeScopes(tx: Tx, change: RoleChange): Promise<void> {
+    const scopes = await tx.supervisionScope.findMany({
+      where: { supervisorId: change.userId },
+      select: { kind: true, stageId: true, yearId: true, departmentId: true },
+    });
+    if (scopes.length === 0) return;
+    await tx.supervisionScope.deleteMany({ where: { supervisorId: change.userId } });
+    const types = { stage: "academic_stage", year: "academic_year", department: "department" };
+    for (const scope of scopes) {
+      await this.audit.record(
+        {
+          ...auditOf(AuditAction.supervision_scope_removed, change, AuditOutcome.success),
+          entityType: types[scope.kind],
+          entityId: scope.stageId ?? scope.yearId ?? scope.departmentId,
         },
         tx,
       );

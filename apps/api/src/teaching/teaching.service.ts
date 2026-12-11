@@ -5,6 +5,7 @@ import { AuditReason, AuditService } from "../audit/audit.service";
 import { ApiException } from "../common/errors/api-error";
 import { ErrorCode } from "../common/errors/error-codes";
 import { PrismaService } from "../database/prisma.service";
+import { SupervisionService } from "../supervision/supervision.service";
 
 export interface TeachingActor {
   readonly userId: string;
@@ -13,6 +14,7 @@ export interface TeachingActor {
 }
 
 const OFFERING_NOT_FOUND = "طرح المادة المطلوب غير موجود.";
+const OUT_OF_SCOPE = "هذه المادة خارج نطاق إشرافك. يحدد المالك نطاق كل مشرف.";
 const NOT_A_TEACHER = "هذا المستخدم لا يملك دور المعلم. امنحه الدور أولاً من صفحة المستخدمين.";
 
 /**
@@ -25,11 +27,24 @@ export class TeachingService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly audit: AuditService,
+    private readonly supervision: SupervisionService,
   ) {}
 
-  async overview() {
+  /**
+   * The assignments the session may see, and the teachers. A supervisor sees only the offerings
+   * of their scope (D-031): `offeringIds` lists them; for the owner it is null (every offering).
+   */
+  async overview(actor: TeachingActor) {
+    const filter = await this.supervision.offeringFilter(actor);
+    const offeringIds =
+      filter === null
+        ? null
+        : (await this.prisma.subjectOffering.findMany({ where: filter, select: { id: true } })).map(
+            ({ id }) => id,
+          );
     const [assignments, teachers] = await Promise.all([
       this.prisma.teachingAssignment.findMany({
+        where: offeringIds === null ? {} : { offeringId: { in: offeringIds } },
         select: { offeringId: true, teacherId: true },
         orderBy: [{ offeringId: "asc" }, { createdAt: "asc" }],
       }),
@@ -42,10 +57,12 @@ export class TeachingService {
     return {
       assignments,
       teachers: teachers.map(({ id, email, name }) => ({ userId: id, email, name })),
+      offeringIds,
     };
   }
 
   async assign(offeringId: string, teacherId: string, actor: TeachingActor): Promise<void> {
+    await this.requireInScope(offeringId, teacherId, actor, AuditAction.teaching_assigned);
     const failure = await this.prisma.$transaction(async (tx) => {
       const offering = await tx.subjectOffering.count({ where: { id: offeringId } });
       if (offering === 0) return "offering" as const;
@@ -81,6 +98,7 @@ export class TeachingService {
   }
 
   async unassign(offeringId: string, teacherId: string, actor: TeachingActor): Promise<void> {
+    await this.requireInScope(offeringId, teacherId, actor, AuditAction.teaching_unassigned);
     await this.prisma.$transaction(async (tx) => {
       const removed = await tx.teachingAssignment.deleteMany({ where: { offeringId, teacherId } });
       if (removed.count > 0) {
@@ -144,6 +162,32 @@ export class TeachingService {
         yearName: offering.term.year.name,
         stageName: offering.term.year.stage.name,
       }));
+  }
+
+  /**
+   * Refuses a supervisor an offering outside their scope (D-031). An offering that does not
+   * exist is left to the caller, which answers 404 as it does for the owner.
+   */
+  private async requireInScope(
+    offeringId: string,
+    teacherId: string,
+    actor: TeachingActor,
+    action: AuditAction,
+  ): Promise<void> {
+    const filter = await this.supervision.offeringFilter(actor);
+    if (filter === null) return;
+    const exists = await this.prisma.subjectOffering.count({ where: { id: offeringId } });
+    if (exists === 0) return;
+    const inScope = await this.prisma.subjectOffering.count({
+      where: { AND: [{ id: offeringId }, filter] },
+    });
+    if (inScope > 0) return;
+    await this.audit.recordRejection({
+      ...entry(action, actor, offeringId, teacherId),
+      outcome: AuditOutcome.failure,
+      reason: AuditReason.OutOfScope,
+    });
+    throw new ApiException(HttpStatus.FORBIDDEN, ErrorCode.Forbidden, OUT_OF_SCOPE);
   }
 
   private async reject(

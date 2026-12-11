@@ -67,10 +67,15 @@ export function TeachingScreen() {
     reloadPlan();
   };
 
-  const rows = useMemo(
-    () => (planState.status === "ready" ? offeringsOf(planState.plan) : []),
-    [planState],
-  );
+  const rows = useMemo(() => {
+    if (planState.status !== "ready") return [];
+    const all = offeringsOf(planState.plan);
+    // A supervisor sees only the offerings of their scope (D-031); the server checks it too.
+    const allowed = overview.status === "ready" ? overview.overview.offeringIds : null;
+    if (allowed === null) return all;
+    const ids = new Set(allowed);
+    return all.filter((row) => ids.has(row.offeringId));
+  }, [planState, overview]);
 
   if (planState.status === "loading" || overview.status === "loading") {
     return <Screen title={t.title} status="loading" stateMessage={t.loading} />;
@@ -127,8 +132,8 @@ export function TeachingScreen() {
       {rows.length === 0 ? (
         <StatePanel
           status="empty"
-          title={t.emptyTitle}
-          message={t.emptyMessage}
+          title={overview.overview.offeringIds === null ? t.emptyTitle : t.noScopeTitle}
+          message={overview.overview.offeringIds === null ? t.emptyMessage : t.noScopeMessage}
           action={undefined}
         />
       ) : (

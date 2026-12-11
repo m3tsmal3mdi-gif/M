@@ -74,6 +74,13 @@ describe("teaching assignments (D-030)", () => {
     const teacher = await seedUser(db.prisma, { roles: [Role.teacher], email: "t@example.org" });
     for (const role of [Role.owner, Role.supervisor]) {
       const { user, token } = await tokenOf(role);
+      if (role === Role.supervisor) {
+        // A supervisor works within their scope (D-031): here, the offering's term's year.
+        const term = await db.prisma.academicTerm.findFirstOrThrow();
+        await db.prisma.supervisionScope.create({
+          data: { supervisorId: user.id, kind: "year", yearId: term.yearId },
+        });
+      }
       const body = { offeringId: first.id, teacherId: teacher.id };
       assert.equal((await call("PUT", "/assignments", token, body)).status, 204);
       assert.equal((await call("PUT", "/assignments", token, body)).status, 204);

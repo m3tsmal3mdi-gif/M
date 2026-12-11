@@ -102,6 +102,7 @@ describe("TeachingScreen (P04-02)", () => {
       return {
         assignments: assigned ? [{ offeringId: "o1", teacherId: "u1" }] : [],
         teachers: [teacher],
+        offeringIds: null,
       };
     });
     await renderWith(<TeachingScreen />);
@@ -122,7 +123,11 @@ describe("TeachingScreen (P04-02)", () => {
   it("unassigns, and shows the server's message when a call fails", async () => {
     serve((_path, options) => {
       if (options.method === "DELETE") throw new ApiError(403, "FORBIDDEN", "ممنوع.");
-      return { assignments: [{ offeringId: "o1", teacherId: "u1" }], teachers: [teacher] };
+      return {
+        assignments: [{ offeringId: "o1", teacherId: "u1" }],
+        teachers: [teacher],
+        offeringIds: null,
+      };
     });
     await renderWith(<TeachingScreen />);
     await fireEvent.press(await screen.findByTestId("unassign-o1-u1"));
@@ -134,12 +139,31 @@ describe("TeachingScreen (P04-02)", () => {
   });
 
   it("says so when nobody holds the teacher role", async () => {
-    serve(() => ({ assignments: [], teachers: [] }));
+    serve(() => ({ assignments: [], teachers: [], offeringIds: null }));
     await renderWith(<TeachingScreen />);
     await fireEvent.press(await screen.findByTestId("assign-o1"));
     expect(
       screen.getByText("لا يوجد مستخدم بدور المعلم. امنح الدور من صفحة المستخدمين أولاً."),
     ).toBeOnTheScreen();
+  });
+});
+
+describe("TeachingScreen for a supervisor (P04-03)", () => {
+  beforeEach(() => {
+    mockApiRequest.mockReset();
+  });
+
+  it("shows only the offerings of the supervisor's scope", async () => {
+    serve(() => ({ assignments: [], teachers: [teacher], offeringIds: ["o2"] }), "supervisor");
+    await renderWith(<TeachingScreen />);
+    expect(await screen.findByText("التفسير")).toBeOnTheScreen();
+    expect(screen.queryByText("الفقه")).toBeNull();
+  });
+
+  it("says the scope is not set yet when it covers nothing", async () => {
+    serve(() => ({ assignments: [], teachers: [teacher], offeringIds: [] }), "supervisor");
+    await renderWith(<TeachingScreen />);
+    expect(await screen.findByText("لا مواد في نطاقك")).toBeOnTheScreen();
   });
 });
 

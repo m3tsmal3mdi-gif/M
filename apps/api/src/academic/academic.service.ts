@@ -24,6 +24,8 @@ const ACADEMIC_CHANGE_LOCK = 0x5_20_01;
 /** Who is changing the structure: the owner or the supervisor (D-021, checked by the guard). */
 const OFFERING_HAS_TEACHERS = "لا يمكن حذف طرح المادة لأن له مدرسين مُسندين. ألغِ إسنادهم أولاً.";
 
+const IN_SUPERVISION_SCOPE = "لا يمكن الحذف لأنه ضمن نطاق مشرف. أزِله من نطاقات الإشراف أولاً.";
+
 export interface Actor {
   readonly userId: string;
   readonly role: Role;
@@ -179,6 +181,28 @@ export class AcademicService {
             id,
           );
         }
+      }
+      // A stage, year or department in a supervisor's scope stays until the owner removes it
+      // from the scope (D-031).
+      const scopeColumn =
+        kind === "stage"
+          ? "stageId"
+          : kind === "year"
+            ? "yearId"
+            : kind === "department"
+              ? "departmentId"
+              : null;
+      if (
+        scopeColumn !== null &&
+        (await tx.supervisionScope.count({ where: { [scopeColumn]: id } })) > 0
+      ) {
+        throw new Rejection(
+          HttpStatus.CONFLICT,
+          ErrorCode.HasDependents,
+          IN_SUPERVISION_SCOPE,
+          AuditReason.HasDependents,
+          id,
+        );
       }
       // An offering taught by someone keeps its teachers until they are unassigned (D-030).
       if (

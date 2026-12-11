@@ -57,10 +57,16 @@ export class TeachingController {
 
   @Get("assignments")
   @Roles(Role.owner, Role.supervisor)
-  @ApiOperation({ summary: "الإسنادات كلها، ومن يملك دور المعلم (المالك والمشرف)" })
+  @ApiOperation({
+    summary: "الإسنادات، ومن يملك دور المعلم (المالك والمشرف)",
+    description: "المشرف لا يرى إلا مواد نطاقه (D-031)، وتُذكر في offeringIds؛ وهي null للمالك.",
+  })
   @ApiOkResponse({ type: AssignmentsView })
-  async overview(): Promise<AssignmentsView> {
-    return this.teaching.overview();
+  async overview(
+    @CurrentSession() session: AuthenticatedSession,
+    @Res({ passthrough: true }) response: Response,
+  ): Promise<AssignmentsView> {
+    return this.teaching.overview(actorOf(session, response));
   }
 
   @Put("assignments")
