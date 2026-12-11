@@ -272,6 +272,49 @@ describe("registration: students create their own account (D-027, D-028)", () =>
     assert.equal(session.status, 200);
   });
 
+  it("hands an email registered with a password to its real owner when they use Google", async () => {
+    // Someone registers another person's email with a password, and the owner accepts it.
+    assert.equal((await registerPassword({ email: "victim@example.org" })).status, 201);
+    const { token } = await ownerToken();
+    const [item] = (await pending(token)).items;
+    assert.ok(item);
+    const accepted = await post(
+      `/v1/registration/students/${item.userId}/accept`,
+      {},
+      bearer(token),
+    );
+    assert.equal(accepted.status, 204);
+    const intruder = await passwordSignIn({
+      email: "victim@example.org",
+      password: "kalimat-sirr-1",
+    });
+    assert.equal(intruder.status, 200);
+    const intruderToken = ((await intruder.json()) as { token: string }).token;
+
+    // The email's real owner signs in with Google: Google proves the email is theirs.
+    const idToken = await google.sign({
+      sub: "victim-google-subject",
+      email: "victim@example.org",
+      email_verified: true,
+    });
+    const owner = await post("/v1/identity/sign-in", {
+      idToken,
+      role: "student",
+      platform: "native",
+    });
+    assert.equal(owner.status, 200);
+
+    // The password no longer opens the account, and the session it opened is closed.
+    const user = await db.prisma.user.findUniqueOrThrow({ where: { id: item.userId } });
+    assert.equal(user.passwordHash, null);
+    const again = await passwordSignIn({ email: "victim@example.org", password: "kalimat-sirr-1" });
+    assert.equal(again.status, 401);
+    const stale = await fetch(`${server.baseUrl}/v1/identity/session`, {
+      headers: bearer(intruderToken),
+    });
+    assert.equal(stale.status, 401);
+  });
+
   it("gives the web a cookie on password sign-in, from the allowed origin only", async () => {
     assert.equal((await registerPassword()).status, 201);
     const { token } = await ownerToken();

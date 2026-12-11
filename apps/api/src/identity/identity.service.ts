@@ -302,9 +302,17 @@ export class IdentityService {
       return null;
     }
     try {
-      await this.prisma.googleAccount.create({
-        data: { subject: identity.subject, userId: registered.id },
-      });
+      // Google has just proved who owns this email; a password was never checked against it
+      // (D-027 has no email verification yet, Q-16). So linking removes any password and closes
+      // the sessions it opened: whoever registered the email with a password loses the account
+      // to its real owner, and the two never share it.
+      await this.prisma.$transaction([
+        this.prisma.googleAccount.create({
+          data: { subject: identity.subject, userId: registered.id },
+        }),
+        this.prisma.user.update({ where: { id: registered.id }, data: { passwordHash: null } }),
+        this.prisma.session.deleteMany({ where: { userId: registered.id } }),
+      ]);
     } catch (error) {
       // A parallel sign-in linked it first: use whatever that request linked.
       if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {

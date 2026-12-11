@@ -1,6 +1,9 @@
 import { formatDate } from "../users/users-texts";
 
-/** Every text of the owner's registrations screen (P03-03, D-028), in one place. */
+/**
+ * Every text of the owner's registrations screen (P03-03, D-028), in one place. No design file
+ * covers this screen: every text here is the writer's own wording, open to the manager's change.
+ */
 export const registrationsTexts = {
   title: "طلبات التسجيل",
   checkingSession: "جارٍ التحقق من الجلسة.",
