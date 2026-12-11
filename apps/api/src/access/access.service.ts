@@ -170,10 +170,36 @@ export class AccessService {
           auditOf(AuditAction.role_revoked, change, AuditOutcome.success),
           tx,
         );
+        if (change.role === Role.teacher) {
+          await this.unassignAll(tx, change);
+        }
       }
       return { kind: "done", roles: await rolesOf(tx, change.userId) };
     });
     return this.settle(AuditAction.role_revoked, change, outcome);
+  }
+
+  /**
+   * Someone who is no longer a teacher teaches nothing (D-030): their assignments go with the
+   * role, each one logged, so no assignment is left that the screens cannot show or remove.
+   */
+  private async unassignAll(tx: Tx, change: RoleChange): Promise<void> {
+    const assignments = await tx.teachingAssignment.findMany({
+      where: { teacherId: change.userId },
+      select: { offeringId: true },
+    });
+    if (assignments.length === 0) return;
+    await tx.teachingAssignment.deleteMany({ where: { teacherId: change.userId } });
+    for (const { offeringId } of assignments) {
+      await this.audit.record(
+        {
+          ...auditOf(AuditAction.teaching_unassigned, change, AuditOutcome.success),
+          entityType: "subject_offering",
+          entityId: offeringId,
+        },
+        tx,
+      );
+    }
   }
 
   private async settle(action: AuditAction, change: RoleChange, outcome: Outcome): Promise<Role[]> {

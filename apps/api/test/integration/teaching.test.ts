@@ -179,6 +179,52 @@ describe("teaching assignments (D-030)", () => {
     assert.equal((await fetch(`${server.baseUrl}/v1/teaching/assignments`)).status, 401);
   });
 
+  it("removes a teacher's assignments with their teacher role, and logs each one", async () => {
+    const { first, second } = await seedPlan();
+    const teacher = await seedUser(db.prisma, { roles: [Role.teacher, Role.student] });
+    await db.prisma.teachingAssignment.createMany({
+      data: [
+        { offeringId: first.id, teacherId: teacher.id },
+        { offeringId: second.id, teacherId: teacher.id },
+      ],
+    });
+    const { user: owner, token } = await tokenOf(Role.owner);
+    const revoked = await fetch(`${server.baseUrl}/v1/access/users/${teacher.id}/roles/teacher`, {
+      method: "DELETE",
+      headers: bearer(token),
+    });
+    assert.equal(revoked.status, 200);
+    assert.equal(await db.prisma.teachingAssignment.count(), 0);
+    const logged = await db.prisma.auditEvent.findMany({
+      where: { action: AuditAction.teaching_unassigned, actorUserId: owner.id },
+      select: { entityId: true, targetUserId: true },
+    });
+    assert.deepEqual(logged.map(({ entityId }) => entityId).sort(), [first.id, second.id].sort());
+
+    // Revoking another role keeps the assignments of a teacher.
+    await db.prisma.teachingAssignment.create({
+      data: { offeringId: first.id, teacherId: owner.id },
+    });
+    await db.prisma.userRole.create({ data: { userId: teacher.id, role: Role.teacher } });
+    await db.prisma.teachingAssignment.create({
+      data: { offeringId: first.id, teacherId: teacher.id },
+    });
+    const student = await fetch(`${server.baseUrl}/v1/access/users/${teacher.id}/roles/student`, {
+      method: "DELETE",
+      headers: bearer(token),
+    });
+    assert.equal(student.status, 200);
+    assert.equal(await db.prisma.teachingAssignment.count({ where: { teacherId: teacher.id } }), 1);
+
+    // The offering can then be deleted once nobody teaches it.
+    await db.prisma.teachingAssignment.deleteMany();
+    const deleted = await fetch(`${server.baseUrl}/v1/academic/offerings/${second.id}`, {
+      method: "DELETE",
+      headers: bearer(token),
+    });
+    assert.equal(deleted.status, 204);
+  });
+
   it("refuses to delete an offering while teachers are assigned to it", async () => {
     const { first } = await seedPlan();
     const teacher = await seedUser(db.prisma, { roles: [Role.teacher] });
