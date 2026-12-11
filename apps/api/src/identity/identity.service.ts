@@ -26,6 +26,7 @@ export interface SignedIn {
   readonly role: Role;
   readonly roles: readonly Role[];
   readonly expiresAt: Date;
+  readonly name: string | null;
 }
 
 /** Sign-in with Google only (D-010), then a check that the account holds the chosen role (D-008). */
@@ -117,7 +118,16 @@ export class IdentityService {
       );
     }
 
+    const name = identity.name ?? null;
     const opened = await this.prisma.$transaction(async (tx) => {
+      if (name !== null) {
+        // Keeps the name of the Google account current; a missing name leaves the stored one.
+        // OR with null: in SQL, NOT (name = x) is not true for a NULL name.
+        await tx.user.updateMany({
+          where: { id: user.id, OR: [{ name: null }, { NOT: { name } }] },
+          data: { name },
+        });
+      }
       const session = await this.sessions.open(user.id, role, tx);
       await this.audit.record(
         {
@@ -138,7 +148,17 @@ export class IdentityService {
       role,
       roles: user.roles,
       expiresAt: opened.expiresAt,
+      name: name ?? (await this.nameOf(user.id)),
     };
+  }
+
+  /** The stored name of a user, for the session view; null when none is known yet. */
+  async nameOf(userId: string): Promise<string | null> {
+    const user = await this.prisma.user.findUnique({
+      where: { id: userId },
+      select: { name: true },
+    });
+    return user?.name ?? null;
   }
 
   async signOut(session: AuthenticatedSession, requestId: string): Promise<void> {

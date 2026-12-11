@@ -35,7 +35,12 @@ export interface GoogleIdentity {
   readonly subject: string;
   /** Lower-cased email, present only when Google verified it. */
   readonly verifiedEmail: string | null;
+  /** The account's display name (`name`), trimmed and bounded, when Google sends one. */
+  readonly name?: string | null;
 }
+
+/** Longest stored name; matches the database column. */
+export const NAME_MAX_LENGTH = 200;
 
 /** The token is not a valid Google ID token for this institute's clients. */
 export class InvalidGoogleTokenError extends Error {
@@ -102,7 +107,11 @@ export class GoogleIdTokenVerifier {
       payload.email_verified === true && typeof email === "string" && email !== ""
         ? email.toLowerCase()
         : null;
-    return { subject, verifiedEmail };
+    const name =
+      typeof payload.name === "string" && payload.name.trim() !== ""
+        ? payload.name.trim().slice(0, NAME_MAX_LENGTH)
+        : null;
+    return { subject, verifiedEmail, name };
   }
 
   /**

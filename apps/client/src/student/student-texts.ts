@@ -41,7 +41,7 @@ export const studentTexts = {
     profile: { tile: "ملفي", title: "الملف الشخصي" },
   },
   profile: {
-    academic: "المعلومات الأكاديمية",
+    academic: "بيانات الحساب",
     /** Not in the design file: the field names of the session the profile shows. */
     name: "الاسم",
     interface: "الواجهة",

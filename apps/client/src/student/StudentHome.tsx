@@ -11,12 +11,14 @@ import { portalTexts } from "../portal/portal-texts";
 import {
   borderWidth,
   colors,
+  focusRing,
   fontFamily,
   fontSize,
   lineHeight,
   opacity,
   radius,
   shadow,
+  size,
   space,
 } from "../theme/tokens";
 import { useDeviceClass } from "../theme/layout";
@@ -100,16 +102,12 @@ export function StudentHome() {
               onPress={() => {
                 setOpenModule(tile.key);
               }}
-              style={({ pressed }) => [
-                styles.tile,
-                wide && styles.tileWide,
-                pressed && styles.pressed,
-              ]}
+              style={({ pressed }) => [styles.tile, pressed && styles.pressed]}
             >
               <View style={styles.tileIcon}>
                 <Icon name={tile.icon} />
               </View>
-              <AppText variant="label" style={styles.center} numberOfLines={1}>
+              <AppText variant="label" style={styles.center} numberOfLines={2}>
                 {studentTexts.modules[tile.key].tile}
               </AppText>
             </Pressable>
@@ -251,16 +249,16 @@ const styles = StyleSheet.create({
   step: { flex: 1, alignItems: "center", gap: space.sm },
   stepLine: {
     position: "absolute",
-    top: 16,
-    height: 2,
+    top: space.md,
+    height: focusRing.width,
     backgroundColor: colors.ornament,
   },
   stepDot: {
-    width: 34,
-    height: 34,
+    width: space.xl,
+    height: space.xl,
     borderRadius: radius.full,
     backgroundColor: colors.background,
-    borderWidth: 2,
+    borderWidth: focusRing.width,
     borderColor: colors.accent,
     alignItems: "center",
     justifyContent: "center",
@@ -280,10 +278,10 @@ const styles = StyleSheet.create({
   },
   stageHead: { flexDirection: "row", gap: space.md, alignItems: "flex-start" },
   badge: {
-    width: 44,
-    height: 44,
+    width: size.headerLogo,
+    height: size.headerLogo,
     borderRadius: radius.lg,
-    backgroundColor: colors.warningSurface,
+    backgroundColor: colors.primarySurface,
     alignItems: "center",
     justifyContent: "center",
   },
@@ -291,7 +289,7 @@ const styles = StyleSheet.create({
     fontFamily: fontFamily.bold,
     fontSize: fontSize.lg,
     lineHeight: lineHeight.lg,
-    color: colors.warning,
+    color: colors.primary,
   },
   details: {
     flexDirection: "row",
@@ -325,7 +323,6 @@ const styles = StyleSheet.create({
     borderWidth: borderWidth.thin,
     borderColor: colors.border,
   },
-  tileWide: { flexBasis: "11%" },
   tileIcon: {
     width: 40,
     height: 40,

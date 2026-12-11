@@ -1,4 +1,4 @@
-import { ApiProperty } from "@nestjs/swagger";
+import { ApiProperty, ApiPropertyOptional } from "@nestjs/swagger";
 import { IsIn, IsJWT, IsString, MaxLength } from "class-validator";
 
 import { ROLES, type Role } from "../access/roles";
@@ -38,6 +38,9 @@ export class SessionView {
 
   @ApiProperty({ format: "date-time" })
   readonly expiresAt!: string;
+
+  @ApiPropertyOptional({ description: "اسم المستخدم في حساب Google، إن عُرف" })
+  readonly name?: string;
 }
 
 export class SignInResult {

@@ -1,6 +1,6 @@
-import { fireEvent, render, screen, within } from "@testing-library/react-native";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react-native";
 
-import { NetworkError } from "../../auth/api";
+import { ApiError, NetworkError } from "../../auth/api";
 import { SessionProvider } from "../../auth/session";
 import { PortalLayout } from "../../portal/PortalLayout";
 import { StudentHome } from "../StudentHome";
@@ -159,5 +159,22 @@ describe("StudentHome (P03-01)", () => {
     answer(plan);
     await fireEvent.press(screen.getByText("المحاولة مرة أخرى"));
     expect(await screen.findByTestId("student-journey")).toBeTruthy();
+  });
+
+  it("asks for the session again when the plan answers 401", async () => {
+    let sessionAnswers = 0;
+    mockApiRequest.mockImplementation((path: string) => {
+      if (path === "/v1/identity/session") {
+        sessionAnswers += 1;
+        return sessionAnswers === 1
+          ? Promise.resolve(session)
+          : Promise.reject(new ApiError(401, "unauthorized", "انتهت الجلسة"));
+      }
+      return Promise.reject(new ApiError(401, "unauthorized", "انتهت الجلسة"));
+    });
+    await renderHome();
+    await waitFor(() => {
+      expect(sessionAnswers).toBe(2);
+    });
   });
 });

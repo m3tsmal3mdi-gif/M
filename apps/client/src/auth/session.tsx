@@ -1,7 +1,7 @@
 import { createContext, type ReactNode, useCallback, useContext, useEffect, useState } from "react";
 import { Platform } from "react-native";
 
-import { apiRequest, ApiError } from "./api";
+import { apiRequest, ApiError, type RequestOptions } from "./api";
 import { isRole, type Role } from "./roles";
 import { tokenStorage } from "./token-storage";
 
@@ -33,7 +33,9 @@ interface SessionContextValue {
   signOut: () => Promise<void>;
   /** Asks the API for the current session again, after a failed check. */
   recheck: () => void;
-  /** Reads from the API as the signed-in user (bearer token on iOS and Android, cookie on web). */
+  /** Calls the API as the signed-in user (bearer token on iOS and Android, cookie on web). */
+  request: <T>(path: string, options?: Omit<RequestOptions, "token">) => Promise<T>;
+  /** Reads from the API as the signed-in user. */
   get: <T>(path: string) => Promise<T>;
 }
 
@@ -143,10 +145,15 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     setState({ status: "signed-out" });
   }, [token]);
 
-  const get = useCallback(<T,>(path: string) => apiRequest<T>(path, { token }), [token]);
+  const request = useCallback(
+    <T,>(path: string, options: Omit<RequestOptions, "token"> = {}) =>
+      apiRequest<T>(path, { ...options, token }),
+    [token],
+  );
+  const get = useCallback(<T,>(path: string) => request<T>(path), [request]);
 
   return (
-    <SessionContext.Provider value={{ state, signIn, signOut, recheck, get }}>
+    <SessionContext.Provider value={{ state, signIn, signOut, recheck, request, get }}>
       {children}
     </SessionContext.Provider>
   );

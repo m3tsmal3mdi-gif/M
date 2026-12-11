@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 
-import { NetworkError } from "../auth/api";
+import { ApiError, NetworkError } from "../auth/api";
 import { useSession } from "../auth/session";
 
 /**
@@ -124,7 +124,7 @@ export function parsePlan(value: unknown): Plan | null {
 
 /** Loads the plan once, with a retry for the error states (article 29). */
 export function usePlan(): { state: PlanState; reload: () => void } {
-  const { get } = useSession();
+  const { get, recheck } = useSession();
   const [state, setState] = useState<PlanState>({ status: "loading" });
   const [attempt, setAttempt] = useState(0);
 
@@ -138,6 +138,8 @@ export function usePlan(): { state: PlanState; reload: () => void } {
       },
       (error: unknown) => {
         if (!active) return;
+        // An expired session: ask for it again, so the shell returns to sign-in.
+        if (error instanceof ApiError && error.status === 401) recheck();
         const offline = error instanceof NetworkError;
         setState({ status: offline ? "offline" : "error" });
       },
@@ -145,7 +147,7 @@ export function usePlan(): { state: PlanState; reload: () => void } {
     return () => {
       active = false;
     };
-  }, [get, attempt]);
+  }, [get, recheck, attempt]);
 
   const reload = useCallback(() => {
     setState({ status: "loading" });
