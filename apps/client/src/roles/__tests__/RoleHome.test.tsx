@@ -2,7 +2,7 @@ import { fireEvent, render, screen, within } from "@testing-library/react-native
 
 import { SessionProvider } from "../../auth/session";
 import { PortalLayout } from "../../portal/PortalLayout";
-import { RoleHome } from "../RoleHome";
+import { planWithin, RoleHome } from "../RoleHome";
 
 const mockPush = jest.fn();
 jest.mock("expo-router", () => ({
@@ -87,6 +87,9 @@ function answer(role: HomeRole, planAnswer: unknown = plan) {
       });
     }
     if (path === "/v1/academic/plan") return Promise.resolve(planAnswer);
+    if (path === "/v1/supervision/mine") {
+      return Promise.resolve([{ id: "sc", supervisorId: "u1", kind: "stage", targetId: "s1" }]);
+    }
     if (path === "/v1/teaching/mine")
       return Promise.resolve([{ offeringId: "o1" }, { offeringId: "o2" }]);
     return Promise.reject(new Error(`unexpected ${path}`));
@@ -124,6 +127,26 @@ describe("RoleHome (P04-01)", () => {
     expect(screen.getByText("الطلاب، المدرسون، المشرفون، الحسابات والصلاحيات")).toBeTruthy();
   });
 
+  it("limits the plan to a supervisor's scope (P04-03)", () => {
+    const scope = (kind: "stage" | "year" | "department", targetId: string) => ({
+      id: kind,
+      supervisorId: "u1",
+      kind,
+      targetId,
+    });
+    const byStage = planWithin(plan, [scope("stage", "s1")]);
+    expect(byStage.stages.map((stage) => stage.id)).toEqual(["s1"]);
+    expect(byStage.departments.flatMap((d) => d.subjects.map((m) => m.id))).toEqual(["m1"]);
+    const byDepartment = planWithin(plan, [scope("department", "d1")]);
+    expect(byDepartment.departments.flatMap((d) => d.subjects.map((m) => m.id))).toEqual([
+      "m1",
+      "m2",
+    ]);
+    const none = planWithin(plan, []);
+    expect(none.stages).toEqual([]);
+    expect(none.departments).toEqual([]);
+  });
+
   it("counts the teacher's own subjects and opens them (P04-02)", async () => {
     await renderHome("teacher");
     expect(await within(screen.getByTestId("stat-courses")).findByText("2")).toBeTruthy();
@@ -148,10 +171,11 @@ describe("RoleHome (P04-01)", () => {
     expect(screen.getByText("لا توجد بيانات")).toBeTruthy();
   });
 
-  it("shows the supervisor's terms and subjects from the plan, and the sections", async () => {
+  it("shows the supervisor's terms and subjects within their scope, and the sections", async () => {
+    // Scope: stage s1, whose one term offers one of the plan's two subjects (D-031).
     await renderHome("supervisor");
     expect(await within(screen.getByTestId("stat-terms")).findByText("1")).toBeTruthy();
-    expect(within(screen.getByTestId("stat-subjects")).getByText("2")).toBeTruthy();
+    expect(within(screen.getByTestId("stat-subjects")).getByText("1")).toBeTruthy();
     expect(within(screen.getByTestId("stat-students")).getByText("—")).toBeTruthy();
     expect(screen.getByText("إدارة الطلاب")).toBeTruthy();
     await fireEvent.press(screen.getByTestId("section-academic"));

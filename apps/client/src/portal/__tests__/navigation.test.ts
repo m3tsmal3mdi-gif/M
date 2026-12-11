@@ -6,6 +6,7 @@ describe("portal navigation (T01-12)", () => {
       "الرئيسية",
       "الخطة الدراسية",
       "إسناد المقررات",
+      "نطاقات الإشراف",
       "المستخدمون",
       "طلبات التسجيل",
     ]);
@@ -20,7 +21,7 @@ describe("portal navigation (T01-12)", () => {
   });
 
   it("builds each item's address under the interface", () => {
-    const [home, plan, , users] = navItemsFor("owner");
+    const [home, plan, , , users] = navItemsFor("owner");
     expect(home && hrefOf("owner", home)).toBe("/portal/owner");
     expect(plan && hrefOf("student", plan)).toBe("/portal/student/plan");
     expect(users && hrefOf("owner", users)).toBe("/portal/owner/users");
