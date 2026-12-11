@@ -1,6 +1,7 @@
 /**
  * The countries of the supervisor's registration design (docs/design/register-reference/), with
- * their Arabic names and international dialing codes, copied from its list (duplicates removed).
+ * their Arabic names and international dialing codes, copied from its list (duplicates removed;
+ * one entry removed at the supervisor's request).
  * Used for the nationality and the phone number's country (D-029). Sorted by name at run time.
  */
 export interface Country {
@@ -28,7 +29,6 @@ const list: Country[] = [
   { code: "ER", name: "إريتريا", dial: "+291" },
   { code: "ES", name: "إسبانيا", dial: "+34" },
   { code: "EE", name: "إستونيا", dial: "+372" },
-  { code: "IL", name: "إسرائيل", dial: "+972" },
   { code: "SZ", name: "إسواتيني", dial: "+268" },
   { code: "ID", name: "إندونيسيا", dial: "+62" },
   { code: "IR", name: "إيران", dial: "+98" },
