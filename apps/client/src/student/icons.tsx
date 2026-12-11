@@ -4,7 +4,8 @@ import { colors, size } from "../theme/tokens";
 
 /**
  * Line icons of the student interface, drawn from the supervisor's design file for the student
- * portal (docs/design/student-reference/). Decorative: every icon sits beside its written label.
+ * portal (docs/design/student-reference/), and of the teacher, supervisor and owner pages from
+ * theirs (docs/design/*-reference/). Decorative: every icon sits beside its written label.
  */
 export type IconName =
   | "quran"
@@ -17,6 +18,14 @@ export type IconName =
   | "user"
   | "chevron"
   | "check"
+  | "users"
+  | "book"
+  | "shield"
+  | "chart"
+  | "grid"
+  | "megaphone"
+  | "gear"
+  | "layers"
   | "empty";
 
 export function Icon({
@@ -97,6 +106,48 @@ export function Icon({
         <Path {...line} strokeWidth={2} d="M14.5 6l-6 6 6 6" />
       ) : name === "check" ? (
         <Path {...line} strokeWidth={2.4} d="M5 12.6l4.4 4.4L19 7.6" />
+      ) : name === "users" ? (
+        <>
+          <Circle {...line} cx={9} cy={8} r={3.5} />
+          <Path {...line} d="M2.5 20a6.5 6.5 0 0 1 13 0" />
+          <Circle {...line} cx={17} cy={9} r={2.5} />
+          <Path {...line} d="M14.5 19a4.5 4.5 0 0 1 7 0" />
+        </>
+      ) : name === "book" ? (
+        <>
+          <Path {...line} d="M4 19.5V6a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z" />
+          <Path {...line} d="M8 8h8M8 12h5" />
+        </>
+      ) : name === "shield" ? (
+        <>
+          <Path {...line} d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6l8-3z" />
+          <Path {...line} d="M9 12l2 2 4-4" />
+        </>
+      ) : name === "chart" ? (
+        <>
+          <Path {...line} d="M3 3v18h18" />
+          <Path {...line} d="M7 14l4-4 3 3 5-6" />
+        </>
+      ) : name === "grid" ? (
+        <Path {...line} d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z" />
+      ) : name === "megaphone" ? (
+        <>
+          <Path {...line} d="M3 10v4h3l7 4V6l-7 4H3z" />
+          <Path {...line} d="M17 9a4 4 0 0 1 0 6" />
+        </>
+      ) : name === "gear" ? (
+        <>
+          <Circle {...line} cx={12} cy={12} r={3} />
+          <Path
+            {...line}
+            d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"
+          />
+        </>
+      ) : name === "layers" ? (
+        <>
+          <Path {...line} d="M12 3l9 5-9 5-9-5 9-5z" />
+          <Path {...line} d="M3 13l9 5 9-5" />
+        </>
       ) : (
         <>
           <Path
