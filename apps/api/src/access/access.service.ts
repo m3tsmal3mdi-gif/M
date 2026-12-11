@@ -27,6 +27,27 @@ type Outcome =
   | { readonly kind: "user-not-found" }
   | { readonly kind: "last-owner" };
 
+export interface UsersQuery {
+  /** Part of the email or the name, matched without regard to case. Empty lists everyone. */
+  readonly search: string;
+  readonly page: number;
+  readonly pageSize: number;
+}
+
+export interface UserSummary {
+  readonly userId: string;
+  readonly email: string;
+  /** The name from the user's Google account, or null before their first sign-in. */
+  readonly name: string | null;
+  readonly roles: Role[];
+  readonly lastSignInAt: Date | null;
+}
+
+export interface UsersPage {
+  readonly items: UserSummary[];
+  readonly total: number;
+}
+
 /** Granting and revoking roles (D-017: the owner only, enforced by the controller). */
 @Injectable()
 export class AccessService {
@@ -34,6 +55,62 @@ export class AccessService {
     private readonly prisma: PrismaService,
     private readonly audit: AuditService,
   ) {}
+
+  /**
+   * One page of the institute's users, ordered by email, with their roles and last successful
+   * sign-in. Read only (a GET never writes). The last sign-in is taken from the audit log
+   * (article 54), which records every sign-in; no column is added for it.
+   */
+  async listUsers(query: UsersQuery): Promise<UsersPage> {
+    const where: Prisma.UserWhereInput =
+      query.search === ""
+        ? {}
+        : {
+            OR: [
+              { email: { contains: escapeLike(query.search), mode: "insensitive" } },
+              { name: { contains: escapeLike(query.search), mode: "insensitive" } },
+            ],
+          };
+    const [total, users] = await this.prisma.$transaction([
+      this.prisma.user.count({ where }),
+      this.prisma.user.findMany({
+        where,
+        orderBy: [{ email: "asc" }, { id: "asc" }],
+        skip: (query.page - 1) * query.pageSize,
+        take: query.pageSize,
+        select: { id: true, email: true, name: true, roles: { select: { role: true } } },
+      }),
+    ]);
+    const ids = users.map(({ id }) => id);
+    const signIns =
+      ids.length === 0
+        ? []
+        : await this.prisma.auditEvent.groupBy({
+            by: ["actorUserId"],
+            where: {
+              action: AuditAction.sign_in,
+              outcome: AuditOutcome.success,
+              actorUserId: { in: ids },
+            },
+            _max: { occurredAt: true },
+          });
+    const lastSignIn = new Map(
+      signIns.map((entry) => [entry.actorUserId, entry._max.occurredAt] as const),
+    );
+    return {
+      total,
+      items: users.map((user) => {
+        const held = new Set(user.roles.map(({ role }) => role));
+        return {
+          userId: user.id,
+          email: user.email,
+          name: user.name,
+          roles: ROLES.filter((role) => held.has(role)),
+          lastSignInAt: lastSignIn.get(user.id) ?? null,
+        };
+      }),
+    };
+  }
 
   /**
    * Grants a role to the person with this email, registering them first if the institute has
@@ -126,6 +203,14 @@ export class AccessService {
 }
 
 type Tx = Prisma.TransactionClient;
+
+/**
+ * Prisma passes `contains` to PostgreSQL LIKE as is, so `%`, `_` and the backslash would act as
+ * wildcards. They are escaped to be matched literally.
+ */
+function escapeLike(text: string): string {
+  return text.replace(/[\\%_]/g, (character) => `\\${character}`);
+}
 
 async function userExists(tx: Tx, userId: string): Promise<boolean> {
   return (await tx.user.count({ where: { id: userId } })) > 0;
