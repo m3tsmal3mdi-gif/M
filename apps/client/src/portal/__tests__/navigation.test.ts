@@ -1,24 +1,26 @@
 import { hrefOf, itemAt, navItemsFor } from "../navigation";
 
 describe("portal navigation (T01-12)", () => {
-  it("gives the owner the home page, the study plan, the users and the registrations", () => {
+  it("gives the owner the home page, the plan, assignments, users and registrations", () => {
     expect(navItemsFor("owner").map((item) => item.label)).toEqual([
       "الرئيسية",
       "الخطة الدراسية",
+      "إسناد المقررات",
       "المستخدمون",
       "طلبات التسجيل",
     ]);
   });
 
-  it.each(["supervisor", "teacher", "student"] as const)(
-    "gives the %s the home page and the study plan only",
-    (role) => {
-      expect(navItemsFor(role).map((item) => item.key)).toEqual(["home", "plan"]);
-    },
-  );
+  it.each([
+    ["supervisor", ["home", "plan", "teaching"]],
+    ["teacher", ["home", "courses", "plan"]],
+    ["student", ["home", "plan"]],
+  ] as const)("gives the %s its own items", (role, keys) => {
+    expect(navItemsFor(role).map((item) => item.key)).toEqual(keys);
+  });
 
   it("builds each item's address under the interface", () => {
-    const [home, plan, users] = navItemsFor("owner");
+    const [home, plan, , users] = navItemsFor("owner");
     expect(home && hrefOf("owner", home)).toBe("/portal/owner");
     expect(plan && hrefOf("student", plan)).toBe("/portal/student/plan");
     expect(users && hrefOf("owner", users)).toBe("/portal/owner/users");

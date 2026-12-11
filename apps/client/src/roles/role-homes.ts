@@ -62,7 +62,7 @@ export const roleHomes: Record<Exclude<Role, "student">, RoleHomeTexts> = {
     sectionsTitle: "القائمة الرئيسية",
     layout: "tiles",
     sections: [
-      { key: "courses", title: "مقرراتي", icon: "book", target: null },
+      { key: "courses", title: "مقرراتي", icon: "book", target: { page: "courses" } },
       { key: "students", title: "طلابي", icon: "users", target: null },
       { key: "attendance", title: "الحضور والغياب", icon: "attend", target: null },
       { key: "exams", title: "التقييمات والاختبارات", icon: "tasks", target: null },

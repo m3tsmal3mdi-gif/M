@@ -8,6 +8,7 @@ import { ConfigModule } from "./config/config.module";
 import { DatabaseModule } from "./database/database.module";
 import { HealthModule } from "./health/health.module";
 import { IdentityModule } from "./identity/identity.module";
+import { TeachingModule } from "./teaching/teaching.module";
 
 /**
  * Root module. Each feature lives in its own folder under src/ as a Nest module (modular
@@ -27,6 +28,7 @@ export class AppModule {
         // Registers the global authentication and roles guards.
         AccessModule,
         AcademicModule,
+        TeachingModule,
       ],
     };
   }

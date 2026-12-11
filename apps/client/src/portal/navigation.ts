@@ -9,18 +9,27 @@ import { portalTexts } from "./portal-texts";
  * - plan: every interface. Its page is filled by T02-02.
  * - users: the owner only (D-017). Its page is filled by T01-11.
  * - registrations: the owner only (D-028), the students waiting for acceptance (P03-03).
+ * - teaching: the owner and the supervisor assign subjects to teachers (D-030, P04-02).
+ * - courses: the teacher's own subjects (D-030, P04-02).
  */
 export interface NavItem {
-  key: "home" | "plan" | "users" | "registrations";
+  key: "home" | "plan" | "users" | "registrations" | "teaching" | "courses";
   label: string;
   /** Path under /portal/<role>; empty for the interface's home page. */
-  segment: "" | "plan" | "users" | "registrations";
+  segment: "" | "plan" | "users" | "registrations" | "teaching" | "courses";
   roles: readonly Role[];
 }
 
 export const navItems: readonly NavItem[] = [
   { key: "home", label: portalTexts.nav.home, segment: "", roles },
+  { key: "courses", label: portalTexts.nav.courses, segment: "courses", roles: ["teacher"] },
   { key: "plan", label: portalTexts.nav.plan, segment: "plan", roles },
+  {
+    key: "teaching",
+    label: portalTexts.nav.teaching,
+    segment: "teaching",
+    roles: ["owner", "supervisor"],
+  },
   { key: "users", label: portalTexts.nav.users, segment: "users", roles: ["owner"] },
   {
     key: "registrations",

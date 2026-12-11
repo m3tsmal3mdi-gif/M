@@ -22,6 +22,8 @@ import {
 const ACADEMIC_CHANGE_LOCK = 0x5_20_01;
 
 /** Who is changing the structure: the owner or the supervisor (D-021, checked by the guard). */
+const OFFERING_HAS_TEACHERS = "لا يمكن حذف طرح المادة لأن له مدرسين مُسندين. ألغِ إسنادهم أولاً.";
+
 export interface Actor {
   readonly userId: string;
   readonly role: Role;
@@ -177,6 +179,19 @@ export class AcademicService {
             id,
           );
         }
+      }
+      // An offering taught by someone keeps its teachers until they are unassigned (D-030).
+      if (
+        kind === "offering" &&
+        (await tx.teachingAssignment.count({ where: { offeringId: id } })) > 0
+      ) {
+        throw new Rejection(
+          HttpStatus.CONFLICT,
+          ErrorCode.HasDependents,
+          OFFERING_HAS_TEACHERS,
+          AuditReason.HasDependents,
+          id,
+        );
       }
       await delegateOf(tx, kind).delete({ where: { id } });
       return { result: undefined, logged: { entityId: id } };

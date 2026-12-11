@@ -107,9 +107,9 @@ describe("PortalLayout (T01-12)", () => {
   });
 
   it.each<[Role, string[]]>([
-    ["owner", ["الرئيسية", "الخطة الدراسية", "المستخدمون", "طلبات التسجيل"]],
-    ["supervisor", ["الرئيسية", "الخطة الدراسية"]],
-    ["teacher", ["الرئيسية", "الخطة الدراسية"]],
+    ["owner", ["الرئيسية", "الخطة الدراسية", "إسناد المقررات", "المستخدمون", "طلبات التسجيل"]],
+    ["supervisor", ["الرئيسية", "الخطة الدراسية", "إسناد المقررات"]],
+    ["teacher", ["الرئيسية", "مقرراتي", "الخطة الدراسية"]],
     ["student", ["الرئيسية", "الخطة الدراسية"]],
   ])("shows the navigation of the %s interface", async (role, labels) => {
     mockApiRequest.mockResolvedValueOnce(sessionOf(role));
