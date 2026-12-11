@@ -6,6 +6,7 @@
  * وأضافت المهمة T01-10 (تصميم الدخول المعتمد، D-024) رموزاً جديدة دون تغيير أي قيمة موجودة:
  * الألوان `primarySurface` و`ornament`، و`radius.xl`، و`shadow.lg`، و`opacity.ornament`،
  * والمجموعتين `size` و`motion`.
+ * وأضافت المهمة T01-12 (هيكل البوابة) الرمزين `size.headerLogo` و`size.sideNav` دون تغيير أي قيمة.
  * الألوان الثلاثة المعتمدة من المادة 17 (D-009)، وكل لون آخر مشتق منها بقاعدة مذكورة بجانبه.
  * قواعد الاشتقاق يعيد حسابها الاختبار `test/tokens.test.ts`، فلا تُغيَّر قيمة هنا دون قاعدتها.
  */
@@ -84,7 +85,9 @@ export interface DesignTokens {
   };
   readonly size: {
     readonly icon: number;
+    readonly headerLogo: number;
     readonly logo: number;
+    readonly sideNav: number;
     readonly brandPanel: number;
     readonly form: number;
   };
@@ -267,8 +270,12 @@ export const opacity = Object.freeze({
 export const size = Object.freeze({
   /** الأيقونة داخل زر أو خيار. */
   icon: 20,
+  /** قطر الشعار في رأس البوابة بعد الدخول: أصغر من لوحة الهوية ليبقى الرأس قليل الارتفاع. */
+  headerLogo: 44,
   /** قطر الشعار في لوحة الهوية. */
   logo: 72,
+  /** عرض التنقل الجانبي للبوابة في الجهاز اللوحي والكمبيوتر. */
+  sideNav: 240,
   /** أقل عرض للوحة الهوية حين تكون بجانب لوحة الدخول في الكمبيوتر. */
   brandPanel: 360,
   /** أقصى عرض لبطاقة النموذج، لتبقى الأسطر مقروءة. */

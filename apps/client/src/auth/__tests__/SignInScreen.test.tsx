@@ -7,8 +7,10 @@ import { SignInScreen } from "../SignInScreen";
 import { tokenStorage } from "../token-storage";
 
 const mockReplace = jest.fn();
+let mockParams: Record<string, string> = {};
 jest.mock("expo-router", () => ({
   useRouter: () => ({ replace: mockReplace, push: jest.fn() }),
+  useLocalSearchParams: () => mockParams,
   Redirect: ({ href }: { href: string }) => {
     // eslint-disable-next-line @typescript-eslint/no-require-imports
     const { Text } = require("react-native") as typeof import("react-native");
@@ -62,6 +64,7 @@ describe("SignInScreen", () => {
     mockApiRequest.mockReset();
     mockGoogleRequest.mockReset();
     mockReplace.mockReset();
+    mockParams = {};
   });
 
   it("shows the loading state while the session is checked", async () => {
@@ -165,6 +168,44 @@ describe("SignInScreen", () => {
         <SignInScreen />
       </SessionProvider>,
     );
+    expect(await screen.findByText("redirect:/portal/teacher")).toBeOnTheScreen();
+  });
+
+  it("opens with the interface named in the address chosen, when switching (D-013)", async () => {
+    mockParams = { role: "teacher" };
+    await renderSignedOut();
+    expect(screen.getByRole("radio", { name: "المعلم" })).toBeChecked();
+    expect(screen.getByRole("radio", { name: "المالك" })).not.toBeChecked();
+  });
+
+  it("ignores an address naming no interface", async () => {
+    mockParams = { role: "admin" };
+    await renderSignedOut();
+    for (const radio of screen.getAllByRole("radio")) expect(radio).not.toBeChecked();
+  });
+
+  it("treats a sign-in answer without a valid session as an error, not as signed in", async () => {
+    await renderSignedOut();
+    mockGoogleRequest.mockResolvedValueOnce({ type: "success", idToken: "t" });
+    mockApiRequest.mockResolvedValueOnce({ session: { ...session, role: "guest" } });
+    await chooseAndSignIn("المعلم");
+    expect(await screen.findByTestId("screen-state-error")).toHaveTextContent(/حدث خطأ غير متوقع/);
+    expect(mockReplace).not.toHaveBeenCalled();
+  });
+
+  it("shows the error state, not the portal, when the session check answers no valid session", async () => {
+    jest.mocked(tokenStorage.read).mockResolvedValue("stored-token");
+    mockApiRequest.mockResolvedValueOnce({ userId: "u1" }).mockResolvedValueOnce(session);
+    await render(
+      <SessionProvider>
+        <SignInScreen />
+      </SessionProvider>,
+    );
+    const failed = await screen.findByTestId("screen-state-error");
+    expect(failed).toHaveTextContent(/حدث خطأ غير متوقع/);
+    expect(screen.queryByText(/^redirect:/)).toBeNull();
+    // Retrying asks the server again.
+    await fireEvent.press(screen.getByRole("button", { name: "المحاولة مرة أخرى" }));
     expect(await screen.findByText("redirect:/portal/teacher")).toBeOnTheScreen();
   });
 });

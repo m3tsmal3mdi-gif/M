@@ -1,6 +1,6 @@
 import { useEffect, type ReactNode } from "react";
 import { ActivityIndicator, Platform, ScrollView, StyleSheet, View } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { SafeAreaView, type Edge } from "react-native-safe-area-context";
 
 import { useDeviceClass, type DeviceClass } from "../theme/layout";
 import { breakpoints, colors, radius, space } from "../theme/tokens";
@@ -58,7 +58,14 @@ export interface ScreenProps {
   stateAction?: ScreenAction;
   /** Content of the ready state. */
   children?: ReactNode;
+  /**
+   * The device edges whose safe-area insets this screen pads. All of them by default; a screen
+   * inside the portal shell leaves to the shell the edges its header and navigation cover.
+   */
+  edges?: readonly Edge[];
 }
+
+const allEdges: readonly Edge[] = ["top", "bottom", "left", "right"];
 
 /**
  * The only screen wrapper. It owns the title, the adaptive page width (article 30) and the seven
@@ -71,11 +78,12 @@ export function Screen({
   stateMessage,
   stateAction,
   children,
+  edges = allEdges,
 }: ScreenProps) {
   const deviceClass = useDeviceClass();
   useWebPageBackground();
   return (
-    <SafeAreaView style={styles.safeArea} edges={["top", "bottom", "left", "right"]}>
+    <SafeAreaView style={styles.safeArea} edges={edges}>
       <ScrollView
         testID="screen-scroll"
         style={styles.scrollView}
