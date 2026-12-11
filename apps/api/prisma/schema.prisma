@@ -27,6 +27,11 @@ enum AuditAction {
   academic_updated
   academic_deleted
   academic_reordered
+  /// A student created their own account (D-027); it waits for acceptance (D-028).
+  student_registered
+  /// The owner accepted or rejected a student's registration (D-028).
+  registration_accepted
+  registration_rejected
 }
 
 enum AuditOutcome {
@@ -37,19 +42,64 @@ enum AuditOutcome {
 /// One person, with a single identity on every platform (articles 36 and 41). A user exists only
 /// when the institute registered them; signing in never creates one (article 43).
 model User {
-  id            String         @id @default(uuid()) @db.Uuid
+  id            String               @id @default(uuid()) @db.Uuid
   /// Lower-cased. Used once, to link the Google account on the first sign-in; afterwards the
   /// account is matched by its stable Google subject only.
-  email         String         @unique
+  email         String               @unique
   /// The name on the user's Google account, refreshed at each sign-in; shown in the portal.
-  name          String?        @db.VarChar(200)
-  createdAt     DateTime       @default(now()) @map("created_at")
-  updatedAt     DateTime       @updatedAt @map("updated_at")
+  name          String?              @db.VarChar(200)
+  createdAt     DateTime             @default(now()) @map("created_at")
+  updatedAt     DateTime             @updatedAt @map("updated_at")
+  /// scrypt hash of the password of a student who registered with email and password (D-027);
+  /// null for everyone who signs in with Google only.
+  passwordHash  String?              @map("password_hash") @db.VarChar(255)
   googleAccount GoogleAccount?
   roles         UserRole[]
   sessions      Session[]
+  registration  StudentRegistration?
 
   @@map("users")
+}
+
+enum Gender {
+  male
+  female
+}
+
+/// How a student created their account (D-027).
+enum RegistrationMethod {
+  google
+  password
+}
+
+enum RegistrationStatus {
+  /// Waiting for the owner: the account holds no role and cannot sign in (D-028).
+  pending
+  /// Accepted: the student role was granted.
+  accepted
+  rejected
+}
+
+/// The account a student created by themselves, and its data (D-027 to D-029). The student role
+/// is granted only when the owner accepts it (D-028).
+model StudentRegistration {
+  userId      String             @id @map("user_id") @db.Uuid
+  user        User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  method      RegistrationMethod
+  fullName    String             @map("full_name") @db.VarChar(200)
+  birthDate   DateTime           @map("birth_date") @db.Date
+  gender      Gender
+  nationality String             @db.VarChar(100)
+  /// International format: + then 8 to 15 digits. WhatsApp preferred (D-029).
+  phone       String             @db.VarChar(16)
+  status      RegistrationStatus @default(pending)
+  createdAt   DateTime           @default(now()) @map("created_at")
+  /// The owner who accepted or rejected it; a plain id, like the audit log.
+  decidedById String?            @map("decided_by_id") @db.Uuid
+  decidedAt   DateTime?          @map("decided_at")
+
+  @@index([status, createdAt])
+  @@map("student_registrations")
 }
 
 /// Link between a user and their Google account, by the stable `sub` claim, never by email alone.

@@ -22,6 +22,13 @@ export const AuditReason = {
   HasDependents: "HAS_DEPENDENTS",
   AlreadyOffered: "ALREADY_OFFERED",
   StaleOrder: "STALE_ORDER",
+  /** Student registration and password sign-in (D-027, D-028). */
+  InvalidPassword: "INVALID_PASSWORD",
+  PasswordRoleNotAllowed: "PASSWORD_ROLE_NOT_ALLOWED",
+  RegistrationPending: "REGISTRATION_PENDING",
+  RegistrationRejected: "REGISTRATION_REJECTED",
+  AlreadyRegistered: "ALREADY_REGISTERED",
+  AlreadyDecided: "ALREADY_DECIDED",
 } as const;
 export type AuditReason = (typeof AuditReason)[keyof typeof AuditReason];
 

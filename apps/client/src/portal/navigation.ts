@@ -8,12 +8,13 @@ import { portalTexts } from "./portal-texts";
  * - home: every interface.
  * - plan: every interface. Its page is filled by T02-02.
  * - users: the owner only (D-017). Its page is filled by T01-11.
+ * - registrations: the owner only (D-028), the students waiting for acceptance (P03-03).
  */
 export interface NavItem {
-  key: "home" | "plan" | "users";
+  key: "home" | "plan" | "users" | "registrations";
   label: string;
   /** Path under /portal/<role>; empty for the interface's home page. */
-  segment: "" | "plan" | "users";
+  segment: "" | "plan" | "users" | "registrations";
   roles: readonly Role[];
 }
 
@@ -21,6 +22,12 @@ export const navItems: readonly NavItem[] = [
   { key: "home", label: portalTexts.nav.home, segment: "", roles },
   { key: "plan", label: portalTexts.nav.plan, segment: "plan", roles },
   { key: "users", label: portalTexts.nav.users, segment: "users", roles: ["owner"] },
+  {
+    key: "registrations",
+    label: portalTexts.nav.registrations,
+    segment: "registrations",
+    roles: ["owner"],
+  },
 ];
 
 /** The items shown in one interface, in order. */

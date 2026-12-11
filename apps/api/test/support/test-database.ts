@@ -44,7 +44,7 @@ export async function createTestDatabase(): Promise<TestDatabase> {
     prisma,
     reset: async () => {
       await prisma.$executeRawUnsafe(
-        'TRUNCATE "audit_events", "sessions", "user_roles", "google_accounts", "users", ' +
+        'TRUNCATE "audit_events", "sessions", "user_roles", "google_accounts", "student_registrations", "users", ' +
           '"books", "subject_offerings", "subjects", "departments", "academic_terms", ' +
           '"academic_years", "academic_stages"',
       );

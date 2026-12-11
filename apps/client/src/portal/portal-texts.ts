@@ -30,6 +30,8 @@ export const portalTexts = {
     home: "الرئيسية",
     plan: "الخطة الدراسية",
     users: "المستخدمون",
+    /** P03-03: the students waiting for the owner's acceptance (D-028). */
+    registrations: "طلبات التسجيل",
   },
   home: {
     /** From the approved design file (docs/design/login-reference/, D-025). */

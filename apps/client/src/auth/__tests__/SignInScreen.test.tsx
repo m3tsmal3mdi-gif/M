@@ -7,9 +7,10 @@ import { SignInScreen } from "../SignInScreen";
 import { tokenStorage } from "../token-storage";
 
 const mockReplace = jest.fn();
+const mockPush = jest.fn();
 let mockParams: Record<string, string> = {};
 jest.mock("expo-router", () => ({
-  useRouter: () => ({ replace: mockReplace, push: jest.fn() }),
+  useRouter: () => ({ replace: mockReplace, push: mockPush }),
   useLocalSearchParams: () => mockParams,
   Redirect: ({ href }: { href: string }) => {
     // eslint-disable-next-line @typescript-eslint/no-require-imports
@@ -64,7 +65,76 @@ describe("SignInScreen", () => {
     mockApiRequest.mockReset();
     mockGoogleRequest.mockReset();
     mockReplace.mockReset();
+    mockPush.mockReset();
     mockParams = {};
+  });
+
+  describe("student email and password (D-027)", () => {
+    const studentSession = {
+      userId: "s1",
+      role: "student",
+      roles: ["student"],
+      expiresAt: "2027-01-01",
+    };
+
+    it("shows the form and the registration link for the student interface only", async () => {
+      await renderSignedOut();
+      expect(screen.queryByTestId("sign-in-email")).toBeNull();
+      await fireEvent.press(screen.getByRole("radio", { name: "المعلم" }));
+      expect(screen.queryByTestId("sign-in-email")).toBeNull();
+      expect(screen.queryByTestId("register-link")).toBeNull();
+      await fireEvent.press(screen.getByRole("radio", { name: "الطالب" }));
+      expect(screen.getByTestId("sign-in-email")).toBeOnTheScreen();
+      expect(screen.getByText("ليس لديك حساب؟")).toBeOnTheScreen();
+      await fireEvent.press(screen.getByTestId("register-link"));
+      expect(mockPush).toHaveBeenCalledWith("/register");
+    });
+
+    it("asks for both fields before calling the server", async () => {
+      await renderSignedOut();
+      await fireEvent.press(screen.getByRole("radio", { name: "الطالب" }));
+      await fireEvent.press(screen.getByTestId("sign-in-password-submit"));
+      expect(await screen.findByRole("alert")).toHaveTextContent(
+        "اكتب البريد الإلكتروني وكلمة المرور.",
+      );
+      expect(mockApiRequest).not.toHaveBeenCalledWith(
+        "/v1/identity/sign-in/password",
+        expect.anything(),
+      );
+    });
+
+    it("signs in with the email and password and opens the student portal", async () => {
+      await renderSignedOut();
+      mockApiRequest.mockResolvedValueOnce({ session: studentSession });
+      await fireEvent.press(screen.getByRole("radio", { name: "الطالب" }));
+      await fireEvent.changeText(screen.getByTestId("sign-in-email"), " student@example.org ");
+      await fireEvent.changeText(screen.getByTestId("sign-in-password"), "a-long-secret");
+      await fireEvent.press(screen.getByTestId("sign-in-password-submit"));
+      await waitFor(() => {
+        expect(mockReplace).toHaveBeenCalledWith("/portal/student");
+      });
+      expect(mockApiRequest).toHaveBeenLastCalledWith("/v1/identity/sign-in/password", {
+        method: "POST",
+        body: {
+          email: "student@example.org",
+          password: "a-long-secret",
+          role: "student",
+          platform: "native",
+        },
+      });
+    });
+
+    it("shows the server's message for an account still waiting for acceptance", async () => {
+      const pending = "حسابك قيد المراجعة. ستتمكن من الدخول بعد قبول إدارة المعهد.";
+      await renderSignedOut();
+      mockApiRequest.mockRejectedValueOnce(new ApiError(403, "ACCOUNT_PENDING", pending));
+      await fireEvent.press(screen.getByRole("radio", { name: "الطالب" }));
+      await fireEvent.changeText(screen.getByTestId("sign-in-email"), "student@example.org");
+      await fireEvent.changeText(screen.getByTestId("sign-in-password"), "a-long-secret");
+      await fireEvent.press(screen.getByTestId("sign-in-password-submit"));
+      expect(await screen.findByTestId("screen-state-forbidden")).toBeOnTheScreen();
+      expect(screen.getByText(pending)).toBeOnTheScreen();
+    });
   });
 
   it("shows the loading state while the session is checked", async () => {

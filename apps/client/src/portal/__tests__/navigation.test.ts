@@ -1,11 +1,12 @@
 import { hrefOf, itemAt, navItemsFor } from "../navigation";
 
 describe("portal navigation (T01-12)", () => {
-  it("gives the owner the home page, the study plan and the users", () => {
+  it("gives the owner the home page, the study plan, the users and the registrations", () => {
     expect(navItemsFor("owner").map((item) => item.label)).toEqual([
       "الرئيسية",
       "الخطة الدراسية",
       "المستخدمون",
+      "طلبات التسجيل",
     ]);
   });
 

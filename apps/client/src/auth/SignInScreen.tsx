@@ -3,7 +3,14 @@ import { useState } from "react";
 import { StyleSheet, View } from "react-native";
 
 import googleMark from "../../assets/sign-in/google.png";
-import { AppText, Button, StatePanel, defaultStateTitles, type ScreenStatus } from "../components";
+import {
+  AppText,
+  Button,
+  StatePanel,
+  TextField,
+  defaultStateTitles,
+  type ScreenStatus,
+} from "../components";
 import { useDeviceClass } from "../theme/layout";
 import { colors, fontFamily, fontSize, lineHeight, radius, space } from "../theme/tokens";
 import { ApiError, NetworkError } from "./api";
@@ -24,11 +31,12 @@ interface Outcome {
 
 /**
  * Sign-in: the user picks one of the four interfaces, then signs in with Google (D-008, D-010).
+ * The student interface also offers email and password and a link to registration (D-027).
  * The server decides whether the account holds the chosen role. Laid out after the approved
  * design (D-024); every text is in sign-in-texts.ts.
  */
 export function SignInScreen() {
-  const { state, signIn, recheck } = useSession();
+  const { state, signIn, signInWithPassword, recheck } = useSession();
   const router = useRouter();
   const deviceClass = useDeviceClass();
   // `/?role=teacher` opens with that interface chosen: switching interfaces from the portal
@@ -38,6 +46,8 @@ export function SignInScreen() {
   const [busy, setBusy] = useState(false);
   const [outcome, setOutcome] = useState<Outcome | null>(null);
   const [hint, setHint] = useState<string | null>(null);
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
 
   if (state.status === "signed-in") {
     return <Redirect href={`/portal/${state.session.role}`} />;
@@ -49,6 +59,22 @@ export function SignInScreen() {
       router.replace(`/portal/${session.role}`);
     } catch (error) {
       setOutcome(outcomeOf(error));
+    }
+  };
+
+  const submitPassword = async () => {
+    if (email.trim() === "" || password === "") {
+      setHint(texts.password.missing);
+      return;
+    }
+    setBusy(true);
+    try {
+      const session = await signInWithPassword(email.trim(), password, "student");
+      router.replace(`/portal/${session.role}`);
+    } catch (error) {
+      setOutcome(outcomeOf(error));
+    } finally {
+      setBusy(false);
     }
   };
 
@@ -103,6 +129,43 @@ export function SignInScreen() {
             }}
           />
         </View>
+        {role === "student" ? (
+          <View style={styles.section}>
+            <TextField
+              label={texts.password.email}
+              placeholder={texts.password.emailPlaceholder}
+              value={email}
+              onChangeText={setEmail}
+              inputMode="email"
+              autoCapitalize="none"
+              autoComplete="email"
+              disabled={busy}
+              testID="sign-in-email"
+            />
+            <TextField
+              label={texts.password.password}
+              placeholder={texts.password.passwordPlaceholder}
+              value={password}
+              onChangeText={setPassword}
+              secureTextEntry
+              autoCapitalize="none"
+              autoComplete="current-password"
+              disabled={busy}
+              testID="sign-in-password"
+            />
+            <Button
+              label={texts.password.submit}
+              busy={busy}
+              testID="sign-in-password-submit"
+              onPress={() => {
+                void submitPassword();
+              }}
+            />
+            <AppText tone="muted" style={styles.center} aria-hidden>
+              {texts.password.or}
+            </AppText>
+          </View>
+        ) : null}
         {hint === null ? null : (
           <AppText tone="danger" role="alert" style={styles.center}>
             {hint}
@@ -142,6 +205,19 @@ export function SignInScreen() {
             </AppText>
           </View>
         )}
+        {role === "student" ? (
+          <View style={styles.signup}>
+            <AppText tone="muted">{texts.password.noAccount}</AppText>
+            <Button
+              label={texts.password.register}
+              variant="secondary"
+              testID="register-link"
+              onPress={() => {
+                router.push("/register");
+              }}
+            />
+          </View>
+        ) : null}
         <DevPreviewLink />
       </>
     );
@@ -241,4 +317,5 @@ const styles = StyleSheet.create({
   },
   legend: { fontFamily: fontFamily.bold, textAlign: "center" },
   center: { textAlign: "center" },
+  signup: { alignItems: "center", gap: space.sm },
 });
