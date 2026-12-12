@@ -31,7 +31,7 @@ services:
         value: log
       # This service also serves the web interface on its own address (some networks block
       # pages.dev). The client is built without EXPO_PUBLIC_API_URL, so it calls /v1 on the same
-      # origin. Path relative to the repository root, where Render runs the start command.
+      # origin. Absolute path: Render checks the repository out at /opt/render/project/src.
       - key: WEB_DIST_DIR
         value: /opt/render/project/src/apps/client/dist
       # The web preview on Cloudflare Pages. Its /v1/* requests reach this service through the
