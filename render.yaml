@@ -13,8 +13,11 @@ services:
     # Node comes from .nvmrc. pnpm is pinned to the version in package.json ("packageManager");
     # Node 26 no longer ships corepack, so it is fetched with npx. NODE_ENV=development during
     # install keeps the devDependencies the build needs (Nest CLI, TypeScript, Prisma CLI).
+    # Render keeps node_modules between builds, and pnpm then skips postinstall, so the Prisma
+    # client is generated explicitly: a stale one fails the build on every schema change.
     buildCommand: >-
       NODE_ENV=development npx --yes pnpm@12.26.0 install --frozen-lockfile &&
+      npx --yes pnpm@12.26.0 --filter @almanarah/api run db:generate &&
       npx --yes pnpm@12.26.0 --filter @almanarah/api run build &&
       EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID="${GOOGLE_WEB_CLIENT_ID:-}"
       npx --yes pnpm@12.26.0 --filter @almanarah/client run build:web:dev-preview
