@@ -2,14 +2,14 @@
   "stages": [
     {
       "id": "e9069341-7272-4779-8b46-23f8ca226df3",
-      "name": "مرحلة 1",
+      "name": "المرحلة التحضيرية",
       "position": 0,
-      "note": "ملاحظة تجريبية",
+      "note": null,
       "years": []
     },
     {
       "id": "199fbebf-5bb3-4e87-947e-aff2d37d3192",
-      "name": "مرحلة 2",
+      "name": "المرحلة التكوينية",
       "position": 1,
       "note": null,
       "years": [
@@ -131,7 +131,7 @@
     },
     {
       "id": "da2cf2b2-d198-49bd-af7d-187761896672",
-      "name": "مرحلة 3",
+      "name": "المرحلة التخصصية",
       "position": 2,
       "note": null,
       "years": []

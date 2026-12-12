@@ -26,19 +26,21 @@ export const studentTexts = {
   tasks: {
     title: "مهامي الآن",
   },
-  quick: {
-    title: "الوصول السريع",
-  },
-  /** The modules of the student portal, as named in the design file's menu. */
+  /**
+   * The menu beside the institute's name, in the supervisor's order (12-12-2026): the profile,
+   * attendance, evaluations and announcements. The Quran and Sunnah belong to the formative
+   * stage, and tasks and the timetable to «مهامي الآن» and the stages, so they are not here.
+   */
   modules: {
-    quran: { tile: "القرآن الكريم", title: "القرآن الكريم" },
-    sunnah: { tile: "السنة النبوية", title: "السنة النبوية" },
-    tasks: { tile: "المهام", title: "المهام والتكليفات" },
-    schedule: { tile: "الجدول", title: "الجدول الدراسي" },
-    attendance: { tile: "الحضور", title: "الحضور والغياب" },
-    exams: { tile: "التقييمات", title: "التقييمات والاختبارات" },
-    announcements: { tile: "الإعلانات", title: "الإعلانات والتنبيهات" },
-    profile: { tile: "ملفي", title: "الملف الشخصي" },
+    profile: { title: "الملف الشخصي" },
+    attendance: { title: "الحضور والغياب" },
+    exams: { title: "التقييمات والاختبارات" },
+    announcements: { title: "الإعلانات والتنبيهات" },
+  },
+  menu: {
+    /** Accessible name of the ☰ button; not written on screen. */
+    open: "القائمة",
+    signOut: "تسجيل الخروج",
   },
   profile: {
     academic: "بيانات الحساب",

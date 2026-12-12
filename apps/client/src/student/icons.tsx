@@ -26,7 +26,9 @@ export type IconName =
   | "megaphone"
   | "gear"
   | "layers"
-  | "empty";
+  | "empty"
+  | "menu"
+  | "logout";
 
 export function Icon({
   name,
@@ -46,7 +48,17 @@ export function Icon({
   };
   return (
     <Svg width={dimension} height={dimension} viewBox="0 0 24 24" aria-hidden>
-      {name === "quran" ? (
+      {name === "menu" ? (
+        <Path {...line} strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
+      ) : name === "logout" ? (
+        <>
+          <Path
+            {...line}
+            d="M14 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2v-2"
+          />
+          <Path {...line} d="M10 12h10M17 9l3 3-3 3" />
+        </>
+      ) : name === "quran" ? (
         <>
           <Path
             {...line}

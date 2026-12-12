@@ -15,7 +15,8 @@ describe("portal navigation (T01-12)", () => {
   it.each([
     ["supervisor", ["home", "plan", "teaching"]],
     ["teacher", ["home", "courses", "plan"]],
-    ["student", ["home", "plan"]],
+    // The student has one page and a menu (12-12-2026).
+    ["student", ["home"]],
   ] as const)("gives the %s its own items", (role, keys) => {
     expect(navItemsFor(role).map((item) => item.key)).toEqual(keys);
   });

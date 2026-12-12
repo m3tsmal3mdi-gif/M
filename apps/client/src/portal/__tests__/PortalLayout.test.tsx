@@ -123,7 +123,6 @@ describe("PortalLayout (T01-12)", () => {
     ],
     ["supervisor", ["الرئيسية", "الخطة الدراسية", "إسناد المقررات"]],
     ["teacher", ["الرئيسية", "مقرراتي", "الخطة الدراسية"]],
-    ["student", ["الرئيسية", "الخطة الدراسية"]],
   ])("shows the navigation of the %s interface", async (role, labels) => {
     mockApiRequest.mockResolvedValueOnce(sessionOf(role));
     mockPath = `/portal/${role}`;

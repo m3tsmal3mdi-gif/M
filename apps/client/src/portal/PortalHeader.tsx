@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { Image, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -31,6 +31,11 @@ export interface PortalHeaderProps {
   onSignOut: () => void;
   /** Switching to another of the user's interfaces (D-013). */
   onSwitch: (role: Role) => void;
+  /**
+   * The student's ☰ button, beside the institute's name. With it the header shows no user block
+   * and no sign-out: the student signs out from their profile (12-12-2026).
+   */
+  menu?: ReactNode;
 }
 
 /** «واجهة المالك» and the like. */
@@ -49,6 +54,7 @@ export function PortalHeader({
   signingOut,
   onSignOut,
   onSwitch,
+  menu,
 }: PortalHeaderProps) {
   const insets = useSafeAreaInsets();
   const [switching, setSwitching] = useState(false);
@@ -87,40 +93,43 @@ export function PortalHeader({
             {signInTexts.brand.nameSub}
           </AppText>
         </View>
+        {menu}
       </View>
-      <View style={[styles.user, phone && styles.userPhone]}>
-        <View style={styles.who} testID="portal-user">
-          {session.name === undefined ? null : (
-            <AppText style={styles.userName} numberOfLines={1}>
-              {session.name}
-            </AppText>
-          )}
-          <View style={styles.interface}>
-            <View style={styles.dot} aria-hidden />
-            <AppText variant="label" style={styles.onPrimary}>
-              {interfaceName(session.role)}
-            </AppText>
+      {menu === undefined ? (
+        <View style={[styles.user, phone && styles.userPhone]}>
+          <View style={styles.who} testID="portal-user">
+            {session.name === undefined ? null : (
+              <AppText style={styles.userName} numberOfLines={1}>
+                {session.name}
+              </AppText>
+            )}
+            <View style={styles.interface}>
+              <View style={styles.dot} aria-hidden />
+              <AppText variant="label" style={styles.onPrimary}>
+                {interfaceName(session.role)}
+              </AppText>
+            </View>
+          </View>
+          <View style={styles.actions}>
+            {others.length === 0 ? null : (
+              <Button
+                label={texts.header.switchInterface}
+                variant="secondary"
+                disabled={signingOut}
+                onPress={() => {
+                  setSwitching(true);
+                }}
+              />
+            )}
+            <Button
+              label={texts.header.signOut}
+              variant="secondary"
+              busy={signingOut}
+              onPress={onSignOut}
+            />
           </View>
         </View>
-        <View style={styles.actions}>
-          {others.length === 0 ? null : (
-            <Button
-              label={texts.header.switchInterface}
-              variant="secondary"
-              disabled={signingOut}
-              onPress={() => {
-                setSwitching(true);
-              }}
-            />
-          )}
-          <Button
-            label={texts.header.signOut}
-            variant="secondary"
-            busy={signingOut}
-            onPress={onSignOut}
-          />
-        </View>
-      </View>
+      ) : null}
       <BottomSheet
         visible={switching}
         title={texts.switchSheet.title}

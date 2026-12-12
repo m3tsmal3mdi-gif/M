@@ -22,34 +22,21 @@ import {
   space,
 } from "../theme/tokens";
 import { useDeviceClass } from "../theme/layout";
-import { Icon, type IconName } from "./icons";
+import { Icon } from "./icons";
 import { EmptyRow } from "./EmptyRow";
-import { ModuleSheet } from "./ModuleSheet";
 import { StageSheet } from "./StageSheet";
-import { studentTexts, type ModuleKey } from "./student-texts";
-
-const tiles: readonly { key: ModuleKey; icon: IconName }[] = [
-  { key: "quran", icon: "quran" },
-  { key: "sunnah", icon: "sunnah" },
-  { key: "tasks", icon: "tasks" },
-  { key: "schedule", icon: "calendar" },
-  { key: "attendance", icon: "attend" },
-  { key: "exams", icon: "exams" },
-  { key: "announcements", icon: "bell" },
-  { key: "profile", icon: "user" },
-];
+import { studentTexts } from "./student-texts";
 
 /**
  * The student's home page (P03-01), after the supervisor's design file for the student portal:
- * the scientific journey through the stages, a card per stage, the current tasks and the quick
- * access to the modules. Stages come from the plan entered in the system; modules that have no
- * data yet say «لا توجد بيانات» (article 33). No progress, percentage or task is invented.
+ * the scientific journey through the stages, a card per stage, and the current tasks. The other
+ * modules open from the menu beside the institute's name (StudentMenu). Stages come from the plan
+ * entered in the system; no progress, percentage or task is invented (article 33).
  */
 export function StudentHome() {
   const { session } = usePortal();
   const { state, reload } = usePlan();
   const [openStage, setOpenStage] = useState<PlanStage | null>(null);
-  const [openModule, setOpenModule] = useState<ModuleKey | null>(null);
   const wide = useDeviceClass() !== "phone";
   const welcome = portalTexts.home.welcome;
 
@@ -89,37 +76,6 @@ export function StudentHome() {
         <AppText variant="heading">{studentTexts.tasks.title}</AppText>
         <EmptyRow />
       </View>
-
-      <View style={styles.section}>
-        <AppText variant="heading">{studentTexts.quick.title}</AppText>
-        <View style={styles.tiles} role="list">
-          {tiles.map((tile) => (
-            <Pressable
-              key={tile.key}
-              role="button"
-              accessibilityLabel={studentTexts.modules[tile.key].title}
-              testID={`tile-${tile.key}`}
-              onPress={() => {
-                setOpenModule(tile.key);
-              }}
-              style={({ pressed }) => [styles.tile, pressed && styles.pressed]}
-            >
-              <View style={styles.tileIcon}>
-                <Icon name={tile.icon} />
-              </View>
-              <AppText variant="label" style={styles.center} numberOfLines={2}>
-                {studentTexts.modules[tile.key].tile}
-              </AppText>
-            </Pressable>
-          ))}
-        </View>
-      </View>
-      <ModuleSheet
-        module={openModule}
-        onClose={() => {
-          setOpenModule(null);
-        }}
-      />
     </PortalPage>
   );
 }
@@ -308,27 +264,5 @@ const styles = StyleSheet.create({
     padding: space.md,
     gap: space.md,
     boxShadow: shadow.sm,
-  },
-  section: { gap: space.md },
-  tiles: { flexDirection: "row", flexWrap: "wrap", gap: space.sm },
-  tile: {
-    flexBasis: "22%",
-    flexGrow: 1,
-    alignItems: "center",
-    gap: space.sm,
-    paddingVertical: space.md,
-    paddingHorizontal: space.xs,
-    backgroundColor: colors.surface,
-    borderRadius: radius.lg,
-    borderWidth: borderWidth.thin,
-    borderColor: colors.border,
-  },
-  tileIcon: {
-    width: 40,
-    height: 40,
-    borderRadius: radius.lg,
-    backgroundColor: colors.primarySurface,
-    alignItems: "center",
-    justifyContent: "center",
   },
 });
