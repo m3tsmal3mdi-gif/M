@@ -1,0 +1,222 @@
+{
+  "stages": [
+    {
+      "id": "e9069341-7272-4779-8b46-23f8ca226df3",
+      "name": "مرحلة 1",
+      "position": 0,
+      "note": "ملاحظة تجريبية",
+      "years": []
+    },
+    {
+      "id": "199fbebf-5bb3-4e87-947e-aff2d37d3192",
+      "name": "مرحلة 2",
+      "position": 1,
+      "note": null,
+      "years": [
+        {
+          "id": "5b1f2a9b-639a-4112-8a15-71b54e4c0aaf",
+          "stageId": "199fbebf-5bb3-4e87-947e-aff2d37d3192",
+          "name": "سنة 1",
+          "position": 0,
+          "note": null,
+          "terms": [
+            {
+              "id": "12a48263-9fee-49bb-b22c-a14e9ceeb8ca",
+              "yearId": "5b1f2a9b-639a-4112-8a15-71b54e4c0aaf",
+              "name": "فصل 1",
+              "position": 0,
+              "note": null,
+              "offerings": [
+                {
+                  "id": "e6b2497b-34df-43e3-9b02-45f80eed6c85",
+                  "termId": "12a48263-9fee-49bb-b22c-a14e9ceeb8ca",
+                  "subjectId": "4c408bb8-a57b-4921-b586-6ee7577a13bd",
+                  "position": 0,
+                  "note": null
+                }
+              ]
+            },
+            {
+              "id": "03ae3fbc-a7a3-4780-8af4-188aca3ddb4a",
+              "yearId": "5b1f2a9b-639a-4112-8a15-71b54e4c0aaf",
+              "name": "فصل 2",
+              "position": 1,
+              "note": null,
+              "offerings": [
+                {
+                  "id": "fe4c7fe2-34cb-4561-8609-a327e590d5cc",
+                  "termId": "03ae3fbc-a7a3-4780-8af4-188aca3ddb4a",
+                  "subjectId": "07471b44-bde5-46d5-bd05-2aff400a5ebe",
+                  "position": 0,
+                  "note": null
+                }
+              ]
+            },
+            {
+              "id": "d4ef4565-e2bf-44a7-b604-a26b7d0ea6b3",
+              "yearId": "5b1f2a9b-639a-4112-8a15-71b54e4c0aaf",
+              "name": "فصل 3",
+              "position": 2,
+              "note": null,
+              "offerings": [
+                {
+                  "id": "4ff18b9e-85ec-4eb0-8007-ebbba33ef544",
+                  "termId": "d4ef4565-e2bf-44a7-b604-a26b7d0ea6b3",
+                  "subjectId": "865057d8-cd13-44f7-8c46-631bee03e4a1",
+                  "position": 0,
+                  "note": null
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "05fcfc7c-910b-4441-88e0-3b063577dfc5",
+          "stageId": "199fbebf-5bb3-4e87-947e-aff2d37d3192",
+          "name": "سنة 2",
+          "position": 1,
+          "note": null,
+          "terms": [
+            {
+              "id": "1a382228-2478-4e1c-a80c-812359dec0d7",
+              "yearId": "05fcfc7c-910b-4441-88e0-3b063577dfc5",
+              "name": "فصل 1",
+              "position": 0,
+              "note": null,
+              "offerings": [
+                {
+                  "id": "ce900622-3395-4885-b543-8c940fb6aadd",
+                  "termId": "1a382228-2478-4e1c-a80c-812359dec0d7",
+                  "subjectId": "07471b44-bde5-46d5-bd05-2aff400a5ebe",
+                  "position": 0,
+                  "note": null
+                }
+              ]
+            },
+            {
+              "id": "99931d6a-4d14-49de-a8eb-fcd2e0d1d835",
+              "yearId": "05fcfc7c-910b-4441-88e0-3b063577dfc5",
+              "name": "فصل 2",
+              "position": 1,
+              "note": null,
+              "offerings": [
+                {
+                  "id": "c215984f-4aa1-440c-9eca-04c2b20d2908",
+                  "termId": "99931d6a-4d14-49de-a8eb-fcd2e0d1d835",
+                  "subjectId": "865057d8-cd13-44f7-8c46-631bee03e4a1",
+                  "position": 0,
+                  "note": null
+                }
+              ]
+            },
+            {
+              "id": "c52086a2-3adc-491f-8c1b-cc01e7909d38",
+              "yearId": "05fcfc7c-910b-4441-88e0-3b063577dfc5",
+              "name": "فصل 3",
+              "position": 2,
+              "note": null,
+              "offerings": [
+                {
+                  "id": "b4856a30-92a7-48ce-9ffb-434701975c1f",
+                  "termId": "c52086a2-3adc-491f-8c1b-cc01e7909d38",
+                  "subjectId": "8f2e31b2-3063-49cf-89ee-7e543f1ae9cc",
+                  "position": 0,
+                  "note": null
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "da2cf2b2-d198-49bd-af7d-187761896672",
+      "name": "مرحلة 3",
+      "position": 2,
+      "note": null,
+      "years": []
+    }
+  ],
+  "departments": [
+    {
+      "id": "65f708ce-0788-40ec-9cac-5d97df806a8f",
+      "name": "قسم أ",
+      "position": 0,
+      "note": null,
+      "subjects": [
+        {
+          "id": "4c408bb8-a57b-4921-b586-6ee7577a13bd",
+          "departmentId": "65f708ce-0788-40ec-9cac-5d97df806a8f",
+          "name": "مادة أ0",
+          "position": 0,
+          "note": null,
+          "books": [
+            {
+              "id": "efdaa342-774f-4727-b866-bc86bc469966",
+              "subjectId": "",
+              "name": "كتاب",
+              "position": 0,
+              "note": null
+            }
+          ]
+        },
+        {
+          "id": "07471b44-bde5-46d5-bd05-2aff400a5ebe",
+          "departmentId": "65f708ce-0788-40ec-9cac-5d97df806a8f",
+          "name": "مادة أ1",
+          "position": 1,
+          "note": null,
+          "books": []
+        },
+        {
+          "id": "865057d8-cd13-44f7-8c46-631bee03e4a1",
+          "departmentId": "65f708ce-0788-40ec-9cac-5d97df806a8f",
+          "name": "مادة أ2",
+          "position": 2,
+          "note": null,
+          "books": []
+        }
+      ]
+    },
+    {
+      "id": "7529931e-35e4-44b3-bf0b-f4254d124157",
+      "name": "قسم ب",
+      "position": 1,
+      "note": null,
+      "subjects": [
+        {
+          "id": "8f2e31b2-3063-49cf-89ee-7e543f1ae9cc",
+          "departmentId": "7529931e-35e4-44b3-bf0b-f4254d124157",
+          "name": "مادة ب0",
+          "position": 0,
+          "note": null,
+          "books": [
+            {
+              "id": "a4b56226-de7a-4a8b-9da2-e300ad430be0",
+              "subjectId": "",
+              "name": "كتاب",
+              "position": 0,
+              "note": null
+            }
+          ]
+        },
+        {
+          "id": "d88ee00b-283f-4430-8da6-a33b79886eae",
+          "departmentId": "7529931e-35e4-44b3-bf0b-f4254d124157",
+          "name": "مادة ب1",
+          "position": 1,
+          "note": null,
+          "books": []
+        },
+        {
+          "id": "0d75951f-66a0-4361-829c-847b720acb77",
+          "departmentId": "7529931e-35e4-44b3-bf0b-f4254d124157",
+          "name": "مادة ب2",
+          "position": 2,
+          "note": null,
+          "books": []
+        }
+      ]
+    }
+  ]
+}

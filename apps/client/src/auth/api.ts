@@ -1,5 +1,7 @@
 import { Platform } from "react-native";
 
+import { DEMO_REFUSAL, demoAnswer, demoRole } from "../demo/demo";
+
 /**
  * Address of the API. Empty means the same site as the web page, as in the preview, where
  * Cloudflare forwards /v1 to the server (T01-06). Set EXPO_PUBLIC_API_URL for local development
@@ -38,6 +40,13 @@ export interface RequestOptions {
 
 /** Calls the API and returns its JSON body, or undefined for an empty answer. */
 export async function apiRequest<T>(path: string, options: RequestOptions = {}): Promise<T> {
+  // The preview's demo mode answers here; nothing is sent to the server.
+  const demo = demoRole();
+  if (demo !== null) {
+    const answer = demoAnswer(demo, path, options.method ?? "GET");
+    if ("refused" in answer) throw new ApiError(403, "DEMO_READ_ONLY", DEMO_REFUSAL);
+    return answer.body as T;
+  }
   const headers: Record<string, string> = { accept: "application/json" };
   if (options.body !== undefined) headers["content-type"] = "application/json";
   if (options.token) headers.authorization = `Bearer ${options.token}`;

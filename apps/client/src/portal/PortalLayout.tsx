@@ -5,6 +5,7 @@ import { StyleSheet, View } from "react-native";
 import { NetworkError } from "../auth/api";
 import type { Role } from "../auth/roles";
 import { useSession, type Session } from "../auth/session";
+import { demoRole } from "../demo/demo";
 import { AppText, Screen } from "../components";
 import { useDeviceClass } from "../theme/layout";
 import { colors, space } from "../theme/tokens";
@@ -106,6 +107,11 @@ export function PortalLayout({ role, children }: { role: Role; children: ReactNo
           }}
           onSwitch={leave}
         />
+        {demoRole() === null ? null : (
+          <View style={styles.demo} testID="demo-banner">
+            <AppText style={styles.demoText}>{texts.demoBanner}</AppText>
+          </View>
+        )}
         {failure === null ? null : (
           <View style={styles.failure}>
             <AppText tone="danger" role="alert">
@@ -134,6 +140,12 @@ const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.background },
   body: { flex: 1, flexDirection: "row" },
   content: { flex: 1 },
+  demo: {
+    paddingVertical: space.sm,
+    paddingHorizontal: space.md,
+    backgroundColor: colors.warningSurface,
+  },
+  demoText: { textAlign: "center" },
   failure: {
     paddingVertical: space.sm,
     paddingHorizontal: space.md,

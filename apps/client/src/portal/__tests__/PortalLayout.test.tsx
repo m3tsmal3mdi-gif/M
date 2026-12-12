@@ -35,6 +35,9 @@ jest.mock("../../auth/token-storage", () => ({
   },
 }));
 
+let mockDemo: string | null = null;
+jest.mock("../../demo/demo", () => ({ demoRole: () => mockDemo }));
+
 const mockApiRequest = jest.fn();
 jest.mock("../../auth/api", () => {
   const actual = jest.requireActual<typeof import("../../auth/api")>("../../auth/api");
@@ -269,5 +272,28 @@ describe("PortalLayout (T01-12)", () => {
     );
     expect(await screen.findByRole("heading", { name: title })).toBeOnTheScreen();
     expect(screen.getByTestId("screen-state-empty")).toHaveTextContent(/لا توجد بيانات/);
+  });
+});
+
+describe("PortalLayout in the preview's demo mode", () => {
+  afterEach(() => {
+    mockDemo = null;
+  });
+
+  it("marks every page as demo data", async () => {
+    mockDemo = "owner";
+    mockPath = "/portal/owner";
+    mockApiRequest.mockResolvedValueOnce(sessionOf("owner"));
+    await renderPortal("owner");
+    expect(await screen.findByTestId("demo-banner")).toBeTruthy();
+    expect(screen.getByText(/عرض تجريبي ببيانات وهمية/)).toBeTruthy();
+  });
+
+  it("shows no banner outside the demo", async () => {
+    mockPath = "/portal/owner";
+    mockApiRequest.mockResolvedValueOnce(sessionOf("owner"));
+    await renderPortal("owner");
+    await screen.findByTestId("portal-shell");
+    expect(screen.queryByTestId("demo-banner")).toBeNull();
   });
 });
