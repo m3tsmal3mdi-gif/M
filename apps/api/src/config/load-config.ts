@@ -1,3 +1,6 @@
+import { existsSync } from "node:fs";
+import { isAbsolute, join } from "node:path";
+
 import { isEmail } from "class-validator";
 
 import {
@@ -54,6 +57,7 @@ export function loadConfig(env: Environment): AppConfig {
   const googleClientIds = parseGoogleClientIds(read("GOOGLE_CLIENT_IDS"), problems);
   const trustProxyHops = parseTrustProxyHops(read("TRUST_PROXY_HOPS"), problems);
   const initialOwnerEmail = parseInitialOwnerEmail(read("INITIAL_OWNER_EMAIL"), problems);
+  const webDistDir = parseWebDistDir(read("WEB_DIST_DIR"), problems);
 
   if (
     problems.length > 0 ||
@@ -73,7 +77,21 @@ export function loadConfig(env: Environment): AppConfig {
     googleClientIds,
     trustProxyHops,
     initialOwnerEmail,
+    webDistDir,
   };
+}
+
+function parseWebDistDir(value: string | undefined, problems: string[]): string | null {
+  if (value === undefined) {
+    return null;
+  }
+  if (!isAbsolute(value) || !existsSync(join(value, "index.html"))) {
+    problems.push(
+      "WEB_DIST_DIR: يجب أن يكون مساراً مطلقاً لمجلد فيه index.html (ناتج بناء الواجهة).",
+    );
+    return null;
+  }
+  return value;
 }
 
 function parseNodeEnv(value: string | undefined, problems: string[]): NodeEnvironment | undefined {

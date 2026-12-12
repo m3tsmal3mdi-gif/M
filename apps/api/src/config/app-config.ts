@@ -31,6 +31,11 @@ export interface AppConfig {
    * it. Null when unset: nothing happens.
    */
   readonly initialOwnerEmail: string | null;
+  /**
+   * Absolute path of the web client's export (apps/client/dist) when this server also serves the
+   * web interface on its own origin (the free preview, README «المعاينة»). Null: API only.
+   */
+  readonly webDistDir: string | null;
 }
 
 /** Injection token for {@link AppConfig}. */
