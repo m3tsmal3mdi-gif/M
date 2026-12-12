@@ -13,6 +13,9 @@ import { hrefOf, itemAt } from "./navigation";
 import { interfaceName, PortalHeader } from "./PortalHeader";
 import { PortalNav } from "./PortalNav";
 import { PortalPage } from "./PortalPage";
+import { ModuleSheet } from "../student/ModuleSheet";
+import { MenuButton, StudentMenu } from "../student/StudentMenu";
+import type { ModuleKey } from "../student/student-texts";
 import { portalTexts } from "./portal-texts";
 
 const texts = portalTexts;
@@ -44,6 +47,9 @@ export function PortalLayout({ role, children }: { role: Role; children: ReactNo
   const [failure, setFailure] = useState<string | null>(null);
   // The interface to open on the sign-in screen after signing out to switch (D-013).
   const [switchTo, setSwitchTo] = useState<Role | null>(null);
+  // The student's menu and the module it opened (12-12-2026).
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [module, setModule] = useState<ModuleKey | null>(null);
 
   if (state.status === "checking") {
     return (
@@ -94,6 +100,8 @@ export function PortalLayout({ role, children }: { role: Role; children: ReactNo
   };
 
   const phone = deviceClass === "phone";
+  // The student has a single page and a menu, not a navigation bar (12-12-2026).
+  const student = role === "student";
   const allowed = item === null || item.roles.includes(role);
   return (
     <PortalContext.Provider value={{ role, session }}>
@@ -106,6 +114,15 @@ export function PortalLayout({ role, children }: { role: Role; children: ReactNo
             leave(null);
           }}
           onSwitch={leave}
+          menu={
+            student ? (
+              <MenuButton
+                onPress={() => {
+                  setMenuOpen(true);
+                }}
+              />
+            ) : undefined
+          }
         />
         {demoRole() === null ? null : (
           <View style={styles.demo} testID="demo-banner">
@@ -120,7 +137,9 @@ export function PortalLayout({ role, children }: { role: Role; children: ReactNo
           </View>
         )}
         <View style={styles.body}>
-          {phone ? null : <PortalNav role={role} active={item?.key ?? null} placement="side" />}
+          {phone || student ? null : (
+            <PortalNav role={role} active={item?.key ?? null} placement="side" />
+          )}
           <View style={styles.content}>
             {allowed ? (
               children
@@ -130,7 +149,31 @@ export function PortalLayout({ role, children }: { role: Role; children: ReactNo
             )}
           </View>
         </View>
-        {phone ? <PortalNav role={role} active={item?.key ?? null} placement="bottom" /> : null}
+        {phone && !student ? (
+          <PortalNav role={role} active={item?.key ?? null} placement="bottom" />
+        ) : null}
+        {student ? (
+          <>
+            <StudentMenu
+              open={menuOpen}
+              onClose={() => {
+                setMenuOpen(false);
+              }}
+              onChoose={setModule}
+            />
+            <ModuleSheet
+              module={module}
+              signingOut={signingOut}
+              onClose={() => {
+                setModule(null);
+              }}
+              onSignOut={() => {
+                setModule(null);
+                leave(null);
+              }}
+            />
+          </>
+        ) : null}
       </View>
     </PortalContext.Provider>
   );

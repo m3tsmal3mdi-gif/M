@@ -6,7 +6,7 @@ import { portalTexts } from "./portal-texts";
  * interfaces that show it. A page that is not built yet shows «لا توجد بيانات» (article 33).
  *
  * - home: every interface.
- * - plan: every interface. Its page is filled by T02-02.
+ * - plan: every interface but the student's, who reads it from the stages on their page.
  * - users: the owner only (D-017). Its page is filled by T01-11.
  * - registrations: the owner only (D-028), the students waiting for acceptance (P03-03).
  * - teaching: the owner and the supervisor assign subjects to teachers (D-030, P04-02).
@@ -24,7 +24,13 @@ export interface NavItem {
 export const navItems: readonly NavItem[] = [
   { key: "home", label: portalTexts.nav.home, segment: "", roles },
   { key: "courses", label: portalTexts.nav.courses, segment: "courses", roles: ["teacher"] },
-  { key: "plan", label: portalTexts.nav.plan, segment: "plan", roles },
+  // The student reads the plan from the stages on their single page (12-12-2026).
+  {
+    key: "plan",
+    label: portalTexts.nav.plan,
+    segment: "plan",
+    roles: ["owner", "supervisor", "teacher"],
+  },
   {
     key: "teaching",
     label: portalTexts.nav.teaching,

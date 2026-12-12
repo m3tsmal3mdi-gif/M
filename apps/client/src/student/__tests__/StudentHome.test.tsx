@@ -137,16 +137,52 @@ describe("StudentHome (P03-01)", () => {
     expect(within(screen.getByTestId("student-tasks")).getByText("لا توجد بيانات")).toBeTruthy();
   });
 
-  it("opens each module; the profile shows the session, the others have no data yet", async () => {
+  it("has no navigation bar, no header sign-out and no quick access", async () => {
     answer(plan);
     await renderHome();
-    await fireEvent.press(await screen.findByTestId("tile-profile"));
+    await screen.findByTestId("student-journey");
+    expect(screen.queryByTestId(/^portal-nav-/)).toBeNull();
+    expect(screen.queryByText("تسجيل الخروج")).toBeNull();
+    expect(screen.queryByText("الوصول السريع")).toBeNull();
+  });
+
+  it("opens the menu beside the name: profile with sign-out, then modules without data", async () => {
+    answer(plan);
+    await renderHome();
+    await fireEvent.press(await screen.findByTestId("student-menu-button"));
+    const menu = screen.getByTestId("student-menu");
+    for (const title of [
+      "الملف الشخصي",
+      "الحضور والغياب",
+      "التقييمات والاختبارات",
+      "الإعلانات والتنبيهات",
+    ]) {
+      expect(within(menu).getByText(title)).toBeTruthy();
+    }
+    expect(within(menu).queryByText("القرآن الكريم")).toBeNull();
+    await fireEvent.press(screen.getByTestId("menu-profile"));
     const profile = screen.getByTestId("student-profile");
     expect(within(profile).getByText("اسم تجريبي")).toBeTruthy();
+    expect(screen.getByTestId("student-sign-out")).toBeTruthy();
     await fireEvent.press(screen.getByLabelText("إغلاق"));
-    await fireEvent.press(screen.getByTestId("tile-quran"));
-    expect(screen.getAllByText("القرآن الكريم").length).toBe(2);
+    await fireEvent.press(screen.getByTestId("student-menu-button"));
+    await fireEvent.press(screen.getByTestId("menu-attendance"));
     expect(screen.getAllByText("لا توجد بيانات").length).toBeGreaterThan(0);
+  });
+
+  it("signs out from the profile", async () => {
+    answer(plan);
+    await renderHome();
+    await fireEvent.press(await screen.findByTestId("student-menu-button"));
+    await fireEvent.press(screen.getByTestId("menu-profile"));
+    mockApiRequest.mockResolvedValueOnce(undefined);
+    await fireEvent.press(screen.getByTestId("student-sign-out"));
+    await waitFor(() => {
+      expect(mockApiRequest).toHaveBeenCalledWith(
+        "/v1/identity/sign-out",
+        expect.objectContaining({ method: "POST" }),
+      );
+    });
   });
 
   it("offers a retry when the plan cannot be read, offline or malformed", async () => {
