@@ -42,6 +42,8 @@ export const portalTexts = {
     /** From the approved design file (docs/design/login-reference/, D-025). */
     welcome: "مرحباً بعودتك",
   },
+  /** Shown on every portal page during the preview's demo mode (demo/demo.ts). */
+  demoBanner: "عرض تجريبي ببيانات وهمية: ليست بيانات المعهد، ولا يُحفظ فيه شيء.",
   states: {
     /** From the portal page before T01-12. */
     checkingSession: "جارٍ التحقق من الجلسة.",
