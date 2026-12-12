@@ -57,9 +57,12 @@ pnpm install --frozen-lockfile
 |---|---|---|
 | الواجهة | Cloudflare Pages | <https://almanarah-preview.pages.dev> (وصفحة المكونات: `/dev/components`) |
 | الخادم | Render | يظهر بعد الخطوة 2، مثل `https://almanarah-api.onrender.com` |
+| الواجهة (رابط بديل) | Render | رابط الخادم نفسه، لمن لا تفتح عنده `pages.dev` |
 | قاعدة البيانات | Neon | لا رابط عاماً لها |
 
 يفتح التطبيق رابط الواجهة وحده، وطلباته إلى `/v1/...` تمرّ عبر الرابط نفسه إلى خادم Render (`preview/functions/`). فالواجهة والخادم يظهران للمتصفح موقعاً واحداً، فلا يحجب Safari على الآيباد ملفات تعريف الدخول.
+
+وبعض الشبكات تحجب نطاق `pages.dev`، فيخدم خادم Render الواجهة نفسها على رابطه أيضاً: يبني نسخة الويب عند كل نشر، ويقدّمها من المجلد الذي في `WEB_DIST_DIR`، وما ليس تحت `/v1` يُجاب بصفحة التطبيق. فرابط الخادم يفتح التطبيق كاملاً، وطلباته إلى `/v1` من الموقع نفسه.
 
 الخادم المجاني يتوقف بعد 15 دقيقة دون استخدام، وأول فتح بعدها ينتظر نحو دقيقة أو أكثر قليلاً. فعند كل استيقاظ يُجلب pnpm ويُفحص مخطط قاعدة البيانات قبل أن يبدأ الخادم.
 
@@ -98,7 +101,7 @@ pnpm install --frozen-lockfile
 
 بعدها تُنشر الواجهة وحدها بعد كل دمج في `main` ونجاح الفحص الآلي (`.github/workflows/preview.yml`). وللتحقق من وصولها إلى الخادم افتح رابط الواجهة مضافاً إليه `/v1/health`.
 
-**4. زر الدخول بحساب Google في المعاينة:** في تبويب **Variables** نفسه أضف المتغير `GOOGLE_WEB_CLIENT_ID`، وقيمته معرّف عميل الويب من Google Cloud (ينتهي بـ `.apps.googleusercontent.com`، وليس سرّاً). يُقرأ عند بناء الواجهة، فيظهر أثره بعد النشر التالي (أو بتشغيل **Preview** يدوياً كما في الخطوة 3). وما دام غائباً يبقى الزر معطلاً. ويلزم في إعدادات العميل نفسه في Google Cloud أن يكون رابط الواجهة `https://almanarah-preview.pages.dev` ضمن **Authorized JavaScript origins** و**Authorized redirect URIs**، وأن يكون المعرّف نفسه ضمن `GOOGLE_CLIENT_IDS` في Render.
+**4. زر الدخول بحساب Google في المعاينة:** في تبويب **Variables** نفسه أضف المتغير `GOOGLE_WEB_CLIENT_ID`، وقيمته معرّف عميل الويب من Google Cloud (ينتهي بـ `.apps.googleusercontent.com`، وليس سرّاً). يُقرأ عند بناء الواجهة، فيظهر أثره بعد النشر التالي (أو بتشغيل **Preview** يدوياً كما في الخطوة 3). وما دام غائباً يبقى الزر معطلاً. ويلزم في إعدادات العميل نفسه في Google Cloud أن يكون رابط الواجهة `https://almanarah-preview.pages.dev` ضمن **Authorized JavaScript origins** و**Authorized redirect URIs**، وأن يكون المعرّف نفسه ضمن `GOOGLE_CLIENT_IDS` في Render. ولزر Google على رابط Render: أضف المعرّف نفسه في Render باسم `GOOGLE_WEB_CLIENT_ID`، وأضف رابط Render إلى القائمتين نفسيهما في Google Cloud. أما الدخول بالبريد وكلمة المرور والتسجيل فيعملان دونه.
 
 ## التقنيات المعتمدة
 

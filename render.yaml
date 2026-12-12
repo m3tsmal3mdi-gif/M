@@ -15,7 +15,9 @@ services:
     # install keeps the devDependencies the build needs (Nest CLI, TypeScript, Prisma CLI).
     buildCommand: >-
       NODE_ENV=development npx --yes pnpm@12.26.0 install --frozen-lockfile &&
-      npx --yes pnpm@12.26.0 --filter @almanarah/api run build
+      npx --yes pnpm@12.26.0 --filter @almanarah/api run build &&
+      EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID="${GOOGLE_WEB_CLIENT_ID:-}"
+      npx --yes pnpm@12.26.0 --filter @almanarah/client run build:web:dev-preview
     # Pre-deploy commands need a paid plan, so migrations run before the server starts.
     startCommand: >-
       npx --yes pnpm@12.26.0 --filter @almanarah/api run db:migrate:deploy &&
@@ -27,10 +29,18 @@ services:
         value: production
       - key: LOG_LEVEL
         value: log
+      # This service also serves the web interface on its own address (some networks block
+      # pages.dev). The client is built without EXPO_PUBLIC_API_URL, so it calls /v1 on the same
+      # origin. Path relative to the repository root, where Render runs the start command.
+      - key: WEB_DIST_DIR
+        value: /opt/render/project/src/apps/client/dist
       # The web preview on Cloudflare Pages. Its /v1/* requests reach this service through the
       # Pages Function (preview/functions), so browsers see a single site.
       - key: CORS_ORIGINS
         value: https://almanarah-preview.pages.dev
+      # Public web client id for Google sign-in (Q-15); optional. Password sign-in works without it.
+      - key: GOOGLE_WEB_CLIENT_ID
+        sync: false
       # Neon connection string; asked for when the Blueprint is created, stored only in Render.
       - key: DATABASE_URL
         sync: false

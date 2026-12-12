@@ -26,6 +26,7 @@ const config: AppConfig = {
   googleClientIds: [TEST_CLIENT_ID],
   trustProxyHops: 0,
   initialOwnerEmail: null,
+  webDistDir: null,
 };
 
 describe("GoogleIdTokenVerifier (simulated keys, no connection to Google)", () => {

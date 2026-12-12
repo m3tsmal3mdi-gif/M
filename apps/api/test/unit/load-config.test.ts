@@ -1,4 +1,7 @@
 import assert from "node:assert/strict";
+import { mkdtempSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { describe, it } from "node:test";
 
 import { ConfigValidationError, loadConfig } from "../../src/config/load-config";
@@ -32,6 +35,7 @@ describe("loadConfig", () => {
       googleClientIds: [],
       trustProxyHops: 0,
       initialOwnerEmail: null,
+      webDistDir: null,
     });
   });
 
@@ -134,6 +138,20 @@ describe("loadConfig", () => {
       loadConfig({ ...valid, INITIAL_OWNER_EMAIL: " Office@Example.ORG " }).initialOwnerEmail,
       "office@example.org",
     );
+  });
+
+  it("reads WEB_DIST_DIR as an optional folder that holds index.html", () => {
+    const dir = mkdtempSync(join(tmpdir(), "web-dist-"));
+    writeFileSync(join(dir, "index.html"), "<!doctype html>");
+    assert.equal(loadConfig(valid).webDistDir, null);
+    assert.equal(loadConfig({ ...valid, WEB_DIST_DIR: dir }).webDistDir, dir);
+    for (const bad of ["relative/dist", join(dir, "missing")]) {
+      assert.deepEqual(
+        problemsOf({ ...valid, WEB_DIST_DIR: bad }).map((problem) => problem.split(":")[0]),
+        ["WEB_DIST_DIR"],
+        bad,
+      );
+    }
   });
 
   it("rejects an INITIAL_OWNER_EMAIL that is not an email", () => {

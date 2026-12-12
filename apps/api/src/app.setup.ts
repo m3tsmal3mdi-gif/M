@@ -1,6 +1,9 @@
 import { type INestApplication, VersioningType } from "@nestjs/common";
 import { DocumentBuilder, SwaggerModule } from "@nestjs/swagger";
-import type { Application } from "express";
+import { join } from "node:path";
+
+import type { NestExpressApplication } from "@nestjs/platform-express";
+import type { Application, NextFunction, Request, Response } from "express";
 import helmet from "helmet";
 
 import { AllExceptionsFilter } from "./common/errors/all-exceptions.filter";
@@ -34,6 +37,10 @@ export function configureApp(app: INestApplication, config: AppConfig): void {
   // Every route lives under /v1 (URI versioning); a future /v2 can coexist with it.
   app.enableVersioning({ type: VersioningType.URI, defaultVersion: API_VERSION });
 
+  if (config.webDistDir !== null) {
+    serveWebClient(app, config.webDistDir);
+  }
+
   app.useGlobalPipes(createValidationPipe());
   app.useGlobalFilters(new AllExceptionsFilter());
 
@@ -52,4 +59,27 @@ function setUpDocs(app: INestApplication): void {
       .build(),
   );
   SwaggerModule.setup(DOCS_PATH, app, document);
+}
+
+/** Path prefix of every API route; everything else may be the web client. */
+const API_PREFIX = `/v${API_VERSION}`;
+
+/**
+ * Serves the web client's export from this server's own origin, so one address carries both the
+ * interface and the API (the free preview). Files are served as they are; any other GET outside
+ * the API is a client route (/register, /portal/...) and gets index.html.
+ */
+function serveWebClient(app: INestApplication, distDir: string): void {
+  const isApi = (path: string): boolean => path === API_PREFIX || path.startsWith(`${API_PREFIX}/`);
+  const indexFile = join(distDir, "index.html");
+
+  (app as NestExpressApplication).useStaticAssets(distDir, { index: false });
+  app.use((request: Request, response: Response, next: NextFunction) => {
+    if ((request.method !== "GET" && request.method !== "HEAD") || isApi(request.path)) {
+      next();
+      return;
+    }
+    response.setHeader("Cache-Control", "no-cache");
+    response.sendFile(indexFile);
+  });
 }
