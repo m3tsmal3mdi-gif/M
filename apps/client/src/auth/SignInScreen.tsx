@@ -13,6 +13,7 @@ import {
 } from "../components";
 import { useDeviceClass } from "../theme/layout";
 import { colors, fontFamily, fontSize, lineHeight, radius, space } from "../theme/tokens";
+import { isDemoAvailable, startDemo } from "../demo/demo";
 import { ApiError, NetworkError } from "./api";
 import { isGoogleConfigured, useGoogleIdToken } from "./google";
 import { RoleChoice } from "./RoleChoice";
@@ -218,6 +219,16 @@ export function SignInScreen() {
             />
           </View>
         ) : null}
+        <DemoEntry
+          role={role}
+          onStart={(chosen) => {
+            startDemo(chosen);
+            recheck();
+          }}
+          onNeedRole={() => {
+            setHint(texts.roles.chooseFirst);
+          }}
+        />
         <DevPreviewLink />
       </>
     );
@@ -268,6 +279,38 @@ function GoogleSignInButton({
         void onPress(google.request);
       }}
     />
+  );
+}
+
+/**
+ * The preview's demo mode (demo/demo.ts): opens the chosen interface with made-up data, without
+ * signing in. Absent from production builds.
+ */
+function DemoEntry({
+  role,
+  onStart,
+  onNeedRole,
+}: {
+  role: Role | null;
+  onStart: (role: Role) => void;
+  onNeedRole: () => void;
+}) {
+  if (!isDemoAvailable) return null;
+  return (
+    <View style={styles.section}>
+      <Button
+        label={texts.demo.label}
+        variant="secondary"
+        testID="demo-entry"
+        onPress={() => {
+          if (role === null) onNeedRole();
+          else onStart(role);
+        }}
+      />
+      <AppText tone="muted" style={styles.center}>
+        {texts.demo.note}
+      </AppText>
+    </View>
   );
 }
 

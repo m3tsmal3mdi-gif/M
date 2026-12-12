@@ -56,6 +56,11 @@ export const signInTexts = {
     missing: "اكتب البريد الإلكتروني وكلمة المرور.",
   },
   devPreview: "صفحة معاينة المكونات (للتطوير)",
+  /** The preview's demo mode; not in the design file, absent from production builds. */
+  demo: {
+    label: "عرض الواجهة تجريبياً دون دخول",
+    note: "للمعاينة فقط: بيانات وهمية، ولا يُحفظ فيه شيء.",
+  },
   footer: {
     /** From the approved design file. */
     name: "معهد المنارة لتخريج الدعاة",
